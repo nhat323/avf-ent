@@ -737,14 +737,22 @@ class Renderer:
 
 # ---------------------------------------------------------------- chạy
 def music_file(spec):
+    """Nhạc nền: music_url nếu có, không thì nhạc kèm trong aff/editor/music/<music>_*.mp3 (chọn theo job)."""
     u = spec.get('music_url') or ''
-    if not u:
+    if u:
+        try:
+            return fetch(u, os.path.join(WORK, 'music.mp3'))
+        except Exception as e:
+            print('nhac loi', e)
+    md = os.path.join(HERE, 'music')
+    kind = re.sub(r'[^a-z_]', '', str(spec.get('music') or 'vui')) or 'vui'
+    fs = sorted(f for f in os.listdir(md) if f.endswith('.mp3')) if os.path.isdir(md) else []
+    pick = [f for f in fs if f.startswith(kind + '_')] or [f for f in fs if f.startswith('vui_')] or fs
+    if not pick:
         return None
-    try:
-        return fetch(u, os.path.join(WORK, 'music.mp3'))
-    except Exception as e:
-        print('nhac loi', e)
-        return None
+    key = os.environ.get('JOB_ID') or spec.get('ep') or ''
+    h = int(hashlib.md5(str(key).encode()).hexdigest(), 16)
+    return os.path.join(md, pick[h % len(pick)])
 
 
 def main():
