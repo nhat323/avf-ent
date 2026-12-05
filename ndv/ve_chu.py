@@ -56,7 +56,10 @@ def bo_cuc(sp, size):
     fb = F('M', size - 0.25)
     pitch = round(size * 39 / 28)
     ops = []
-    ops.append(('t', (L, 102), sp['title'], F('S', 46), INK))
+    ts = 46
+    while ts > 30 and F('S', ts).getlength(sp['title']) > R - L:
+        ts -= 1
+    ops.append(('t', (L, 102), sp['title'], F('S', ts), INK))
     ops.append(('t', (L, 146), sp.get('sub', ''), F('R', 28), SUB))
     ops.append(('r', (L, 168, R, 172)))
     y = 227  # đường chân chữ dòng 1 thân bài
