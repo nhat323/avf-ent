@@ -1,0 +1,90 @@
+name: ndv
+# Nhận định vàng 2 ảnh (M30 + TPO) cho 2 kênh TikTok/Threads SMC và Elliott + Fibo.
+# Dispatch với inputs {job_id, spec_json}. Kết quả:
+#   - release ent-ndv-<job_id> chứa các ảnh <name>.jpg (+ info.json)
+#   - bản sao ở nhánh ndv-anh: ndv/<job_id>/<name>.jpg
+#     link đăng: https://raw.githubusercontent.com/nhat323/avf-ent/ndv-anh/ndv/<job_id>/<name>.jpg
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "ma job, vd 20261207-11h-smc"
+        required: true
+      spec_json:
+        description: "spec JSON (chuoi) - xem ndv/chay.py"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ndv
+  cancel-in-progress: false
+
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiem tra job_id
+        env:
+          JOB: ${{ github.event.inputs.job_id }}
+        run: echo "$JOB" | grep -Eq '^[A-Za-z0-9_-]{3,60}$' || { echo "job_id sai"; exit 1; }
+      - uses: actions/cache@v4
+        with:
+          path: ndv/fonts
+          key: inter-3.19-v1
+      - name: Cai cong cu + font Inter 3.19
+        run: |
+          pip install -q pillow numpy
+          mkdir -p ndv/fonts
+          if [ ! -f ndv/fonts/Inter-Regular.otf ]; then
+            curl -sfL -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v3.19/Inter-3.19.zip
+            for w in Regular Medium SemiBold Bold; do
+              unzip -p /tmp/inter.zip "Inter Desktop/Inter-$w.otf" > ndv/fonts/Inter-$w.otf
+            done
+          fi
+          ls -la ndv/fonts
+      - name: Lay spec (khong in ra log)
+        run: jq -r '.inputs.spec_json' "$GITHUB_EVENT_PATH" > /tmp/spec.json
+      - name: Ve anh
+        env:
+          SPEC_JSON: /tmp/spec.json
+          OUT_DIR: /tmp/out
+        run: python3 ndv/chay.py
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          gh release delete "ent-ndv-$JOB" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ent-ndv-$JOB" /tmp/out/*.jpg /tmp/out/info.json --title "ent-ndv-$JOB" --notes "nhan dinh vang $JOB"
+      - name: Chep sang nhanh ndv-anh (link raw de dang)
+        env:
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          git config user.name "ndv-bot"
+          git config user.email "ndv-bot@users.noreply.github.com"
+          for t in 1 2 3 4 5; do
+            rm -rf /tmp/anh
+            if git ls-remote --exit-code --heads origin ndv-anh >/dev/null; then
+              git clone -q --depth 1 --branch ndv-anh "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/anh
+            else
+              mkdir /tmp/anh && cd /tmp/anh && git init -q -b ndv-anh && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" && cd -
+            fi
+            mkdir -p "/tmp/anh/ndv/$JOB"
+            cp /tmp/out/*.jpg "/tmp/anh/ndv/$JOB/"
+            cd /tmp/anh
+            git config user.name "ndv-bot"; git config user.email "ndv-bot@users.noreply.github.com"
+            git add -A
+            git commit -q -m "ndv $JOB" || { echo "khong doi"; exit 0; }
+            if git push -q origin ndv-anh; then cd -; echo "da day ndv-anh"; exit 0; fi
+            cd -; sleep $((t*3))
+          done
+          echo "khong day duoc nhanh ndv-anh"; exit 1
+      - name: In link
+        env:
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          for f in /tmp/out/*.jpg; do echo "https://raw.githubusercontent.com/${{ github.repository }}/ndv-anh/ndv/$JOB/$(basename $f)"; done
