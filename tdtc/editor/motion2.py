@@ -822,7 +822,7 @@ def draw_board(b, t, layer):
                 continue
         if I.dim is not None and t >= I.dim:
             a_out *= 1 - 0.65 * ease((t - I.dim) / 0.4)
-        k = (t - I.t) / 0.45
+        k = (t - I.t) / 0.45 if I.t > 0.01 else 9.0   # phần tử hook hiện đủ từ khung 0
         nvis += 1
         if I.anim == 'draw':
             fr = ease_out((t - I.t) / max(0.05, I.dur))
