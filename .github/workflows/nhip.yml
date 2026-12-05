@@ -1,0 +1,50 @@
+name: nhip
+# Dựng 1 Reels quảng cáo NHỊP (thư mục nhip/). n8n W51 dispatch với inputs {job_id, spec_json}.
+# Kết quả: release ent-<job_id> chứa out.mp4 + qc.jpg (W73 tải về Supabase).
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "ma job (vd nhip-20261205-ab12)"
+        required: true
+      spec_json:
+        description: "spec JSON (chuoi)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nhip-${{ github.event.inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  dung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nhip
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q pillow numpy
+          mkdir -p nhip/fonts
+          for w in Medium SemiBold Bold ExtraBold; do
+            [ -f nhip/fonts/BeVietnamPro-$w.ttf ] || curl -sfL -o nhip/fonts/BeVietnamPro-$w.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-$w.ttf"
+          done
+      - name: Lay spec (khong in ra log)
+        run: jq -r '.inputs.spec_json' "$GITHUB_EVENT_PATH" > spec.json
+      - name: Dung video
+        env:
+          SPEC_JSON: spec.json
+        run: python3 nhip/nhip_reel.py
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          gh release delete "ent-$JOB" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ent-$JOB" out/out.mp4 out/qc.jpg --title "ent-$JOB" --notes "nhip reel $JOB"
