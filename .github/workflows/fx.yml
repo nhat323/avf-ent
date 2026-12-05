@@ -1,0 +1,66 @@
+name: fx
+# Ve 4 anh nhan dinh vang (SMC + Elliott) va day vao fx/out/<job>/ de co link raw.githubusercontent.
+# Chi ghi trong thu muc fx/. Khong chua token/dia chi webhook.
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Thu muc dau ra, vd 20261208-11h"
+        required: true
+      specs_json:
+        description: 'JSON {"smc1":{spec chart},"smc2":{spec chu},"ew1":{...},"ew2":{...}} - spec co "candles" la chart, con lai la chu'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: fx-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cai thu vien
+        run: pip install --quiet pillow==11.*
+      - name: Ve anh
+        env:
+          JOB: ${{ inputs.job }}
+          SPECS: ${{ inputs.specs_json }}
+        run: |
+          set -e
+          case "$JOB" in *[!A-Za-z0-9_-]*|"") echo "job sai"; exit 1;; esac
+          mkdir -p "fx/out/$JOB" /tmp/fxspec
+          python3 - <<'PY'
+          import json, os, subprocess
+          job = os.environ['JOB']
+          specs = json.loads(os.environ['SPECS'])
+          for name, sp in specs.items():
+              assert name.replace('_', '').isalnum(), name
+              p = f'/tmp/fxspec/{name}.json'
+              json.dump(sp, open(p, 'w'), ensure_ascii=False)
+              tool = 'fx/tool/ve_tpo.py' if 'candles' in sp else 'fx/tool/ve_chu.py'
+              subprocess.run(['python3', tool, p, f'fx/out/{job}/{name}.jpg'], check=True)
+              json.dump(sp, open(f'fx/out/{job}/{name}.json', 'w'), ensure_ascii=False)
+          PY
+          ls -la "fx/out/$JOB"
+      - name: Day len main (thu lai neu bi chat khac ghi cung luc)
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          git config user.name "fx-bot"
+          git config user.email "fx-bot@users.noreply.github.com"
+          git add "fx/out/$JOB"
+          git commit -m "fx: anh nhan dinh vang $JOB" || { echo "khong co gi moi"; exit 0; }
+          for i in 1 2 3 4 5; do
+            git pull --rebase --quiet origin main && git push origin HEAD:main && break
+            sleep $((i*5))
+          done
+          echo "RAW https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/fx/out/$JOB/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fx-${{ inputs.job }}
+          path: fx/out/${{ inputs.job }}/*.jpg
