@@ -252,14 +252,22 @@ def ve(spec, out):
         else:
             d.text(((x0 + x1) / 2, ysl + 10), f'SL {fmt(sl)}', font=f, fill=INK, anchor='ma')
         tx = tr.get('tx') or f"{'Sell' if sell else 'Buy'} {fmt(min(e1, e2))}-{fmt(max(e1, e2))}"
-        d.text((x0 + 14, (Y(near) + Y(far)) / 2), tx, font=F('S', 16), fill=INK, anchor='lm')
+        sg = 1 if sell else -1
+        pts = [(X(n - 1), Y(gia)), (x0 + 8, Y(far) - sg * 12), (x1 - 15, Y(tp2))]
+        ym = (Y(near) + Y(far)) / 2
+        # nhãn giữa 2 giá vào: né đường mũi tên (đoạn 2 cắt ngang khe)
+        (ax, ay), (bx, by) = pts[1], pts[2]
+        xc = ax + (bx - ax) * (ym - ay) / (by - ay) if by != ay else ax
+        lx = x0 + 14
+        tw = F('S', 16).getlength(tx)
+        if lx + 6 < xc < lx + tw + 8:
+            lx = min(xc + 12, x1 - tw - 4)
+        d.text((lx, ym), tx, font=F('S', 16), fill=INK, anchor='lm')
         y1 = round(Y(tp1))
         gach(d, x0, x1, y1, (22, 46, 52), 1, 2)
-        sg = 1 if sell else -1
         d.text((x0 + 11, y1 + sg * 17), f'TP1 {fmt(tp1)}', font=f, fill=INK, anchor='lm')
         d.text((x0 + 11, Y(tp2) + sg * 23), f'TP2 {fmt(tp2)}', font=f, fill=INK, anchor='lm')
         # mũi tên dự báo: 2 đoạn thẳng nét chấm
-        pts = [(X(n - 1), Y(gia)), (x0 + 8, Y(far) - sg * 12), (x1 - 15, Y(tp2))]
         cham(d, pts)
 
     # 9) nhãn sóng / cấu trúc
