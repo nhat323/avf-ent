@@ -623,7 +623,7 @@ def grain(f):
     global GRAIN
     if GRAIN is None:
         rng = np.random.default_rng(1)
-        GRAIN = [rng.integers(-9, 10, (H // 2, W // 2, 1), dtype=np.int16).repeat(2, 0).repeat(2, 1) for _ in range(6)]
+        GRAIN = [rng.integers(-7, 8, (H // 2, W // 2, 1), dtype=np.int16).repeat(2, 0).repeat(2, 1) for _ in range(6)]
     return GRAIN[f % 6]
 
 
@@ -937,7 +937,7 @@ def main():
     dst = os.path.join(OUT, 'out.mp4')
     cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
            '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', os.environ.get('X264_PRESET', 'veryfast'),
-           '-b:v', '2600k', '-maxrate', '3000k', '-bufsize', '6000k', '-pix_fmt', 'yuv420p',
+           '-b:v', '900k', '-maxrate', '1200k', '-bufsize', '2400k', '-pix_fmt', 'yuv420p',
            '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', dst]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     qc_at = sorted(set([0, int(1.5 * FPS)] + [int(nfr * k / 12) for k in range(2, 12)] + [nfr - 30]))
