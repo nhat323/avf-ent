@@ -605,7 +605,10 @@ def build(spec, fmt, starts, ends, total):
             I.focus = it.get('focus', True)
             if I.type == 'text':
                 sz = sz or 88 * U
-                I.spr, I.pad = sprite_text(it.get('t', ''), sz, c, weight=it.get('w', 'ExtraBold'),
+                txt = it.get('t', '')
+                if it.get('upper', True):
+                    txt = str(txt).upper()
+                I.spr, I.pad = sprite_text(txt, sz, c, weight=it.get('w', 'ExtraBold'),
                                            maxw=float(it.get('maxw', 0.8)) * W if fmt != 'landscape' else float(it.get('maxw', 0.8)) * W * 0.5,
                                            glow=float(it.get('glow', 0.5)), strike=bool(it.get('strike')))
                 if it.get('strike_at') is not None:
