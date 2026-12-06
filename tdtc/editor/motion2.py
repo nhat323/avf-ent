@@ -938,15 +938,16 @@ def make_thumb(spec, path):
             ph, pg = sprite_photo(p, 520, 520 * 0.72, T.get('cap'), T.get('capc', 'lime'), 26)
             if ph:
                 im.alpha_composite(ph, (W - ph.width - 10, (H - ph.height) // 2))
-    y = 120
-    for ln in T.get('lines', []):
-        s, pd = sprite_text(str(ln.get('t', '')).upper(), float(ln.get('size', 86)), col(ln.get('c', 'white')),
-                            maxw=640, glow=0.7)
-        im.alpha_composite(s, (60 - pd + 0, int(y - pd)))
-        y += s.height - 2 * pd + 18
+    sps = [sprite_text(str(ln.get('t', '')).upper(), float(ln.get('size', 86)), col(ln.get('c', 'white')), maxw=640, glow=0.7)
+           for ln in T.get('lines', [])]
+    tot = sum(s.height - 2 * pd + 14 for s, pd in sps) + (70 if T.get('chip') else 0)
+    y = max(30, (H - tot) / 2)
+    for s, pd in sps:
+        im.alpha_composite(s, (int(380 - s.width / 2), int(y - pd)))
+        y += s.height - 2 * pd + 14
     if T.get('chip'):
         c, cg = sprite_chip(str(T['chip']).upper(), 34, col(T.get('chipc', 'red')))
-        im.alpha_composite(c, (60 - cg, int(y + 10 - cg)))
+        im.alpha_composite(c, (int(380 - c.width / 2), int(y + 6 - cg)))
     im.convert('RGB').save(path, quality=92)
 
 
