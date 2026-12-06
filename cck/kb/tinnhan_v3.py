@@ -271,7 +271,7 @@ P3 = [
              'Vậy vì sao hắn tự báo cho gia đình chỗ cầm xe? '
              'Hồ sơ không nói vì sao hắn làm vậy. '
              'Nhưng đó lại là sợi dây nối thẳng chiếc xe của chị với hắn.'),
-    dict(type='insert', prop='lich', popts={'head': '2/7/2015 → 4/2017'}, mood='dieu_tra',
+    dict(type='insert', prop='lich', popts={'head': '2/7/2015 – 4/2017'}, mood='dieu_tra',
          say='Ghi chú cuối, đặt hai mốc thời gian cạnh nhau: sáng ngày 2 tháng 7 năm 2015, và đầu tháng 4 năm 2017. '
              'Khoảng hai mươi mốt tháng. '
              'Vì thế khi được tìm thấy, phải nhờ giám định ADN mới xác nhận được chị là ai.'),
@@ -325,11 +325,11 @@ BEATS[(3, 3)] = [
     {'type': 'stage', 'bg': 'office', 'cam': 'close:420,800', 'label': 'CÂU HỎI', 'cast': [P(DT, x=420, act='look'), P(CB, x=800, act='wait', face=-1)],
      'cards': [{'t': 'VÌ SAO TỰ BÁO CHỖ CẦM XE?', 'style': 'red'}]},
     {'cont': True, 'cast': [P(DT, x=420, act='shake_head'), P(CB, x=800, act='wait', face=-1)], 'cards': ['HỒ SƠ KHÔNG NÓI']},
-    {'type': 'insert', 'prop': 'xe_may', 'ev': 'SỢI DÂY: CHIẾC XE → HẮN'},
+    {'type': 'insert', 'prop': 'xe_may', 'ev': 'SỢI DÂY: CHIẾC XE – HẮN'},
 ]
 BEATS[(3, 4)] = [
     {'ev': 'HAI MỐC THỜI GIAN', 'cards': ['GIẢI MÃ VẬT CHỨNG']},
-    {'cont': True, 'popts': {'head': '2/7/2015 → 4/2017', 'cross': 0, 'cross_rate': 12}, 'ev': 'KHOẢNG 21 THÁNG'},
+    {'cont': True, 'popts': {'head': '2/7/2015 – 4/2017', 'cross': 0, 'cross_rate': 12}, 'ev': 'KHOẢNG 21 THÁNG'},
     {'type': 'insert', 'prop': 'adn', 'ev': 'ADN XÁC NHẬN DANH TÍNH', 'tag1': 'SAU KHOẢNG 21 THÁNG'},
 ]
 BEATS[(3, 5)] = [
