@@ -1,6 +1,7 @@
 name: cck
 # Dựng 1 phần video Chuyện Chưa Kể (máy noir rối nước, thư mục cck/). n8n/Claude dispatch {job_id, spec_json}.
-# Kết quả: release ent-<job_id> chứa out.mp4 + qc.jpg (W73 tải về kho).
+# Kết quả: release ent-v<job_id> (vd ent-vcck-tinnhan-p1) chứa out.mp4 + qc.jpg; W73 {tag:"ent-v<job_id>"} lấy link kho.
+# (Tag "ent-cck-…" bị W73 chuyển sang repo khác nên thêm chữ v.)
 on:
   workflow_dispatch:
     inputs:
@@ -46,5 +47,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JOB: ${{ github.event.inputs.job_id }}
         run: |
-          gh release delete "ent-$JOB" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "ent-$JOB" out/out.mp4 out/qc.jpg --title "ent-$JOB" --notes "video $JOB"
+          gh release delete "ent-v$JOB" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ent-v$JOB" out/out.mp4 out/qc.jpg --title "ent-v$JOB" --notes "video $JOB"
