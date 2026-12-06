@@ -1,0 +1,85 @@
+name: drama
+# Sau Giờ Tan Ca – drama 2D vẽ code, dọc 9:16 (thư mục drama/).
+# Dispatch inputs {job_id: "d2-tNN-...", tap: "tapNN", tag: "d2tNN", board: "0|1"}.
+# Giọng Vbee từng câu lấy qua W88 (cache Supabase viego/tts/<tag>-<i>_0.mp3).
+# Kết quả: release ent-<job_id>
+#   out.mp4  = bản nén 720x1280 ~14MB (W73 {tag: ent-<job_id>} lấy link Supabase để đăng)
+#   full.mp4 = bản gốc 1080x1920
+#   board.png (khi board=1: chỉ dựng bảng khung hình để soát, không dựng phim)
+run-name: drama ${{ github.event.inputs.job_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "ma job (d2-t11-261210)"
+        required: true
+      tap:
+        description: "module tap (tap11)"
+        required: true
+      tag:
+        description: "tag giong (d2t11)"
+        required: true
+      board:
+        description: "1 = chi dung bang khung hinh"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drama-${{ github.event.inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  dung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg librsvg2-bin fonts-noto-color-emoji fontconfig >/dev/null
+          pip install -q numpy
+          mkdir -p ~/.local/share/fonts && cp drama/fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f >/dev/null
+          fc-list | grep -i -c montserrat
+      - name: Dung
+        env:
+          TAP: ${{ github.event.inputs.tap }}
+          TAG: ${{ github.event.inputs.tag }}
+          BOARD_IN: ${{ github.event.inputs.board }}
+        run: |
+          case "$TAP" in tap[0-9][0-9]) ;; *) echo "tap sai"; exit 1 ;; esac
+          case "$TAG" in d2t[0-9a-z]*) ;; *) echo "tag sai"; exit 1 ;; esac
+          export PYTHONPATH="$PWD/drama:$PWD/drama/lib"
+          export OUT_DIR="$PWD/out" NPROC=4
+          export SPEC_JSON="{\"tap\":\"$TAP\",\"tag\":\"$TAG\",\"base\":\"https://hwpsseneassyslxgsmrq.supabase.co/storage/v1/object/public/avf-media/\"}"
+          mkdir -p out
+          cd drama
+          if [ "$BOARD_IN" = "1" ]; then export BOARD=1; fi
+          python3 dung2d.py 2>&1 | tee ../out/log.txt
+          if [ "$BOARD_IN" = "1" ]; then
+            cd ../out && ffmpeg -y -v error -pattern_type glob -i 'b_*.png' -vf "scale=270:-1,tile=8x6" board_%02d.jpg && rm b_*.png
+          else
+            grep -q "^ok" ../out/log.txt
+          fi
+      - name: Nen ban dang (~14MB)
+        if: ${{ github.event.inputs.board != '1' }}
+        run: |
+          cd out
+          mv out.mp4 full.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 full.mp4)
+          VB=$(python3 -c "print(int(14*8*1024/$DUR-96))")
+          ffmpeg -y -v error -i full.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${VB}k -pass 1 -passlogfile p -an -f mp4 /dev/null
+          ffmpeg -y -v error -i full.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${VB}k -pass 2 -passlogfile p -c:a aac -b:a 96k -movflags +faststart out.mp4
+          ls -la
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          gh release delete "ent-$JOB" --yes --cleanup-tag 2>/dev/null || true
+          F="out/log.txt"
+          for f in out/out.mp4 out/full.mp4 out/board_*.jpg; do [ -f "$f" ] && F="$F $f"; done
+          gh release create "ent-$JOB" $F --title "ent-$JOB" --notes "drama $JOB"
