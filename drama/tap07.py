@@ -127,6 +127,7 @@ c.beat(1.2, act={'LAN': dict(pose='desk', prop=None)}, cam='LAN', sfx=[(0.2, 'ti
 c.beat(2.6, act={'LAN': dict(facing=-1, head_rot=-6, look=1)}, cam=[(0, 1.6, 700, 1050), (1, 1.75, 690, 1040)])
 c.msg('THAO', 'Thảo', who_screen='LAN', reset=True, sub='đang hoạt động', pre=0.8)
 
+E.hook = dict(act={'LAN': dict(expr='shock')}, line='015', l1='HAI NGƯỜI PHỤ NỮ', l2a='…cùng nghe một', l2b='LỜI HỨA DỐI TRÁ')
 LINES = E.LINES
 
 

@@ -131,6 +131,7 @@ c.beat(1.8, cam='LAN', phone=lambda t, tl, u: DT.khung(D2.anh_om(tl, zoom=2.7 + 
        sfx=[(0.05, 'hit', 0.9)], shake=[(0, 0.2, 6)])
 c.say('LAN', kind='q', expr='sad', act={'LAN': dict(tears=0.5)}, cam=[(0, 2.5, 60, 1070), (1, 3.0, 60, 1066)], pre=0.8, post=1.4)
 
+E.hook = dict(act={'HUONG': dict(expr='angry')}, line='007', l1='VỢ ĐẾN TẬN CĂN HỘ BÍ MẬT', l2a='…và người ở trong đó là', l2b='CÔ NHÂN VIÊN MỚI')
 LINES = E.LINES
 
 

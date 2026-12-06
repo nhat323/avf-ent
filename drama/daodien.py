@@ -82,6 +82,21 @@ class Ep:
         sr = self.series
         first.update(dur=4.2, line=None, noband=True, phone=None, over=lambda t, tl, u: ep_card(so, ten, tl, sr), trans='fade', out=None, sfx=[])
         out.insert(0, first)
+        hk = getattr(self, 'hook', None)
+        if hk:   # HOOK mở đầu: lấy hình của câu gay cấn nhất, chữ to hiện ngay khung đầu (không đọc)
+            src = next(s for s in out if s.get('line') == hk['line'])
+            h = dict(src)
+            for k in ('line', 'title', 'phone', 'pre', 'post'):
+                h.pop(k, None)
+            c0 = (src.get('cam') or [(0, 1.05, 540, 1150)])[0]
+            l1, l2a, l2b, d = hk['l1'], hk['l2a'], hk['l2b'], hk.get('dur', 3.4)
+            h.update(dur=d, mouth=None, noband=True, trans='cut', out=None, mood='soc', keys=[(0, 0, w_, {a: b for a, b in ch_.items() if a != 'walk'}) for (_, _, w_, ch_) in src.get('keys', [])],
+                     cam=[(0, c0[1] * 0.92, c0[2], c0[3]), (0.3, c0[1] * 1.08, c0[2], c0[3]), (1, c0[1] * 1.22, c0[2], c0[3] - 10)],
+                     sfx=[(0.05, 'hit', 0.8), (1.1, 'hit', 0.5), (d - 0.5, 'whoosh', 0.4)], shake=[(0.05, 0.4, 6), (1.1, 1.35, 4)],
+                     over=lambda t, tl, u: hook_card(tl, d, l1, l2a, l2b))
+            h['keys'] += [(0, 0, w_, dict(ch_)) for w_, ch_ in hk.get('act', {}).items()]
+            out[0]['dur'] = 3.0; out[0]['out'] = 'fade'
+            out.insert(0, h)
         endtxt = self.end_text if hasattr(self, 'end_text') else f'HẾT TẬP {so:02d}.'
         out.append(dict(bg=out[-1]['bg'], st=out[-1].get('st', {}), cast={}, dur=3.4, noband=True,
                         over=lambda t, tl, u, sl=self.slot: end_card(endtxt, tl, sl), mood=out[-1].get('mood')))
@@ -98,6 +113,20 @@ def ep_card(so, ten, tl, series='SAU GIỜ TAN CA'):
     for i, l in enumerate(ls):
         s.append(f'<text x="540" y="{800 + i * 84}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="70" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">{esc(l)}</text>')
     return ''.join(s) + '</g>'
+
+
+def hook_card(tl, d, l1, l2a, l2b):
+    """Hook mở video: dòng 1 hiện ngay khung 0, dòng 2 bung ra ở giây 1,1."""
+    k2 = min(1.0, max(0.0, (tl - 1.1) / 0.2))
+    sc = 1.0 + 0.12 * max(0.0, 1 - (tl - 1.1) / 0.2) if tl > 1.1 else 1.0
+    o = min(1.0, max(0.0, (d - tl) / 0.25))
+    f1 = 58 if len(l1) <= 24 else 48
+    f2 = 66 if len(l2b) <= 22 else 54
+    return (f'<g opacity="{o:.2f}"><rect x="60" y="370" width="960" height="330" rx="30" fill="#000" opacity="0.72"/>'
+            f'<text x="540" y="470" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="{f1}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">{esc(l1)}</text>'
+            f'<g opacity="{k2:.2f}" transform="translate(540,600) scale({sc:.3f}) translate(-540,-600)">'
+            f'<text x="540" y="565" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="44" fill="#FFD400">{esc(l2a)}</text>'
+            f'<text x="540" y="650" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="{f2}" fill="#ff3b30" stroke="#000" stroke-width="3" paint-order="stroke">{esc(l2b)}</text></g></g>')
 
 
 def end_card(txt, tl, slot='Sau giờ tan ca · 19:00 mỗi tối'):

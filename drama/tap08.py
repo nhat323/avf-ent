@@ -101,6 +101,7 @@ c.beat(1.2, act={'MINH': dict(head_rot=12)}, cam='MINH')
 c.beat(1.6, act={'MINH': dict(expr='shock', pale=1, u=(0.1, 0.5))}, cam=[(0, 2.3, 1000, 1060), (1, 2.7, 1000, 1056)], sfx=[(0.1, 'hit', 0.9)], shake=[(0.1, 0.4, 7)], mood='soc')
 c.beat(3.6, cam='MINH', phone=lambda t, tl, u: D2.ho_so(tl, k=min(1, tl / 0.4)), sfx=[(0.2, 'hit', 0.6)])
 
+E.hook = dict(act={'MINH': dict(expr='angry')}, line='017', l1='CÃI NHAU TRƯỚC CẢ PHÒNG', l2a='…còn người vợ đã đi gặp', l2b='GIÁM ĐỐC')
 LINES = E.LINES
 
 

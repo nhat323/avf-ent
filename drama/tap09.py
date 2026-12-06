@@ -97,6 +97,7 @@ c.beat(1.6, act={'LAN': dict(pale=1, expr='shock')}, cam=[(0, 2.3, 765, 1186), (
 c.beat(3.6, cam='LAN', phone=lambda t, tl, u: D2.may_tinh(D2.hop_dong(tl, zoom=1 + 1.8 * min(1, u / 0.7) ** 1.3, zx=0.68, zy=0.88, ky_hl=u > 0.75), 1.0),
        sfx=[('f0.75', 'hit', 0.9)], shake=[(2.7, 3.0, 6)])
 
+E.hook = dict(act={'LAN': dict(expr='shock')}, line='012', l1='CHỮ KÝ CỦA TÔI', l2a='…nằm trên giấy tờ', l2b='TÔI CHƯA TỪNG KÝ')
 LINES = E.LINES
 
 

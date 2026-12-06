@@ -146,6 +146,7 @@ c.beat(2.6, cam='LAN', phone=lambda t, tl, u: D2.may_tinh(
     f'<g transform="translate(540,880) scale({1 + 1.2 * min(1, u / 0.7):.3f}) translate(-650,-1120)">{D2.lich_su(tl, n_show=6, hl=5)}</g>', 1.0), mood='soc', sfx=[('f0.7', 'hit', 0.8)])
 c.say('LAN', kind='q', expr='shock', act={'LAN': dict(pale=0.6)}, cam=[(0, 2.5, 765, 1186), (1, 3.0, 765, 1180)], pre=0.8, post=1.4)
 
+E.hook = dict(act={'LAN': dict(expr='angry')}, line='008', l1='AI DÙNG CHỮ KÝ CỦA TÔI?', l2a='…kẻ đứng sau', l2b='KHÔNG CHỈ MỘT NGƯỜI')
 LINES = E.LINES
 
 
