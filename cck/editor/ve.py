@@ -1,0 +1,1001 @@
+"""CCK noir – vẽ bằng cairo: bối cảnh, rối nước, vật chứng (viết lại 06/12/2026, repo nhat323/avf-ent).
+
+Toạ độ "thế giới" 1080 x 1920: tường 0..WALL, sàn WALL..1920, chân nhân vật mặc định FEET.
+Mọi hàm nhận ctx cairo đã đặt phép biến đổi camera.
+"""
+import math, random
+import cairo
+
+WALL = 960
+FEET = 1120
+OUT = (0.10, 0.10, 0.11)
+
+
+def rgb(c):
+    return tuple(v / 255.0 for v in c) if max(c) > 1 else c
+
+
+def setc(ctx, c, a=1.0):
+    c = rgb(c)
+    ctx.set_source_rgba(c[0], c[1], c[2], a)
+
+
+def rr(ctx, x, y, w, h, r):
+    r = min(r, w / 2, h / 2)
+    ctx.new_sub_path()
+    ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    ctx.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    ctx.close_path()
+
+
+def fs(ctx, fill, stroke=OUT, lw=4, a=1.0):
+    if fill is not None:
+        setc(ctx, fill, a)
+        if stroke is not None:
+            ctx.fill_preserve()
+        else:
+            ctx.fill()
+    if stroke is not None:
+        setc(ctx, stroke)
+        ctx.set_line_width(lw)
+        ctx.stroke()
+
+
+def box(ctx, x, y, w, h, fill, stroke=OUT, lw=4, r=0):
+    if r:
+        rr(ctx, x, y, w, h, r)
+    else:
+        ctx.rectangle(x, y, w, h)
+    fs(ctx, fill, stroke, lw)
+
+
+def circ(ctx, x, y, r, fill, stroke=OUT, lw=4):
+    ctx.new_sub_path()
+    ctx.arc(x, y, r, 0, 2 * math.pi)
+    fs(ctx, fill, stroke, lw)
+
+
+def poly(ctx, pts, fill, stroke=OUT, lw=4, close=True):
+    ctx.move_to(*pts[0])
+    for p in pts[1:]:
+        ctx.line_to(*p)
+    if close:
+        ctx.close_path()
+    fs(ctx, fill, stroke, lw)
+
+
+def line(ctx, x1, y1, x2, y2, c=OUT, lw=4, a=1.0):
+    setc(ctx, c, a)
+    ctx.set_line_width(lw)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.move_to(x1, y1)
+    ctx.line_to(x2, y2)
+    ctx.stroke()
+
+
+def vgrad(ctx, x, y, w, h, c1, c2, a1=1.0, a2=1.0):
+    g = cairo.LinearGradient(0, y, 0, y + h)
+    c1, c2 = rgb(c1), rgb(c2)
+    g.add_color_stop_rgba(0, c1[0], c1[1], c1[2], a1)
+    g.add_color_stop_rgba(1, c2[0], c2[1], c2[2], a2)
+    ctx.rectangle(x, y, w, h)
+    ctx.set_source(g)
+    ctx.fill()
+
+
+# ------------------------------------------------------------------ nền chung
+def wall_floor(ctx, wall=(112, 118, 122), floor=(64, 68, 72), tiles=True, base=True):
+    vgrad(ctx, -400, -400, 1880, WALL + 400, tuple(v * 0.8 for v in wall), wall)
+    vgrad(ctx, -400, WALL, 1880, 1920 - WALL + 400, floor, (22, 24, 27))
+    if tiles:
+        setc(ctx, (40, 43, 47), 0.7)
+        ctx.set_line_width(2)
+        for i in range(-12, 13):
+            ctx.move_to(540 + i * 60, WALL)
+            ctx.line_to(540 + i * 260, 1920)
+        y, step = WALL, 26
+        while y < 1920:
+            ctx.move_to(-400, y)
+            ctx.line_to(1480, y)
+            y += step
+            step *= 1.32
+        ctx.stroke()
+    if base:
+        box(ctx, -400, WALL - 22, 1880, 22, tuple(v * 0.55 for v in wall), OUT, 3)
+
+
+def window(ctx, x, y, w, h, night=True, blinds=True):
+    box(ctx, x - 10, y - 10, w + 20, h + 20, (70, 62, 55))
+    sky = (34, 44, 60) if night else (170, 190, 200)
+    vgrad(ctx, x, y, w, h, sky, tuple(min(255, v + 25) for v in sky))
+    ctx.rectangle(x, y, w, h)
+    fs(ctx, None, OUT, 4)
+    line(ctx, x + w / 2, y, x + w / 2, y + h, OUT, 5)
+    line(ctx, x, y + h / 2, x + w, y + h / 2, OUT, 5)
+    if blinds:
+        for k in range(int(h / 22)):
+            line(ctx, x + 4, y + 12 + k * 22, x + w - 4, y + 12 + k * 22, (20, 22, 26), 5, 0.35)
+
+
+def hang_lamp(ctx, x, y=0, cord=170):
+    line(ctx, x, y - 400, x, y + cord, OUT, 3)
+    poly(ctx, [(x - 60, y + cord + 50), (x - 22, y + cord), (x + 22, y + cord), (x + 60, y + cord + 50)], (48, 50, 50))
+    circ(ctx, x, y + cord + 52, 14, (255, 226, 160), None)
+
+
+def plant(ctx, x, y, s=1.0):
+    box(ctx, x - 30 * s, y - 60 * s, 60 * s, 60 * s, (92, 70, 52), OUT, 3)
+    for a, l in ((-0.6, 90), (-0.2, 120), (0.25, 110), (0.65, 80)):
+        ctx.save(); ctx.translate(x, y - 60 * s); ctx.rotate(a)
+        ctx.new_sub_path(); ctx.save(); ctx.scale(0.35, 1); ctx.arc(0, -l * s / 2, l * s / 2, 0, 2 * math.pi); ctx.restore()
+        fs(ctx, (58, 92, 70), OUT, 3)
+        ctx.restore()
+
+
+def papers_board(ctx, x, y, w, h):
+    box(ctx, x - 12, y - 12, w + 24, h + 24, (74, 60, 46))
+    box(ctx, x, y, w, h, (140, 116, 84), OUT, 3)
+    rnd = random.Random(int(x * 7 + y))
+    for i in range(3):
+        for j in range(2):
+            px, py = x + 20 + i * (w - 40) / 3, y + 20 + j * (h - 40) / 2
+            pw, ph = (w - 40) / 3 - 20, (h - 40) / 2 - 20
+            ctx.save(); ctx.translate(px + pw / 2, py + ph / 2); ctx.rotate(rnd.uniform(-0.05, 0.05))
+            box(ctx, -pw / 2, -ph / 2, pw, ph, (214, 216, 212), OUT, 3)
+            for k in range(3):
+                line(ctx, -pw / 2 + 18, -ph / 2 + 30 + k * 18, pw / 2 - 18 - (k == 2) * 30, -ph / 2 + 30 + k * 18, (90, 94, 100), 3)
+            circ(ctx, 0, -ph / 2 + 8, 6, (150, 40, 34), OUT, 2)
+            ctx.restore()
+
+
+def map_wall(ctx, x, y, w, h):
+    box(ctx, x, y, w, h, (176, 182, 168), OUT, 4)
+    ctx.move_to(x + w * 0.15, y + h * 0.1)
+    ctx.curve_to(x + w * 0.6, y + h * 0.2, x + w * 0.9, y + h * 0.55, x + w * 0.62, y + h * 0.9)
+    ctx.curve_to(x + w * 0.35, y + h * 0.8, x + w * 0.05, y + h * 0.6, x + w * 0.15, y + h * 0.1)
+    fs(ctx, (150, 168, 150), (60, 66, 60), 3)
+    pts = [(x + w * 0.3, y + h * 0.3), (x + w * 0.55, y + h * 0.45), (x + w * 0.4, y + h * 0.7)]
+    for i in range(3):
+        line(ctx, *pts[i], *pts[(i + 1) % 3], (150, 40, 34), 3)
+    for p in pts:
+        circ(ctx, p[0], p[1], 10, (130, 30, 28), OUT, 3)
+
+
+def desk(ctx, x, y, w=420, files=True, typewriter=True):
+    box(ctx, x, y, w, 26, (92, 74, 58))
+    box(ctx, x + 20, y + 26, w - 40, 150, (70, 56, 46))
+    if files:
+        cols = [(196, 176, 120), (210, 210, 200), (186, 196, 186), (200, 200, 196), (190, 170, 116)]
+        for k, c in enumerate(cols):
+            box(ctx, x + 40 + k % 2 * 4, y - 22 - k * 20, 170, 20, c, OUT, 3)
+    if typewriter:
+        box(ctx, x + w - 170, y - 70, 150, 70, (40, 42, 46), OUT, 3, r=10)
+        box(ctx, x + w - 150, y - 108, 110, 50, (220, 220, 214), OUT, 3)
+        for k in range(5):
+            circ(ctx, x + w - 150 + k * 25, y - 30, 7, (200, 200, 196), None)
+
+
+def tree(ctx, x, y, s=1.0, col=(54, 88, 70)):
+    box(ctx, x - 12 * s, y - 220 * s, 24 * s, 220 * s, (70, 56, 46))
+    for dx, dy, r in ((-60, -260, 80), (60, -260, 80), (0, -330, 90)):
+        circ(ctx, x + dx * s, y + dy * s, r * s, col)
+
+
+def bamboo(ctx, x, y, h=700, s=1.0, col=(70, 98, 66)):
+    for k in range(3):
+        bx = x + k * 26 * s
+        box(ctx, bx, y - h + k * 40, 16 * s, h - k * 40, col, OUT, 3)
+        yy = y - 80
+        while yy > y - h + k * 40 + 40:
+            line(ctx, bx, yy, bx + 16 * s, yy, OUT, 3)
+            yy -= 90
+    for k in range(7):
+        a = -0.9 + k * 0.3
+        ctx.save(); ctx.translate(x + 20 * s, y - h + 40); ctx.rotate(a)
+        ctx.new_sub_path(); ctx.save(); ctx.scale(1, 0.25); ctx.arc(60 * s, 0, 60 * s, 0, 2 * math.pi); ctx.restore()
+        fs(ctx, (60, 90, 60), OUT, 3)
+        ctx.restore()
+
+
+def grass(ctx, y0, y1, seed=3, col=(70, 86, 58)):
+    rnd = random.Random(seed)
+    for _ in range(140):
+        x = rnd.uniform(-300, 1380)
+        y = rnd.uniform(y0, y1)
+        h = rnd.uniform(18, 46) * (0.6 + (y - y0) / max(1, y1 - y0))
+        setc(ctx, col)
+        ctx.move_to(x - 8, y); ctx.line_to(x, y - h); ctx.line_to(x + 8, y); ctx.close_path(); ctx.fill()
+
+
+def motorbike(ctx, x, y, s=1.0, col=(150, 40, 46), face=1, rider=False):
+    """Xe tay ga nhìn ngang, hướng phải (face=1)."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    dark = tuple(v * 0.6 for v in col)
+    for wx in (-120, 122):
+        circ(ctx, wx, -44, 44, (28, 28, 30)); circ(ctx, wx, -44, 20, (130, 130, 134))
+    poly(ctx, [(-185, -52), (-178, -118), (-150, -132), (-20, -130), (8, -84), (64, -76), (64, -52)], col)
+    poly(ctx, [(-150, -92), (-40, -92), (-30, -70), (-160, -70)], dark, OUT, 3)
+    rr(ctx, -165, -162, 170, 36, 14); fs(ctx, (30, 30, 34))
+    poly(ctx, [(52, -56), (92, -212), (128, -212), (118, -56)], col)
+    line(ctx, 112, -60, 124, -44, OUT, 10)
+    line(ctx, 92, -222, 152, -240, OUT, 9)
+    circ(ctx, 124, -186, 15, (246, 228, 160))
+    box(ctx, -190, -112, 22, 14, (200, 60, 50), OUT, 2)
+    ctx.restore()
+
+
+def car(ctx, x, y, s=1.0, col=(110, 36, 46)):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    poly(ctx, [(-260, -40), (-250, -120), (-140, -130), (-80, -210), (120, -210), (190, -130), (260, -110), (260, -40)], col)
+    poly(ctx, [(-60, -195), (10, -195), (10, -135), (-115, -135)], (150, 160, 170))
+    poly(ctx, [(30, -195), (110, -195), (165, -135), (30, -135)], (150, 160, 170))
+    circ(ctx, -160, -40, 48, (30, 30, 32)); circ(ctx, 160, -40, 48, (30, 30, 32))
+    circ(ctx, -160, -40, 18, (120, 120, 120)); circ(ctx, 160, -40, 18, (120, 120, 120))
+    ctx.restore()
+
+
+def cow(ctx, x, y, s=1.0, face=1):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    for lx in (-70, -40, 50, 80):
+        box(ctx, lx, -70, 18, 70, (120, 92, 66), OUT, 3)
+    rr(ctx, -100, -170, 210, 110, 40); fs(ctx, (150, 116, 84))
+    rr(ctx, 90, -200, 70, 60, 20); fs(ctx, (150, 116, 84))
+    circ(ctx, 135, -180, 5, OUT, None)
+    poly(ctx, [(100, -200), (90, -225), (112, -205)], (220, 210, 190), OUT, 2)
+    ctx.restore()
+
+
+def people_bg(ctx, n, y, seed, s=0.55, xs=None):
+    """Người nền: bóng người tối, đơn giản."""
+    rnd = random.Random(seed)
+    for k in range(n):
+        x = xs[k] if xs else rnd.uniform(60, 1020)
+        hh = 300 * s
+        col = rnd.choice([(52, 58, 66), (60, 56, 60), (48, 56, 52)])
+        circ(ctx, x, y - hh, 34 * s, (70, 70, 74), (20, 20, 22), 3)
+        rr(ctx, x - 40 * s, y - hh + 30 * s, 80 * s, 150 * s, 18 * s); fs(ctx, col, (20, 20, 22), 3)
+        box(ctx, x - 46 * s, y - hh + 170 * s, 92 * s, 120 * s, (60, 30, 30), (20, 20, 22), 3, r=8)
+
+
+# ------------------------------------------------------------------ bối cảnh
+def bg_office(ctx, t, o):
+    wall_floor(ctx, (118, 124, 126), (66, 70, 72))
+    map_wall(ctx, -80, 60, 520, 560)
+    papers_board(ctx, 600, 40, 480, 420)
+    hang_lamp(ctx, 520, 0, 120)
+    desk(ctx, 330, 780, 520)
+    box(ctx, 860, 700, 220, 300, (82, 86, 90), OUT, 4)
+    for k in range(3):
+        box(ctx, 880, 720 + k * 92, 180, 76, (96, 100, 104), OUT, 3)
+        line(ctx, 950, 756 + k * 92, 990, 756 + k * 92, OUT, 6)
+    plant(ctx, 80, WALL)
+
+
+def bg_phong_tro(ctx, t, o):
+    night = o.get('night', True)
+    wall_floor(ctx, (104, 110, 104) if night else (150, 148, 132), (70, 66, 60))
+    window(ctx, 640, 240, 300, 330, night=night)
+    # vết ố trên tường
+    for k in range(5):
+        setc(ctx, (60, 64, 58), 0.18)
+        ctx.new_sub_path(); ctx.arc(120 + k * 190, 160 + (k % 2) * 70, 50 + k * 6, 0, 2 * math.pi); ctx.fill()
+    box(ctx, 60, 300, 260, 640, (88, 72, 58))  # cửa gỗ
+    box(ctx, 80, 320, 220, 280, (96, 80, 64), OUT, 3)
+    box(ctx, 80, 620, 220, 300, (96, 80, 64), OUT, 3)
+    circ(ctx, 280, 640, 10, (200, 170, 90))
+    if not o.get('empty'):
+        box(ctx, 560, 820, 460, 70, (90, 84, 90))  # giường/chiếu
+        box(ctx, 560, 890, 460, 60, (70, 62, 58))
+        box(ctx, 600, 780, 140, 50, (170, 170, 176), OUT, 3, r=16)
+    box(ctx, 380, 860, 120, 90, (70, 92, 110), OUT, 3, r=10)  # quạt
+    circ(ctx, 440, 790, 66, (80, 100, 118))
+    for a in range(3):
+        line(ctx, 440, 790, 440 + 55 * math.cos(a * 2.1 + t * 6), 790 + 55 * math.sin(a * 2.1 + t * 6), OUT, 8)
+    line(ctx, 540, -400, 540, 110, OUT, 3)
+    circ(ctx, 540, 128, 18, (255, 230, 160), OUT, 3)
+
+
+def bg_pho(ctx, t, o):
+    tod = o.get('tod', 'dem')
+    sky = {'dem': (24, 30, 44), 'ngay': (150, 170, 180), 'chieu': (176, 140, 110), 'sang': (120, 130, 150)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1000, tuple(v * 0.6 for v in sky), sky)
+    rnd = random.Random(11)
+    x = -300
+    while x < 1400:
+        w = rnd.choice([200, 230, 260])
+        h = rnd.choice([560, 640, 720, 800])
+        col = rnd.choice([(84, 88, 96), (96, 92, 88), (78, 86, 90)])
+        if tod == 'dem':
+            col = tuple(v * 0.6 for v in col)
+        box(ctx, x, WALL - h, w, h, col)
+        for fy in range(WALL - h + 40, WALL - 200, 120):
+            lit = rnd.random() < (0.45 if tod == 'dem' else 0.1)
+            box(ctx, x + 30, fy, w - 60, 70, (230, 196, 120) if lit else (60, 70, 80), OUT, 3)
+        box(ctx, x + 20, WALL - 170, w - 40, 170, (50, 52, 56), OUT, 3)
+        for k in range(6):
+            line(ctx, x + 24, WALL - 150 + k * 26, x + w - 24, WALL - 150 + k * 26, (30, 30, 32), 3)
+        box(ctx, x + 10, WALL - 220, w - 20, 40, rnd.choice([(150, 50, 46), (60, 110, 120), (180, 150, 70)]), OUT, 3)
+        x += w
+    vgrad(ctx, -400, WALL, 1880, 960, (70, 72, 76), (20, 22, 24))
+    box(ctx, -400, WALL, 1880, 40, (110, 110, 108), OUT, 3)
+    for k in range(-4, 12):
+        box(ctx, k * 180 - (t * 0) % 180, 1300, 90, 12, (190, 190, 180), None)
+    if tod == 'dem':
+        for lx in (180, 820):
+            line(ctx, lx, WALL + 10, lx, 380, (40, 40, 44), 10)
+            line(ctx, lx, 380, lx + 70, 360, (40, 40, 44), 8)
+            circ(ctx, lx + 76, 368, 14, (255, 220, 150), None)
+    if o.get('bikes', True):
+        motorbike(ctx, 120, WALL + 120, 0.55, (60, 70, 90))
+        motorbike(ctx, 960, WALL + 130, 0.55, (90, 60, 60), -1)
+
+
+def bg_hem(ctx, t, o):
+    night = o.get('night', True)
+    wall_floor(ctx, (92, 96, 100) if night else (150, 146, 136), (60, 62, 64), tiles=False)
+    for x0, col in ((-200, (96, 100, 104)), (720, (100, 96, 92))):
+        box(ctx, x0, -400, 560, WALL + 400, tuple(v * (0.7 if night else 1) for v in col))
+        for k in range(4):
+            box(ctx, x0 + 120, 80 + k * 210, 140, 120, (40, 46, 56) if night else (110, 130, 140), OUT, 3)
+            line(ctx, x0 + 110, 210 + k * 210, x0 + 270, 210 + k * 210, OUT, 6)
+    box(ctx, 360, 200, 360, WALL - 200, (40, 44, 52) if night else (130, 140, 150), None)
+    for k in range(5):
+        line(ctx, 300, 120 + k * 30, 780, 160 + k * 24, (20, 20, 22), 3)
+    box(ctx, 420, 640, 120, 300, (84, 70, 56), OUT, 3)
+    box(ctx, 560, 680, 110, 260, (70, 84, 96), OUT, 3)
+    vgrad(ctx, -400, WALL, 1880, 960, (66, 68, 70), (20, 22, 24))
+    if night:
+        circ(ctx, 380, 300, 16, (255, 220, 150), None)
+
+
+def bg_tiem_cam_do(ctx, t, o):
+    wall_floor(ctx, (120, 112, 98), (70, 64, 58))
+    box(ctx, 120, 60, 840, 120, (120, 34, 34))
+    for k in range(6):
+        box(ctx, 160 + k * 130, 92, 100, 56, (210, 180, 90), None)
+    for k in range(3):  # tủ kính
+        box(ctx, 80 + k * 320, 240, 280, 360, (60, 60, 64))
+        for r in range(3):
+            box(ctx, 96 + k * 320, 256 + r * 115, 248, 100, (120, 140, 150), OUT, 3)
+            for q in range(3):
+                circ(ctx, 140 + k * 320 + q * 70, 306 + r * 115, 14, (220, 190, 90), OUT, 2)
+    box(ctx, 100, 760, 880, 50, (92, 74, 58))
+    box(ctx, 130, 810, 820, 150, (70, 56, 46))
+    box(ctx, 130, 640, 820, 120, (150, 170, 180), OUT, 4)
+    setc(ctx, (255, 255, 255), 0.15)
+    ctx.move_to(200, 640); ctx.line_to(300, 640); ctx.line_to(220, 760); ctx.line_to(120, 760); ctx.fill()
+    box(ctx, 640, 700, 180, 60, (210, 210, 200), OUT, 3)
+    if o.get('bike'):
+        motorbike(ctx, 820, WALL + 160, 0.8, (40, 40, 44), -1)
+
+
+def bg_lang_tre(ctx, t, o):
+    tod = o.get('tod', 'ngay')
+    sky = {'ngay': (150, 168, 172), 'sang': (176, 150, 130), 'dem': (26, 32, 44)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1300, tuple(v * 0.7 for v in sky), sky)
+    if tod == 'sang':
+        circ(ctx, 820, 600, 70, (240, 200, 150), None)
+    # đồi xa
+    ctx.move_to(-400, 760)
+    for x in range(-400, 1500, 120):
+        ctx.line_to(x, 700 + 40 * math.sin(x / 170.0))
+    ctx.line_to(1480, WALL); ctx.line_to(-400, WALL); ctx.close_path()
+    setc(ctx, tuple(v * 0.55 for v in (90, 110, 90))); ctx.fill()
+    # cổng khu du lịch bỏ hoang
+    if o.get('gate', True):
+        box(ctx, 40, 420, 34, 540, (110, 96, 76)); box(ctx, 420, 420, 34, 540, (110, 96, 76))
+        ctx.save(); ctx.translate(250, 450); ctx.rotate(-0.08)
+        box(ctx, -230, -50, 460, 90, (130, 112, 84), OUT, 4, r=8)
+        for k in range(4):
+            line(ctx, -190 + k * 110, -20, -120 + k * 110, 10, (80, 66, 50), 6)
+        ctx.restore()
+        poly(ctx, [(470, 960), (520, 760), (640, 740), (690, 960)], (98, 88, 70))  # chòi đổ
+        line(ctx, 470, 760, 700, 700, (70, 56, 40), 8)
+    bamboo(ctx, 720, WALL, 820)
+    bamboo(ctx, 960, WALL, 720)
+    bamboo(ctx, -60, WALL, 900)
+    vgrad(ctx, -400, WALL, 1880, 960, (92, 98, 70), (24, 28, 20))
+    grass(ctx, WALL, 1500, seed=5)
+    if o.get('hole'):
+        ctx.save(); ctx.translate(540, 1210); ctx.scale(1, 0.32)
+        ctx.new_sub_path(); ctx.arc(0, 0, 200, 0, 2 * math.pi); ctx.restore()
+        fs(ctx, (44, 40, 32), OUT, 4)
+    if o.get('cows'):
+        cow(ctx, 880, 1060, 0.9, -1)
+        cow(ctx, 160, 1010, 0.7, 1)
+    if o.get('tape'):
+        for k in range(3):
+            line(ctx, -100, 1080 + k * 6, 1180, 1130 + k * 6, (220, 190, 40), 10)
+            line(ctx, -100, 1080 + k * 6, 1180, 1130 + k * 6, OUT, 2, 0.5)
+
+
+def bg_duong(ctx, t, o):
+    tod = o.get('tod', 'sang')
+    sky = {'sang': (150, 130, 124), 'dem': (24, 30, 44), 'ngay': (150, 170, 180)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1360, tuple(v * 0.55 for v in sky), sky)
+    if tod == 'sang':
+        circ(ctx, 200, 820, 60, (240, 196, 140), None)
+    ctx.move_to(-400, 900)
+    for x in range(-400, 1500, 100):
+        ctx.line_to(x, 860 + 30 * math.sin(x / 120.0 + 1))
+    ctx.line_to(1480, WALL); ctx.line_to(-400, WALL); ctx.close_path(); setc(ctx, (56, 66, 60)); ctx.fill()
+    for k in range(9):
+        x = -200 + k * 170
+        line(ctx, x, WALL, x, 760, (40, 40, 44), 6)
+        line(ctx, x, 770, x + 170, 790, (40, 40, 44), 2)
+    vgrad(ctx, -400, WALL, 1880, 960, (66, 68, 72), (18, 20, 22))
+    off = (t * 220) % 240
+    for k in range(-2, 9):
+        box(ctx, k * 240 - off, 1160, 120, 12, (200, 196, 170), None)
+    grass(ctx, WALL, WALL + 40, seed=9, col=(50, 60, 46))
+
+
+def bg_lab(ctx, t, o):
+    wall_floor(ctx, (150, 160, 162), (80, 86, 88))
+    for k in range(4):
+        box(ctx, 60 + k * 250, 120, 200, 260, (190, 200, 200), OUT, 3)
+        for q in range(4):
+            box(ctx, 80 + k * 250, 150 + q * 56, 160, 40, (120, 150, 160), OUT, 2)
+    box(ctx, 40, 760, 1000, 40, (180, 186, 186))
+    box(ctx, 60, 800, 960, 160, (120, 126, 128))
+    for k in range(6):
+        x = 120 + k * 60
+        box(ctx, x, 640, 22, 120, (200, 220, 230), OUT, 3, r=10)
+        box(ctx, x + 2, 700, 18, 58, [(150, 60, 70), (70, 120, 150), (90, 150, 90)][k % 3], None, r=8)
+    box(ctx, 600, 560, 240, 200, (60, 64, 70), OUT, 4, r=12)  # máy
+    box(ctx, 630, 590, 180, 110, (40, 80, 90), OUT, 3)
+    for k in range(8):
+        box(ctx, 645 + k * 20, 680 - (k * 37 % 70), 12, 10 + (k * 37 % 70), (120, 220, 200), None)
+    circ(ctx, 900, 700, 40, (220, 224, 226))
+
+
+def bg_nha_que(ctx, t, o):
+    tod = o.get('tod', 'sang')
+    sky = {'sang': (160, 150, 140), 'ngay': (150, 170, 180), 'dem': (24, 30, 44)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1360, tuple(v * 0.6 for v in sky), sky)
+    tree(ctx, 100, WALL, 1.5)
+    poly(ctx, [(240, 420), (560, 240), (880, 420)], (120, 66, 50))
+    for k in range(8):
+        line(ctx, 280 + k * 76, 400 - k * 0, 560, 250, (90, 46, 36), 3)
+    box(ctx, 280, 420, 560, 540, (176, 160, 130))
+    box(ctx, 460, 600, 200, 360, (92, 70, 52))
+    box(ctx, 320, 560, 100, 110, (60, 66, 70), OUT, 3)
+    box(ctx, 700, 560, 100, 110, (60, 66, 70), OUT, 3)
+    for k in range(5):
+        line(ctx, 320 + k * 25, 560, 320 + k * 25, 670, OUT, 3)
+        line(ctx, 700 + k * 25, 560, 700 + k * 25, 670, OUT, 3)
+    vgrad(ctx, -400, WALL, 1880, 960, (110, 100, 84), (26, 24, 20))
+    box(ctx, -400, WALL, 1880, 20, (90, 84, 72), OUT, 3)
+
+
+def bg_phong_khach(ctx, t, o):
+    night = o.get('night', False)
+    wall_floor(ctx, (130, 120, 104) if not night else (90, 88, 84), (80, 70, 60))
+    window(ctx, 120, 220, 280, 320, night=night)
+    box(ctx, 600, 160, 300, 200, (80, 64, 50))  # khung ảnh
+    box(ctx, 620, 180, 260, 160, (160, 150, 130), OUT, 3)
+    box(ctx, 520, 360, 420, 40, (100, 60, 40))  # bàn thờ/kệ
+    box(ctx, 540, 720, 480, 70, (92, 64, 46))  # bộ ghế
+    box(ctx, 540, 640, 60, 220, (92, 64, 46)); box(ctx, 960, 640, 60, 220, (92, 64, 46))
+    box(ctx, 600, 800, 360, 140, (110, 76, 54))
+    box(ctx, 300, 830, 200, 30, (120, 84, 60))
+    circ(ctx, 340, 810, 20, (210, 210, 200))
+    plant(ctx, 60, WALL)
+
+
+def bg_court(ctx, t, o):
+    wall_floor(ctx, (120, 100, 84), (70, 58, 50))
+    box(ctx, 0, 0, 1080, 520, (110, 40, 36), None)
+    circ(ctx, 540, 230, 110, (200, 160, 60))
+    circ(ctx, 540, 230, 80, (170, 40, 36))
+    poly(ctx, [(540, 180), (556, 214), (594, 216), (564, 238), (574, 276), (540, 254), (506, 276), (516, 238), (486, 216), (524, 214)], (230, 200, 80), OUT, 2)
+    box(ctx, 80, 560, 920, 80, (100, 64, 44))
+    box(ctx, 100, 640, 880, 320, (84, 54, 38))
+    for k in range(5):
+        box(ctx, 160 + k * 170, 680, 120, 220, (96, 62, 44), OUT, 3)
+    box(ctx, 420, 980, 240, 140, (96, 64, 46))  # vành móng ngựa
+    box(ctx, 400, 960, 280, 30, (110, 74, 52))
+
+
+def bg_hoi_cung(ctx, t, o):
+    wall_floor(ctx, (96, 104, 108), (56, 60, 64))
+    box(ctx, 60, 220, 360, 230, (30, 34, 40), OUT, 6)  # gương một chiều
+    setc(ctx, (255, 255, 255), 0.06); ctx.move_to(100, 230); ctx.line_to(180, 230); ctx.line_to(120, 440); ctx.line_to(70, 440); ctx.fill()
+    box(ctx, 300, 820, 480, 30, (90, 90, 92))
+    box(ctx, 330, 850, 30, 120, (60, 60, 62)); box(ctx, 720, 850, 30, 120, (60, 60, 62))
+    box(ctx, 480, 780, 120, 40, (200, 196, 180), OUT, 3)
+    line(ctx, 540, -400, 540, 300, OUT, 3)
+    poly(ctx, [(470, 360), (510, 300), (570, 300), (610, 360)], (40, 42, 44))
+    circ(ctx, 540, 362, 16, (255, 230, 160), None)
+
+
+def bg_trong(ctx, t, o):
+    """Phòng tối trống – cảnh giằng co (không vẽ người)."""
+    wall_floor(ctx, (70, 74, 76), (40, 42, 44))
+    line(ctx, 540, -400, 540, 140, OUT, 3)
+    circ(ctx, 540, 158, 18, (255, 230, 160), OUT, 3)
+    box(ctx, 120, 300, 240, 640, (60, 52, 44))
+    if o.get('chair', True):
+        ctx.save(); ctx.translate(740, 1080); ctx.rotate(1.2 if o.get('fallen', True) else 0)
+        box(ctx, -60, -150, 120, 20, (90, 70, 52)); box(ctx, -60, -150, 16, 150, (90, 70, 52)); box(ctx, 44, -150, 16, 150, (90, 70, 52))
+        box(ctx, -60, -300, 16, 150, (90, 70, 52))
+        ctx.restore()
+
+
+BGS = {
+    'office': bg_office, 'phong_tro': bg_phong_tro, 'pho': bg_pho, 'hem': bg_hem,
+    'tiem_cam_do': bg_tiem_cam_do, 'lang_tre': bg_lang_tre, 'duong': bg_duong, 'lab': bg_lab,
+    'nha_que': bg_nha_que, 'phong_khach': bg_phong_khach, 'court': bg_court, 'hoi_cung': bg_hoi_cung,
+    'trong': bg_trong,
+}
+ALIAS = {
+    'phong_tro_dem': ('phong_tro', {'night': True}), 'phong_tro_ngay': ('phong_tro', {'night': False}),
+    'pho_dem': ('pho', {'tod': 'dem'}), 'pho_ngay': ('pho', {'tod': 'ngay'}), 'pho_chieu': ('pho', {'tod': 'chieu'}),
+    'pho_sang': ('pho', {'tod': 'sang'}), 'hem_dem': ('hem', {'night': True}), 'hem_ngay': ('hem', {'night': False}),
+    'lang_tre_sang': ('lang_tre', {'tod': 'sang'}), 'lang_tre_ngay': ('lang_tre', {'tod': 'ngay'}),
+    'lang_tre_dem': ('lang_tre', {'tod': 'dem'}), 'duong_sang': ('duong', {'tod': 'sang'}), 'duong_dem': ('duong', {'tod': 'dem'}),
+    'phong_khach_dem': ('phong_khach', {'night': True}), 'phong_trong': ('trong', {}),
+}
+# nguồn sáng theo bối cảnh: (x, y, kiểu) – kiểu 'lamp' nón sáng ấm, 'window' vệt chéo, 'sun', 'night'
+LIGHT_BG = {
+    'office': (520, 300, 'lamp'), 'phong_tro': (540, 130, 'lamp'), 'pho': (900, 370, 'night'), 'hem': (380, 300, 'night'),
+    'tiem_cam_do': (540, 0, 'lamp'), 'lang_tre': (800, 0, 'sun'), 'duong': (200, 820, 'sun'), 'lab': (540, 0, 'lamp'),
+    'nha_que': (900, 0, 'sun'), 'phong_khach': (260, 380, 'window'), 'court': (540, 0, 'lamp'), 'hoi_cung': (540, 362, 'lamp'),
+    'trong': (540, 158, 'lamp'),
+}
+
+
+def draw_bg(ctx, name, t, opts=None):
+    o = dict(opts or {})
+    if name in ALIAS:
+        base, extra = ALIAS[name]
+        extra = dict(extra); extra.update(o); o = extra; name = base
+    BGS.get(name, bg_office)(ctx, t, o)
+    return name
+
+
+# ------------------------------------------------------------------ rối nước
+ROLES = {
+    # thân, viền thân, có mũ, kiểu tóc, kính
+    'canbo': dict(body=(64, 98, 76), hat='police', hair='short'),
+    'trinhsat': dict(body=(64, 98, 76), hat='police', hair='short', glasses=True),
+    'dieutra': dict(body=(64, 98, 76), hat='police', hair='short'),
+    'giamdinh': dict(body=(214, 216, 210), hat=None, hair='short', glasses=True),
+    'phapy': dict(body=(214, 216, 210), hat=None, hair='short'),
+    'thamphan': dict(body=(118, 34, 36), hat=None, hair='short', glasses=True),
+    'hungthu': dict(body=(58, 60, 66), hat=None, hair='short'),
+    'dan_ong': dict(body=(98, 104, 112), hat=None, hair='short'),
+    'phu_nu': dict(body=(120, 84, 110), hat=None, hair='long'),
+    'em_gai': dict(body=(96, 110, 140), hat=None, hair='long'),
+    'nguoi_chan_bo': dict(body=(120, 110, 86), hat='non_la', hair='short'),
+    'ong_lao': dict(body=(110, 112, 116), hat=None, hair='white'),
+    'chu_tiem': dict(body=(140, 116, 70), hat=None, hair='short', glasses=True),
+    'luatsu': dict(body=(40, 44, 54), hat=None, hair='short'),
+}
+SKIN = (222, 196, 170)
+
+
+def ease(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def act_pose(act, lt, dur, face):
+    """Trả về dict tư thế theo hành động và thời gian cục bộ lt (giây)."""
+    p = dict(dx=0.0, dy=0.0, bob=0.0, tilt=0.0, lean=0.0, la=(-0.15, 0.25), ra=(0.15, 0.25),
+             mouth=0.0, eyes='open', item_l=None, item_r=None, crouch=0.0, shake=0.0, brow=0.0, look_up=0.0)
+    w = 2 * math.pi
+    a = act
+    if a in ('walk', 'run', 'sneak', 'flee', 'exit', 'ride'):
+        sp = {'walk': 2.0, 'run': 3.6, 'sneak': 1.2, 'flee': 3.6, 'exit': 2.0, 'ride': 0}[a]
+        if sp:
+            p['bob'] = abs(math.sin(lt * w * sp / 2)) * (14 if a in ('run', 'flee') else 8)
+            sw = math.sin(lt * w * sp / 2) * (0.5 if a in ('run', 'flee') else 0.3)
+            p['la'] = (-sw, 0.3); p['ra'] = (sw, 0.3)
+            p['lean'] = 0.08 if a in ('run', 'flee') else (0.05 if a == 'sneak' else 0.0)
+            if a == 'sneak':
+                p['crouch'] = 0.12
+        else:
+            p['la'] = (0.9, 0.3); p['ra'] = (0.9, 0.3)
+    elif a == 'talk':
+        p['mouth'] = 0.5 + 0.5 * math.sin(lt * 14)
+        p['ra'] = (0.9 + 0.35 * math.sin(lt * 3.2), -0.6 - 0.3 * math.sin(lt * 3.2))
+        p['tilt'] = 0.05 * math.sin(lt * 2)
+    elif a == 'argue':
+        p['mouth'] = 0.6 + 0.4 * math.sin(lt * 18)
+        p['ra'] = (1.1 + 0.5 * math.sin(lt * 7), -0.9)
+        p['la'] = (-1.1 - 0.4 * math.sin(lt * 7 + 1), -0.8)
+        p['brow'] = 1.0
+        p['bob'] = abs(math.sin(lt * 7)) * 6
+    elif a == 'point':
+        k = ease(lt / 0.5)
+        p['ra'] = (0.15 + k * 1.35, 0.25 - k * 0.25)
+        p['mouth'] = 0.3 + 0.3 * math.sin(lt * 10) if lt > 0.5 else 0.0
+    elif a == 'nod':
+        p['tilt'] = 0.0; p['dy_head'] = 8 * abs(math.sin(lt * 5))
+    elif a == 'shake_head':
+        p['tilt'] = 0.14 * math.sin(lt * 9)
+    elif a == 'look':
+        p['ra'] = (1.6, -2.3)
+        p['tilt'] = 0.08 * math.sin(lt * 1.5)
+        p['look_up'] = 1.0
+    elif a == 'search':
+        p['ra'] = (1.2, -0.3); p['item_r'] = 'kinh_lup'
+        p['crouch'] = 0.18; p['lean'] = 0.12
+        p['dx'] = 30 * math.sin(lt * 1.3)
+    elif a == 'read':
+        p['la'] = (0.9, -1.2); p['ra'] = (-0.9, 1.2); p['item_r'] = 'giay'
+        p['tilt'] = 0.06
+    elif a == 'write':
+        p['la'] = (0.8, -1.0); p['item_l'] = 'so'
+        p['ra'] = (0.7 + 0.08 * math.sin(lt * 12), -0.9); p['item_r'] = 'but'
+        p['tilt'] = 0.1
+    elif a == 'phone':
+        p['ra'] = (1.9, -2.6); p['item_r'] = 'dt'
+        p['mouth'] = 0.4 + 0.4 * math.sin(lt * 11)
+    elif a == 'phone_read':
+        p['ra'] = (0.9, -1.3); p['item_r'] = 'dt'; p['tilt'] = 0.12
+    elif a == 'knock':
+        p['ra'] = (1.4, -1.2 + 0.35 * max(0, math.sin(lt * 12)))
+    elif a == 'give':
+        k = ease(lt / 0.7)
+        p['ra'] = (0.2 + k * 1.2, 0.2 - k * 0.2); p['item_r'] = 'giay'
+    elif a == 'crouch':
+        p['crouch'] = 0.3 * ease(lt / 0.5); p['ra'] = (0.8, 0.4); p['lean'] = 0.1
+    elif a == 'turn':
+        p['face_flip'] = lt > 0.35
+    elif a == 'shock':
+        k = ease(lt / 0.25)
+        p['la'] = (-2.2 * k, -0.6 * k); p['ra'] = (2.2 * k, -0.6 * k)
+        p['bob'] = 18 * math.exp(-lt * 6) * k; p['eyes'] = 'wide'; p['mouth'] = 0.9
+    elif a == 'tremble':
+        p['shake'] = 3.0; p['la'] = (0.7, -1.0); p['ra'] = (-0.7, 1.0); p['eyes'] = 'wide'
+    elif a == 'sad':
+        p['tilt'] = 0.18; p['look_down'] = 1; p['la'] = (0.05, 0.1); p['ra'] = (-0.05, 0.1); p['eyes'] = 'down'
+    elif a == 'wait':
+        p['bob'] = 2 * math.sin(lt * 2); p['la'] = (0.4, 0.6); p['ra'] = (-0.4, 0.6)
+    elif a == 'carry':
+        p['la'] = (0.6, -0.6); p['ra'] = (0.6, -0.6); p['item_r'] = 'bao'
+        p['bob'] = abs(math.sin(lt * 5)) * 6
+    elif a == 'stamp':
+        p['ra'] = (1.0, -0.6 + 0.5 * max(0, math.sin(lt * 4))); p['item_r'] = 'dau'
+    elif a == 'cuff':  # bị dẫn giải: hai tay trước bụng
+        p['la'] = (0.5, -0.9); p['ra'] = (-0.5, 0.9); p['item_r'] = 'cong'; p['tilt'] = 0.12; p['eyes'] = 'down'
+    elif a == 'type':
+        p['la'] = (0.7, -0.4 + 0.2 * math.sin(lt * 16)); p['ra'] = (-0.7, 0.4 + 0.2 * math.sin(lt * 16 + 1))
+    # nhịp thở – không ai đứng yên tuyệt đối
+    p['bob'] += 2.5 * math.sin(lt * 2.4)
+    return p
+
+
+def _arm(ctx, sx, sy, ang1, ang2, L, col, k):
+    ex = sx + math.sin(ang1) * L
+    ey = sy + math.cos(ang1) * L
+    hx = ex + math.sin(ang1 + ang2) * L
+    hy = ey + math.cos(ang1 + ang2) * L
+    for (x1, y1, x2, y2) in ((sx, sy, ex, ey), (ex, ey, hx, hy)):
+        line(ctx, x1, y1, x2, y2, OUT, 26 * k)
+        line(ctx, x1, y1, x2, y2, col, 18 * k)
+    circ(ctx, ex, ey, 8 * k, (200, 160, 70), OUT, 2.5 * k)
+    circ(ctx, sx, sy, 7 * k, (200, 160, 70), OUT, 2.5 * k)
+    circ(ctx, hx, hy, 12 * k, SKIN, OUT, 3 * k)
+    return hx, hy
+
+
+def _item(ctx, kind, x, y, k, face):
+    if kind == 'giay':
+        ctx.save(); ctx.translate(x, y - 30 * k); ctx.rotate(0.15 * face)
+        box(ctx, -26 * k, -36 * k, 52 * k, 70 * k, (236, 236, 228), OUT, 3 * k)
+        for q in range(3):
+            line(ctx, -16 * k, (-18 + q * 14) * k, 16 * k, (-18 + q * 14) * k, (110, 110, 116), 3 * k)
+        ctx.restore()
+    elif kind == 'so':
+        box(ctx, x - 30 * k, y - 50 * k, 60 * k, 76 * k, (150, 60, 50), OUT, 3 * k)
+    elif kind == 'but':
+        line(ctx, x, y, x + 10 * k * face, y - 40 * k, (40, 40, 60), 6 * k)
+    elif kind == 'dt':
+        box(ctx, x - 12 * k, y - 34 * k, 24 * k, 46 * k, (30, 32, 36), OUT, 3 * k, r=5 * k)
+        box(ctx, x - 8 * k, y - 29 * k, 16 * k, 32 * k, (110, 170, 200), None, r=3 * k)
+    elif kind == 'kinh_lup':
+        line(ctx, x, y, x + 34 * k * face, y - 34 * k, (60, 44, 30), 9 * k)
+        circ(ctx, x + 52 * k * face, y - 52 * k, 26 * k, (190, 220, 230), OUT, 6 * k)
+    elif kind == 'bao':
+        rr(ctx, x - 40 * k, y - 60 * k, 80 * k, 70 * k, 14 * k); fs(ctx, (200, 196, 176), OUT, 3 * k)
+    elif kind == 'dau':
+        box(ctx, x - 14 * k, y - 10 * k, 28 * k, 30 * k, (140, 40, 36), OUT, 3 * k)
+    elif kind == 'cong':
+        circ(ctx, x, y, 12 * k, None, (170, 170, 176), 5 * k)
+
+
+def puppet(ctx, x, y, role='canbo', act='wait', lt=0.0, dur=3.0, face=1, s=1.0, expr='neutral', dim=1.0):
+    R = ROLES.get(role, ROLES['dan_ong'])
+    acts = act.split('>')
+    if len(acts) > 1:
+        seg = dur / len(acts)
+        i = min(len(acts) - 1, int(lt / max(0.01, seg)))
+        act, lt = acts[i], lt - i * seg
+    p = act_pose(act, lt, dur, face)
+    if p.get('face_flip'):
+        face = -face
+    k = s
+    sh = p['shake'] * math.sin(lt * 60) if p['shake'] else 0
+    bx = x + p['dx'] * k + sh
+    cy = p['crouch'] * 120 * k
+    by = y - p['bob'] * k + cy
+    # bóng đổ
+    ctx.save(); ctx.translate(bx + 40 * k, y + 6 * k); ctx.scale(1, 0.18)
+    ctx.new_sub_path(); ctx.arc(0, 0, 110 * k, 0, 2 * math.pi); ctx.restore()
+    setc(ctx, (0, 0, 0), 0.35); ctx.fill()
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(p['lean'] * face)
+    # đế váy rối (khối gỗ sơn son)
+    poly(ctx, [(-70 * k, 0), (70 * k, 0), (58 * k, -96 * k), (-58 * k, -96 * k)], (110, 32, 30), OUT, 4 * k)
+    box(ctx, -64 * k, -22 * k, 128 * k, 10 * k, (196, 150, 60), OUT, 2 * k)
+    box(ctx, -60 * k, -96 * k, 120 * k, 10 * k, (196, 150, 60), OUT, 2 * k)
+    for q in (-36, 0, 36):
+        ctx.new_sub_path(); ctx.arc((q) * k, -56 * k, 10 * k, math.pi * 0.9, math.pi * 2.2)
+        setc(ctx, (220, 180, 90)); ctx.set_line_width(4 * k); ctx.stroke()
+    # thân
+    body = R['body']
+    poly(ctx, [(-50 * k, -96 * k), (50 * k, -96 * k), (42 * k, -230 * k), (-42 * k, -230 * k)], body, OUT, 4 * k)
+    line(ctx, -16 * k, -220 * k, -22 * k, -110 * k, (255, 255, 255), 5 * k, 0.25)  # vệt sơn bóng
+    if R.get('hat') == 'police':
+        box(ctx, -46 * k, -120 * k, 92 * k, 10 * k, (180, 150, 70), None)
+        circ(ctx, -20 * k, -200 * k, 4 * k, (200, 170, 70), None); circ(ctx, 20 * k, -200 * k, 4 * k, (200, 170, 70), None)
+    if role == 'giamdinh' or role == 'phapy':
+        line(ctx, 0, -228 * k, 0, -100 * k, (150, 150, 150), 3 * k)
+    # tay
+    sxl, sxr, sy = -40 * k, 40 * k, -212 * k
+    L = 62 * k
+    la1, la2 = p['la']; ra1, ra2 = p['ra']
+    # tay xa (sau) vẽ trước
+    hand_l = _arm(ctx, sxl * face, sy, -la1 * face - 0.12 * face, -la2 * face, L, tuple(v * 0.85 for v in body), k)
+    # cổ + đầu
+    hy = -300 * k + p.get('dy_head', 0) * k
+    ctx.save(); ctx.translate(0, hy); ctx.rotate(p['tilt'] * face)
+    box(ctx, -12 * k, 30 * k, 24 * k, 50 * k, SKIN, OUT, 3 * k)
+    hair = R.get('hair')
+    hc = (34, 30, 30) if hair != 'white' else (220, 220, 214)
+    if hair == 'long':
+        rr(ctx, -64 * k, -58 * k, 128 * k, 140 * k, 50 * k); fs(ctx, hc, OUT, 4 * k)
+    circ(ctx, 0, 0, 56 * k, SKIN, OUT, 4 * k)
+    # tóc
+    ctx.new_sub_path(); ctx.arc(0, 0, 56 * k, math.pi * 1.0, math.pi * 2.0)
+    ctx.line_to(56 * k, -6 * k)
+    ctx.curve_to(30 * k, -30 * k, -30 * k, -30 * k, -56 * k, -6 * k)
+    ctx.close_path(); fs(ctx, hc, OUT, 4 * k)
+    # mặt
+    ex = 20 * k
+    eyes = p['eyes']
+    for sgn in (-1, 1):
+        exx = sgn * ex + 6 * k * face
+        if eyes == 'wide':
+            circ(ctx, exx, 2 * k, 9 * k, (250, 250, 250), OUT, 2.5 * k)
+            circ(ctx, exx, 2 * k, 4 * k, OUT, None)
+        elif eyes == 'down':
+            line(ctx, exx - 8 * k, 6 * k, exx + 8 * k, 6 * k, OUT, 4 * k)
+        else:
+            blink = (lt % 3.7) < 0.12
+            if blink:
+                line(ctx, exx - 8 * k, 2 * k, exx + 8 * k, 2 * k, OUT, 4 * k)
+            else:
+                ctx.save(); ctx.translate(exx, 2 * k); ctx.scale(1, 0.62)
+                ctx.new_sub_path(); ctx.arc(0, 0, 10 * k, 0, 2 * math.pi); ctx.restore()
+                fs(ctx, (250, 250, 246), OUT, 2.5 * k)
+                circ(ctx, exx + 2 * k * face, 2 * k - p['look_up'] * 3 * k, 4.5 * k, OUT, None)
+                line(ctx, exx - 10 * k, -4 * k, exx + 10 * k, -4 * k, OUT, 3 * k)
+        bro = -14 * k
+        line(ctx, exx - 10 * k, bro + sgn * p['brow'] * 4 * k, exx + 10 * k, bro - sgn * p['brow'] * 4 * k, OUT, 3 * k)
+    if R.get('glasses'):
+        for sgn in (-1, 1):
+            circ(ctx, sgn * ex + 6 * k * face, 2 * k, 15 * k, None, OUT, 3 * k)
+        line(ctx, -5 * k + 6 * k * face, 2 * k, 5 * k + 6 * k * face, 2 * k, OUT, 3 * k)
+    setc(ctx, (220, 120, 110), 0.55)
+    for sgn in (-1, 1):
+        ctx.new_sub_path(); ctx.arc(sgn * 30 * k + 4 * k * face, 22 * k, 10 * k, 0, 2 * math.pi); ctx.fill()
+    mo = p['mouth']
+    if mo > 0.15:
+        ctx.save(); ctx.translate(6 * k * face, 32 * k); ctx.scale(1, 0.4 + mo * 0.8)
+        ctx.new_sub_path(); ctx.arc(0, 0, 7 * k, 0, 2 * math.pi); ctx.restore(); fs(ctx, (90, 30, 30), OUT, 2 * k)
+    else:
+        line(ctx, 0 + 6 * k * face, 32 * k, 12 * k + 6 * k * face, 31 * k, OUT, 3 * k)
+    # mũ
+    hat = R.get('hat')
+    if hat == 'police':
+        poly(ctx, [(-58 * k, -40 * k), (58 * k, -48 * k), (66 * k, -92 * k), (-50 * k, -84 * k)], (60, 96, 74), OUT, 4 * k)
+        poly(ctx, [(-62 * k, -38 * k), (66 * k, -48 * k), (70 * k, -36 * k), (-60 * k, -28 * k)], (30, 34, 32), OUT, 3 * k)
+        circ(ctx, 4 * k, -64 * k, 9 * k, (220, 190, 80), OUT, 2.5 * k)
+    elif hat == 'non_la':
+        poly(ctx, [(-96 * k, -20 * k), (96 * k, -20 * k), (0, -110 * k)], (210, 190, 140), OUT, 4 * k)
+    ctx.restore()
+    # thân tay gần
+    hand_r = _arm(ctx, sxr * face, sy, ra1 * face, ra2 * face, L, body, k)
+    if p['item_r']:
+        _item(ctx, p['item_r'], hand_r[0], hand_r[1], k, face)
+    if p['item_l']:
+        _item(ctx, p['item_l'], hand_l[0], hand_l[1], k, face)
+    ctx.restore()
+    return (bx, by - 400 * k)  # đỉnh đầu (để treo bảng tên)
+
+
+# ------------------------------------------------------------------ vật chứng (cận cảnh)
+def ins_backdrop(ctx, kind='desk'):
+    if kind == 'desk':
+        vgrad(ctx, -400, -400, 1880, 2700, (52, 46, 40), (20, 18, 16))
+        for k in range(14):
+            line(ctx, -400, 200 + k * 110, 1480, 230 + k * 110, (70, 60, 50), 3, 0.5)
+    else:
+        vgrad(ctx, -400, -400, 1880, 2700, (30, 34, 42), (12, 14, 18))
+
+
+def ins_dien_thoai(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    rr(ctx, -270, -470, 540, 920, 50); fs(ctx, (24, 26, 30), OUT, 6)
+    rr(ctx, -244, -430, 488, 840, 22); fs(ctx, (226, 228, 224), None)
+    box(ctx, -244, -430, 488, 84, (60, 80, 110), None)
+    circ(ctx, 0, -450, 7, (60, 60, 64), None)
+    ctx.restore()
+
+
+def ins_sim(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.12)
+    poly(ctx, [(-200, -260), (140, -260), (200, -200), (200, 260), (-200, 260)], (230, 230, 226), OUT, 6)
+    rr(ctx, -110, -90, 220, 180, 20); fs(ctx, (210, 176, 90), OUT, 5)
+    for q in (-1, 1):
+        line(ctx, -110, q * 30, 110, q * 30, OUT, 4); line(ctx, q * 40, -90, q * 40, 90, OUT, 4)
+    ctx.restore()
+
+
+def ins_nut_ao(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    # túi niêm phong vật chứng
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.06)
+    rr(ctx, -300, -340, 600, 680, 20); fs(ctx, (200, 206, 210), OUT, 5, a=0.35)
+    box(ctx, -300, -340, 600, 60, (170, 40, 36), OUT, 4)
+    circ(ctx, 0, 40, 120, (120, 70, 150), OUT, 8)
+    circ(ctx, 0, 40, 92, None, (90, 50, 120), 6)
+    for dx, dy in ((-30, 10), (30, 10), (-30, 70), (30, 70)):
+        circ(ctx, dx, dy, 14, (40, 24, 56), OUT, 3)
+    ctx.restore()
+
+
+def ins_giay_cam_do(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.05)
+    box(ctx, -300, -380, 600, 760, (232, 222, 196), OUT, 6)
+    box(ctx, -300, -380, 600, 90, (150, 40, 36), OUT, 5)
+    for q in range(8):
+        line(ctx, -250, -220 + q * 70, 250 - (q % 3) * 60, -220 + q * 70, (120, 110, 96), 5)
+    motorbike(ctx, 0, 300, 0.75, (60, 60, 64))
+    ctx.restore()
+
+
+def ins_adn(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    for q in range(26):
+        y = -380 + q * 30
+        ph = q * 0.5 + t * 1.5
+        x1, x2 = 160 * math.sin(ph), 160 * math.sin(ph + math.pi)
+        line(ctx, x1, y, x2, y, (90, 140, 160), 6)
+        circ(ctx, x1, y, 12, (110, 220, 210), None)
+        circ(ctx, x2, y, 12, (230, 180, 90), None)
+    ctx.restore()
+
+
+def ins_ho_so(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.04)
+    box(ctx, -320, -400, 640, 800, (196, 170, 116), OUT, 6)
+    box(ctx, -300, -380, 600, 760, (236, 232, 218), OUT, 4)
+    box(ctx, -260, -330, 160, 200, (150, 150, 146), OUT, 4)
+    for q in range(9):
+        line(ctx, -60 if q < 3 else -260, -320 + q * 70, 260 - (q % 3) * 40, -320 + q * 70, (120, 116, 108), 6)
+    ctx.restore()
+
+
+def ins_thong_bao(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.03)
+    box(ctx, -320, -420, 640, 840, (236, 232, 220), OUT, 6)
+    box(ctx, -320, -420, 640, 110, (150, 40, 36), OUT, 5)
+    box(ctx, -200, -260, 400, 300, (190, 190, 186), OUT, 4)
+    circ(ctx, 0, -110, 120, (205, 205, 200), (150, 150, 146), 4)
+    for q in range(5):
+        line(ctx, -260, 120 + q * 60, 260 - (q % 2) * 80, 120 + q * 60, (120, 116, 108), 6)
+    ctx.restore()
+
+
+def ins_xe_may(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    motorbike(ctx, 540, 960, 1.9, (230, 230, 228))
+
+
+def ins_lich(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760)
+    box(ctx, -300, -360, 600, 720, (236, 232, 222), OUT, 6)
+    box(ctx, -300, -360, 600, 150, (150, 40, 36), OUT, 5)
+    for i in range(5):
+        for j in range(7):
+            box(ctx, -270 + j * 78, -180 + i * 100, 70, 90, (220, 216, 206), (160, 156, 146), 2)
+    n = int(o.get('cross', 0) + t * o.get('cross_rate', 0))
+    for q in range(min(35, n)):
+        i, j = divmod(q, 7)
+        cx, cy = -235 + j * 78, -135 + i * 100
+        line(ctx, cx - 25, cy - 30, cx + 25, cy + 30, (170, 40, 36), 6)
+        line(ctx, cx + 25, cy - 30, cx - 25, cy + 30, (170, 40, 36), 6)
+    ctx.restore()
+
+
+def ins_nu_trang(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    rr(ctx, -300, -300, 600, 600, 30); fs(ctx, (200, 206, 210), OUT, 5, a=0.3)
+    box(ctx, -300, -300, 600, 56, (170, 40, 36), OUT, 4)
+    for sx in (-110, 110):
+        circ(ctx, sx, -20, 50, None, (220, 190, 90), 12)
+        circ(ctx, sx, 60, 22, (240, 240, 236), OUT, 4)
+        line(ctx, sx, 30, sx, 40, (220, 190, 90), 6)
+    ctx.restore()
+
+
+def ins_ban_do(ctx, t, o):
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760)
+    box(ctx, -360, -440, 720, 880, (210, 206, 186), OUT, 6)
+    ctx.move_to(-360, 200); ctx.curve_to(-100, 120, 120, 320, 360, 160); ctx.line_to(360, 440); ctx.line_to(-360, 440); ctx.close_path()
+    fs(ctx, (150, 180, 196), None)
+    for q in range(6):
+        line(ctx, -360, -380 + q * 120, 360, -400 + q * 130, (186, 182, 162), 4)
+    A, B = (-220, -260), (200, 140)
+    k = ease(t / max(0.1, o.get('draw', 2.0)))
+    line(ctx, A[0], A[1], A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, (170, 40, 36), 10)
+    circ(ctx, A[0], A[1], 22, (170, 40, 36), OUT, 4)
+    if k > 0.98:
+        circ(ctx, B[0], B[1], 22, (170, 40, 36), OUT, 4)
+    ctx.restore()
+
+
+def ins_van_tay(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    for q in range(14):
+        ctx.new_sub_path(); ctx.save(); ctx.scale(0.75, 1)
+        ctx.arc(0, 0, 30 + q * 22, math.pi * 1.05, math.pi * 1.95 + q * 0.02); ctx.restore()
+        setc(ctx, (200, 206, 210)); ctx.set_line_width(7); ctx.stroke()
+    ctx.restore()
+
+
+def ins_bao_tai(ctx, t, o):
+    """Bao/khối bọc ở xa trên nền đất – không chi tiết."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, 700, 1880, 1300, (70, 66, 50), (20, 20, 16))
+    grass(ctx, 700, 1300, seed=2, col=(60, 74, 50))
+    ctx.save(); ctx.translate(540, 980); ctx.scale(1, 0.35)
+    ctx.new_sub_path(); ctx.arc(0, 0, 260, 0, 2 * math.pi); ctx.restore(); fs(ctx, (40, 36, 28), OUT, 4)
+    rr(ctx, 400, 890, 280, 110, 50); fs(ctx, (150, 150, 140), OUT, 4)
+    for q in range(4):
+        line(ctx, 430 + q * 60, 900, 450 + q * 60, 990, (110, 110, 100), 4)
+
+
+INSERTS = {
+    'dien_thoai': ins_dien_thoai, 'sim': ins_sim, 'nut_ao': ins_nut_ao, 'giay_cam_do': ins_giay_cam_do,
+    'adn': ins_adn, 'ho_so': ins_ho_so, 'thong_bao': ins_thong_bao, 'xe_may': ins_xe_may, 'lich': ins_lich,
+    'nu_trang': ins_nu_trang, 'ban_do': ins_ban_do, 'van_tay': ins_van_tay, 'bao_tai': ins_bao_tai,
+}
+
+
+def draw_board(ctx, t, o):
+    vgrad(ctx, -400, -400, 1880, 2700, (34, 32, 30), (12, 12, 12))
+    line(ctx, 540, -400, 540, 250, OUT, 3)
+    poly(ctx, [(470, 310), (510, 250), (570, 250), (610, 310)], (40, 42, 44))
+    circ(ctx, 540, 312, 16, (255, 230, 160), None)
+    box(ctx, 110, 470, 860, 640, (176, 150, 112), (70, 56, 40), 10)
+    rnd = random.Random(7)
+    for _ in range(60):
+        setc(ctx, (150, 124, 90), 0.5)
+        ctx.new_sub_path(); ctx.arc(rnd.uniform(130, 950), rnd.uniform(490, 1090), rnd.uniform(2, 5), 0, 6.3); ctx.fill()
