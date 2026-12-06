@@ -51,11 +51,11 @@ B.append(dict(**{'from': T(12)}, zoom=1.0, items=[
 # 14-17 từng thành phần (kiểu hàng icon như tc17)
 rows = []
 for k, (y, obj, title, tc, sub, sc, ts, tsub) in enumerate([
-        (0.2, cut(V + 'c_tien.jpg', T(14), x=0.24, y=0.2, w=0.24), 'TIỀN MẶT', 'white', 'thanh khoản · tình huống bất ngờ', 'lime', T(14), T(14, 0, 1.6)),
-        (0.37, cut(V + 'c_vang.jpg', T(15), x=0.24, y=0.37, w=0.22), 'VÀNG', 'yellow', 'đa dạng hoá · phòng vệ dài hạn', 'lime', T(15), T(15, 0, 1.6)),
-        (0.54, ic('house', T(16), x=0.24, y=0.54, size=130), 'BẤT ĐỘNG SẢN', 'white', 'dòng tiền · khó thanh khoản', 'red', T(16), T(16, 2)),
-        (0.71, ic('chart', T(17), x=0.24, y=0.71, c='lime', size=130), 'KINH DOANH · CỔ PHIẾU', 'white', 'cơ hội tăng trưởng', 'lime', T(17, 1), T(17, 1, 2.0))]):
-    rows += [obj, tx(title, ts, x=0.64, y=y - 0.02, c=tc, size=54, maxw=0.55), tx(sub, tsub, x=0.64, y=y + 0.03, c=sc, size=32, maxw=0.6, focus=False)]
+        (0.2, cut(V + 'c_tien.jpg', T(14), x=0.21, y=0.2, w=0.22), 'TIỀN MẶT', 'white', 'thanh khoản · tình huống bất ngờ', 'lime', T(14), T(14, 0, 1.6)),
+        (0.37, cut(V + 'c_vang.jpg', T(15), x=0.21, y=0.37, w=0.2), 'VÀNG', 'yellow', 'đa dạng hoá · phòng vệ dài hạn', 'lime', T(15), T(15, 0, 1.6)),
+        (0.54, ic('house', T(16), x=0.21, y=0.54, size=120), 'BẤT ĐỘNG SẢN', 'white', 'dòng tiền · khó thanh khoản', 'red', T(16), T(16, 2)),
+        (0.71, ic('chart', T(17), x=0.21, y=0.71, c='lime', size=120), 'KINH DOANH · CỔ PHIẾU', 'white', 'cơ hội tăng trưởng', 'lime', T(17, 1), T(17, 1, 2.0))]):
+    rows += [obj, tx(title, ts, x=0.62, y=y - 0.02, c=tc, size=54, maxw=0.55), tx(sub, tsub, x=0.62, y=y + 0.03, c=sc, size=32, maxw=0.56, focus=False)]
 B.append(dict(**{'from': T(14)}, trans='through', zoom=1.0, items=rows))
 # 18-21 tỷ trọng không có công thức chung
 B.append(dict(**{'from': T(18)}, zoom=1.02, items=[
@@ -92,16 +92,16 @@ B.append(dict(**{'from': T(30)}, trans='through', items=[
     chip('CÂU CHUYỆN KHÁC HẲN', T(30, 2, 3.0), y=0.6),
 ]))
 # 31 câu hỏi
-B.append(dict(**{'from': T(31)}, items=[
+B.append(dict(**{'from': T(31)}, zoom=1.0, items=[
     chip('BẠN CHỌN GÌ?', T(31), y=0.16),
     tx('5 TỶ NHÀN RỖI', T(31, 1), y=0.25, c='yellow', size=84),
     cut(V + 'c_vang.jpg', T(31, 2), x=0.26, y=0.44, w=0.3, label='tập trung 1 tài sản', lc='yellow'),
-    ic('scale', T(31, 3), x=0.72, y=0.44, c='lime', size=170, label='phân bổ giảm rủi ro', lc='lime'),
+    ic('scale', T(31, 3), x=0.72, y=0.44, c='lime', size=160, label='phân bổ giảm rủi ro', lc='lime', lsize=38, lmaxw=0.36),
     ic('question', T(31, 3, 1.4), y=0.64, c='red', size=130, focus=False),
 ]))
 # 32-34 cộng đồng + kết
-B.append(dict(**{'from': T(32)}, trans='through', items=[
-    tx('VÀNG · KINH TẾ · TƯ DUY TÀI SẢN', T(32), y=0.2, c='yellow', size=50, maxw=0.86),
+B.append(dict(**{'from': T(32)}, trans='through', zoom=1.0, items=[
+    tx('VÀNG · KINH TẾ · TƯ DUY TÀI SẢN', T(32), y=0.2, c='yellow', size=44, maxw=0.8),
     ic('people', T(32, 2), y=0.33, c='lime', size=200, label='cộng đồng'),
     box('KIẾN THỨC', T(33, 1), x=0.3, y=0.5, c='lime'),
     box('GÓC NHÌN', T(33, 2), x=0.7, y=0.5, c='cyan'),
