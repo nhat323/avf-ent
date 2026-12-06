@@ -106,8 +106,8 @@ B.append(dict(**{'from': T(21)}, items=[
     tx('BẢO TOÀN TÀI SẢN?', T(21, 4), y=0.71, c='lime', size=84),
 ]))
 # 22-24 cộng đồng + kết
-B.append(dict(**{'from': T(22)}, trans='through', items=[
-    tx('VÀNG · KINH TẾ · TƯ DUY TÀI SẢN', T(22), y=0.2, c='yellow', size=50, maxw=0.86),
+B.append(dict(**{'from': T(22)}, trans='through', zoom=1.0, items=[
+    tx('VÀNG · KINH TẾ · TƯ DUY TÀI SẢN', T(22), y=0.2, c='yellow', size=44, maxw=0.8),
     ic('people', T(22, 2), y=0.33, c='lime', size=200, label='cộng đồng'),
     box('KIẾN THỨC', T(23, 1), x=0.3, y=0.5, c='lime'),
     box('GÓC NHÌN', T(23, 2), x=0.7, y=0.5, c='cyan'),
