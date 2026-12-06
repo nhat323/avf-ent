@@ -322,11 +322,11 @@ def my_sfx(kind, rng):
         return np.sin(2 * np.pi * 2600 * tt) * np.exp(-tt * 18) * 0.3 + np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 40) * 0.5
     if kind == 'rain':      # mưa rào ~8 s, vào ra mềm
         n = int(8.0 * SR); x = rng.standard_normal(n).astype(np.float32)
-        x = np.convolve(x, np.ones(6) / 6, 'same'); env = np.minimum(1, np.minimum(np.arange(n) / (0.8 * SR), (n - np.arange(n)) / (0.8 * SR)))
+        x = np.convolve(x, np.ones(40) / 40, 'same'); x = np.convolve(x, np.ones(12) / 12, 'same'); x = x / (np.abs(x).max() + 1e-6); env = np.minimum(1, np.minimum(np.arange(n) / (0.8 * SR), (n - np.arange(n)) / (0.8 * SR)))
         drops = np.zeros(n, np.float32)
         for _ in range(240):
-            i = rng.integers(0, n - 400); drops[i:i + 400] += np.exp(-np.arange(400) / 40) * rng.uniform(0.2, 0.8)
-        return (x * 0.35 + drops * 0.3) * env
+            i = rng.integers(0, n - 400); drops[i:i + 400] += np.exp(-np.arange(400) / 40) * np.sin(np.arange(400) * 0.35) * rng.uniform(0.1, 0.4)
+        return (x * 0.5 + drops * 0.15) * env
     if kind == 'car':       # ô tô chạy tới rồi dừng
         tt = t(3.0); f = 55 + 25 * np.exp(-tt * 1.2)
         ph = np.cumsum(2 * np.pi * f / SR)

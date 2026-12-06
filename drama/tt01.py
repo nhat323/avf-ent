@@ -3,12 +3,12 @@ from daodien import Ep, VOICE, BASE, face  # noqa
 from tt01_loi import TEN, KICH
 import tt_mh as M
 
-E = Ep(1, TEN, KICH, tag='tt01')
+E = Ep(1, TEN, KICH, tag='tt01b')
 E.series = 'TỔNG TÀI GIẢ NGHÈO'
 E.slot = 'Tổng tài giả nghèo · 10:00 và 19:00 mỗi ngày'
 E.end_text = 'HẾT TẬP 1.'
 VOICE = {'KHAI': 'hn_male_phuthang_stor80dt_48k-fhg', 'NGOC': 'hn_female_ngochuyen_full_24k-st', 'VY': 'sg_female_thaotrinh_full_48k-fhg',
-         'HUNG': 'sg_male_minhhoang_full_48k-fhg', 'DAT': 'sg_male_trungkien_vdts_48k-fhg', 'NV1': 'hn_male_manhdung_news_48k-fhg',
+         'HUNG': 'sg_male_chidat_ebook_48k-phg', 'DAT': 'sg_male_trungkien_vdts_48k-fhg', 'NV1': 'hn_male_manhdung_news_48k-fhg',
          'NV2': 'hue_female_huonggiang_full_48k-fhg'}
 
 
@@ -27,7 +27,7 @@ def vao(c, name, **kw):
     c.state[name] = dict(BASE, name=name, **kw)
 
 
-def mua(c, every=2, g=0.3):
+def mua(c, every=3, g=0.16):
     for i, sh in enumerate(c.shots):
         if i % every == 0:
             sh.setdefault('sfx', []).append((0.0, 'rain', g))
@@ -148,7 +148,7 @@ c.beat(2.2, act={'KHAI': dict(x=900, u=(0.0, 0.85))}, cam=[(0, 1.05, 700, 1150),
 c.beat(1.2, act={'KHAI': dict(pose='reach'), 'HUNG': dict(pose='reach', facing=1)}, cam=('two', 'HUNG', 'KHAI'))
 c.beat(1.0, act={'KHAI': dict(pose='idle', prop=None), 'HUNG': dict(pose='cup', prop='coffee')}, cam='HUNG', sfx=[(0.3, 'glass', 0.3)])
 c.say('HUNG', expr='angry', to='KHAI', cam='HUNG')
-c.beat(1.3, act={'HUNG': dict(pose='reach', prop=None, u=(0.0, 0.12)), 'KHAI': dict(stain=1.0, expr='shock', lean=-8, u=(0.12, 0.3))},
+HAT = c.beat(1.3, act={'HUNG': dict(pose='reach', prop=None, u=(0.0, 0.12)), 'KHAI': dict(stain=1.0, expr='shock', lean=-8, u=(0.12, 0.3))},
        cam=[(0, 2.0, 870, 980), (1, 2.3, 870, 980)], sfx=[(0.1, 'splash', 0.8), (0.12, 'hit', 0.4)], trans='punch', shake=[(0.1, 0.6, 9)])
 c.beat(0.8, act={'KHAI': dict(lean=0, expr='neutral', head_rot=8), 'HUNG': dict(pose='hips')}, cam='KHAI')
 c.say('VY', expr='happy', to='KHAI', cam='VY')
@@ -204,4 +204,17 @@ LINES = E.LINES
 
 
 def shots(EP):
-    return E.build(EP)
+    out = E.build(EP)
+    # HOOK mở đầu (chữ trên màn hình, không đọc): cảnh hất cà phê, hiện ngay khung đầu tiên
+    h = dict(HAT)
+    h['keys'] = [(0.10, 0.17, 'HUNG', dict(pose='reach', prop=None)), (0.17, 0.26, 'KHAI', dict(stain=1.0, expr='shock', lean=-8)),
+                 (0.55, 0.75, 'KHAI', dict(lean=0, expr='angry', head_rot=-6))]
+    h['cast'] = dict(HAT['cast']); h['cast']['HUNG'] = dict(h['cast']['HUNG'], pose='cup', prop='coffee')
+    h['cast']['KHAI'] = dict(h['cast']['KHAI'], stain=0.0, expr='neutral', lean=0, x=990)
+    h.update(dur=3.4, line=None, noband=True, phone=None, title=None, trans='cut', out=None, mood='soc',
+             cam=[(0, 1.45, 790, 1040), (0.16, 1.5, 800, 1030), (0.24, 2.2, 960, 990), (1, 2.6, 970, 970)], extra=M.toe_ca_phe,
+             sfx=[(0.3, 'splash', 0.9), (0.34, 'hit', 0.8), (2.9, 'whoosh', 0.4)], shake=[(0.35, 0.9, 10)],
+             over=lambda t, tl, u: M.hook_mo(tl, 3.4))
+    h.pop('title', None)
+    out[0]['dur'] = 3.0; out[0]['out'] = 'fade'
+    return [h] + out

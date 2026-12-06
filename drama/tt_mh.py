@@ -82,3 +82,31 @@ def hook(tl, d, l1, l2):
     return (f'<g opacity="{al:.2f}"><rect x="90" y="380" width="900" height="150" rx="24" fill="#000" opacity="0.6"/>'
             f'<text x="540" y="444" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="46" fill="#FFD400">{esc(l1)}</text>'
             f'<text x="540" y="502" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="38" fill="#fff">{esc(l2)}</text></g>')
+
+
+def hook_mo(tl, d):
+    """Hook mở video: hiện ngay khung 0 (chữ trên màn hình, không đọc)."""
+    k2 = min(1.0, max(0.0, (tl - 1.1) / 0.2))
+    sc = 1.0 + 0.12 * max(0.0, 1 - (tl - 1.1) / 0.2) if tl > 1.1 else 1.0
+    out = min(1.0, max(0.0, (d - tl) / 0.25))
+    return (f'<g opacity="{out:.2f}"><rect x="60" y="370" width="960" height="330" rx="30" fill="#000" opacity="0.72"/>'
+            '<text x="540" y="470" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="58" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">BỊ HẤT CÀ PHÊ VÀO NGƯỜI</text>'
+            f'<g opacity="{k2:.2f}" transform="translate(540,600) scale({sc:.3f}) translate(-540,-600)">'
+            '<text x="540" y="565" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="44" fill="#FFD400">…không ai biết anh là</text>'
+            '<text x="540" y="650" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="66" fill="#ff3b30" stroke="#000" stroke-width="3" paint-order="stroke">CHỦ TỊCH CẢ TẬP ĐOÀN</text></g></g>')
+
+
+def toe_ca_phe(t, tl, u, a=0.12, b=0.3, p0=(720, 1150), p1=(975, 1215)):
+    """Cà phê văng từ tay Hùng sang áo Khải (toạ độ thế giới)."""
+    if not (a <= u <= b + 0.05):
+        return ''
+    k = (u - a) / (b - a)
+    import random
+    r = random.Random(3); s = []
+    for i in range(14):
+        kk = min(1.0, k * (0.8 + 0.4 * r.random()))
+        x = p0[0] + (p1[0] - p0[0]) * kk + r.uniform(-30, 30)
+        y = p0[1] + (p1[1] - p0[1]) * kk - 120 * kk * (1 - kk) * 4 * r.uniform(0.3, 1) + r.uniform(-20, 20)
+        rr = r.uniform(7, 16) * (1.2 - 0.5 * kk)
+        s.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rr * 1.4:.0f}" ry="{rr:.0f}" fill="#6b3f22" stroke="#1a1414" stroke-width="2"/>')
+    return ''.join(s)
