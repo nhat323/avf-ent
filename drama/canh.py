@@ -209,7 +209,7 @@ def hanhlang(t, st):
     s.append(R(0, 410, 240, 54, '#222', 5, 6) + f'<text x="120" y="450" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="34" fill="#ff5a4f">▲ 12</text>')
     # cửa phòng kế toán bên phải
     s.append(door(900, 520, 320, 660, st.get('door', 0.0), col='#c9a27c'))
-    s.append(R(910, 440, 300, 60, '#2f4f7f', 5, 8) + '<text x="1060" y="481" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">PHÒNG KẾ TOÁN</text>')
+    s.append(R(910, 440, 300, 60, '#2f4f7f', 5, 8) + f'<text x="1060" y="481" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#fff">{st.get("bien", "PHÒNG KẾ TOÁN")}</text>')
     s.append(plant(700, 1180, 1.0))
     s.append(floor('#9fa7b3', '#7f8794', 1180))
     return ''.join(s), ''

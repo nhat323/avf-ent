@@ -443,6 +443,15 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
     elif prop == 'gie':
         px, py = rh
         out.append(f'<path d="M{px - 40:.1f},{py + 10:.1f} Q{px:.1f},{py - 20:.1f} {px + 46:.1f},{py + 6:.1f} L{px + 30:.1f},{py + 56:.1f} Q{px - 4:.1f},{py + 40:.1f} {px - 34:.1f},{py + 54:.1f} Z" fill="#9aa3ad" stroke="{INK}" stroke-width="5"/>' + hand_(px, py))
+    elif prop == 'hoso':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate(-10)"><rect x="-20" y="-70" width="120" height="150" rx="6" fill="#c0392b" stroke="{INK}" stroke-width="5"/>'
+                   f'<rect x="0" y="-50" width="80" height="26" fill="#fbf8f0" stroke="{INK}" stroke-width="3"/><path d="M8,-38 L72,-38" stroke="#c0392b" stroke-width="4"/></g>' + hand_(px, py))
+    elif prop == 'tra':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py - 0.15 * k:.1f})"><ellipse cx="0" cy="26" rx="44" ry="9" fill="#fff" stroke="{INK}" stroke-width="5"/>'
+                   f'<path d="M-28,-6 Q-28,24 0,24 Q28,24 28,-6 Z" fill="#fff" stroke="{INK}" stroke-width="5"/><ellipse cx="0" cy="-6" rx="28" ry="6" fill="#b8a14a" stroke="{INK}" stroke-width="4"/>'
+                   f'<path d="M-8,-16 q-6,-12 0,-22 M8,-16 q6,-12 0,-22" stroke="#fff" stroke-width="4" fill="none" opacity="0.7"/></g>' + hand_(px, py))
     elif prop == 'coffee':
         px, py = rh
         out.append(f'<g transform="translate({px:.1f},{py - 0.2 * k:.1f})"><ellipse cx="0" cy="34" rx="46" ry="10" fill="#fff" stroke="{INK}" stroke-width="5"/>'

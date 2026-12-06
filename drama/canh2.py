@@ -61,6 +61,19 @@ def phong(t, st):
     front = (R(250, 1400, 620, 40, dcol, 9, 6) + R(270, 1440, 580, 140, ddark, 9)
              + monitor(700, 1400, s=0.8) + papers(300, 1382) + R(420, 1366, 150, 34, '#2c2c34', 5, 4)
              + f'<text x="495" y="1391" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="16" fill="#FFD400">{st.get("ten") or ("GĐ TUẤN" if gd else "TP. MINH")}</text>')
+    if st.get('tu'):   # tủ hồ sơ 3 ngăn (tủ số ba = ngăn dưới) – vẽ trong lớp sau
+        tx = 1040
+        back += R(tx, 820, 300, 370, '#b9c0c8', 8, 6)
+        for i in range(3):
+            y = 840 + i * 115
+            op = st.get('tu_mo', 0.0) if i == 2 else 0.0
+            back += R(tx + 18 - 30 * op, y, 264, 100, '#cfd5dc', 6, 4) + f'<rect x="{tx + 125 - 30 * op:.0f}" y="{y + 40}" width="50" height="12" rx="4" fill="#1a1414"/>'
+            back += f'<text x="{tx + 60 - 30 * op:.0f}" y="{y + 60}" font-family="Montserrat" font-weight="900" font-size="34" fill="#20304f">{i + 1}</text>'
+    if st.get('ngan') is not None and st.get('ngan') is not False:   # ngăn bàn hé mở, lộ góc hồ sơ đỏ
+        o = float(st.get('ngan') or 0)
+        front += R(560, 1452, 260 + 40 * o, 60, '#5e3e26', 6, 4) + f'<rect x="{640 + 20 * o:.0f}" y="1476" width="70" height="10" rx="4" fill="#d4af37"/>'
+        if o > 0.2:
+            front += f'<path d="M{575 + 40 * o:.0f},1452 L{575 + 40 * o:.0f},1436 L{700 + 40 * o:.0f},1436 L{700 + 40 * o:.0f},1452 Z" fill="#c0392b" stroke="#1a1414" stroke-width="4"/>'
     if st.get('hoso'):
         front += R(330, 1372, 170, 30, '#c0392b', 6, 4) + '<rect x="345" y="1352" width="140" height="22" fill="#fbf8f0" stroke="#1a1414" stroke-width="4"/>'
     return back, front

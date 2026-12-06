@@ -14,7 +14,7 @@ on:
         description: "ma job (d2-t11-261210)"
         required: true
       tap:
-        description: "module tap (tap11 | tt01)"
+        description: "module tap (tap11 | tt02)"
         required: true
       tag:
         description: "tag giong (d2t11)"

@@ -110,3 +110,60 @@ def toe_ca_phe(t, tl, u, a=0.12, b=0.3, p0=(720, 1150), p1=(975, 1215)):
         rr = r.uniform(7, 16) * (1.2 - 0.5 * kk)
         s.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rr * 1.4:.0f}" ry="{rr:.0f}" fill="#6b3f22" stroke="#1a1414" stroke-width="2"/>')
     return ''.join(s)
+
+
+def _ngan_ve(x, y, s=1.0):
+    """Hình ngăn bàn gỗ kéo hé, trong có tập hồ sơ đỏ ghi HỢP ĐỒNG PHÚ HƯNG (toạ độ tâm x,y)."""
+    return (f'<g transform="translate({x},{y}) scale({s})">'
+            f'<rect x="-360" y="-200" width="720" height="400" fill="#4a2f1d" stroke="{INK}" stroke-width="10"/>'
+            f'<rect x="-330" y="-150" width="660" height="300" fill="#2a1a10"/>'
+            f'<g transform="rotate(-4)"><rect x="-250" y="-120" width="480" height="230" rx="8" fill="#c0392b" stroke="{INK}" stroke-width="7"/>'
+            f'<rect x="-200" y="-80" width="380" height="80" fill="#fbf8f0" stroke="{INK}" stroke-width="5"/>'
+            '<text x="-10" y="-48" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="30" fill="#c0392b">HỢP ĐỒNG</text>'
+            '<text x="-10" y="-12" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="30" fill="#20304f">PHÚ HƯNG</text>'
+            '<text x="-10" y="70" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="24" fill="#fff">BẢN GỐC</text></g>'
+            f'<rect x="-380" y="200" width="760" height="60" fill="#6b4630" stroke="{INK}" stroke-width="10"/><rect x="-60" y="215" width="120" height="22" rx="8" fill="#d4af37" stroke="{INK}" stroke-width="4"/>'
+            '</g>')
+
+
+def ngan_ban(tl, d=99):
+    """Cận ngăn bàn (overlay): trượt vào + phóng dần."""
+    al = min(1.0, tl / 0.35); sc = 0.9 + 0.08 * min(1.0, tl / 3)
+    return f'<g opacity="{al:.2f}"><rect width="1080" height="1920" fill="#000" opacity="{0.55 * al:.2f}"/>{_ngan_ve(540, 900, sc)}</g>'
+
+
+def anh_dt(tl, flash=False):
+    """Điện thoại hiện ảnh chụp ngăn bàn (overlay)."""
+    al = min(1.0, tl / 0.3)
+    s = [f'<g opacity="{al:.2f}" transform="translate(0,{(1 - al) * 80:.0f})">',
+         f'<rect x="230" y="420" width="620" height="1000" rx="60" fill="#111" stroke="{INK}" stroke-width="10"/>',
+         '<rect x="260" y="470" width="560" height="900" rx="30" fill="#1d1d22"/>',
+         '<rect x="470" y="440" width="140" height="18" rx="9" fill="#333"/>',
+         f'<clipPath id="adk"><rect x="260" y="560" width="560" height="620"/></clipPath><g clip-path="url(#adk)">{_ngan_ve(540, 870, 0.8)}</g>',
+         '<text x="290" y="530" font-family="Montserrat" font-weight="800" font-size="28" fill="#fff">Ảnh · 13:05</text>',
+         '<circle cx="540" cy="1280" r="44" fill="#fff" stroke="#888" stroke-width="6"/>', '</g>']
+    if flash and tl < 0.35:
+        s.append(f'<rect width="1080" height="1920" fill="#fff" opacity="{0.9 * (1 - tl / 0.35):.2f}"/>')
+    return ''.join(s)
+
+
+def the_tu(tl):
+    """Tin nhắn lịch sử thẻ từ (overlay)."""
+    al = min(1.0, tl / 0.3)
+    rows = [('09:06', 'Phạm Văn Hùng', 'RA', '#6b7380'), ('09:09', 'Trần Gia Khải', 'RA', '#6b7380'),
+            ('09:12', 'Phạm Văn Hùng', 'VÀO', '#c0392b')]
+    s = [f'<g opacity="{al:.2f}" transform="translate(0,{(1 - al) * 60:.0f})">',
+         f'<rect x="110" y="430" width="860" height="760" rx="30" fill="#f6f7fb" stroke="{INK}" stroke-width="8"/>',
+         '<rect x="110" y="430" width="860" height="110" rx="30" fill="#20304f"/><rect x="110" y="510" width="860" height="30" fill="#20304f"/>',
+         '<text x="540" y="478" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#e8c34a">LỊCH SỬ THẺ TỪ</text>',
+         '<text x="540" y="520" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="26" fill="#fff">Phòng trưởng phòng · sáng nay</text>']
+    for i, (h, n, v, c) in enumerate(rows):
+        y = 610 + i * 130
+        k = min(1.0, max(0.0, (tl - 0.3 - i * 0.35) / 0.25))
+        hl = (i == 2 and tl > 1.5)
+        s.append(f'<g opacity="{k:.2f}">' + (f'<rect x="140" y="{y - 60}" width="800" height="110" rx="16" fill="#fde2e0" stroke="#c0392b" stroke-width="5"/>' if hl else '')
+                 + f'<text x="170" y="{y + 10}" font-family="Montserrat" font-weight="900" font-size="44" fill="{c}">{h}</text>'
+                 + f'<text x="370" y="{y + 10}" font-family="Montserrat" font-weight="800" font-size="36" fill="#20304f">{n}</text>'
+                 + f'<text x="900" y="{y + 10}" text-anchor="end" font-family="Montserrat" font-weight="800" font-size="30" fill="{c}">{v}</text></g>')
+    s.append('</g>')
+    return ''.join(s)
