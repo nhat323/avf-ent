@@ -269,6 +269,7 @@ def wrap(t, f, maxw):
 
 
 def sprite_text(t, size, color, weight='ExtraBold', maxw=None, align='center', glow=0.55, lh=1.12, strike=False):
+    size = int(round(size))
     f = font(size, weight)
     lines = []
     for part in str(t).split('\n'):
@@ -290,6 +291,7 @@ def sprite_text(t, size, color, weight='ExtraBold', maxw=None, align='center', g
 
 
 def sprite_chip(t, size, bg, fg=(255, 255, 255), padx=None, pady=None, maxw=None):
+    size = int(round(size))
     f = font(size, 'ExtraBold')
     lines = wrap(t, f, maxw) if maxw else [t]
     asc, desc = f.getmetrics()
@@ -312,6 +314,7 @@ def sprite_chip(t, size, bg, fg=(255, 255, 255), padx=None, pady=None, maxw=None
 
 
 def sprite_outline_box(t, size, color, maxw=None):
+    size = int(round(size))
     f = font(size, 'ExtraBold')
     lines = wrap(t, f, maxw) if maxw else [t]
     asc, desc = f.getmetrics()
@@ -543,7 +546,7 @@ class Item:
 
 def build(spec, fmt, starts, ends, total):
     if fmt == 'landscape':
-        W, H, U = 1920, 1080, 0.74
+        W, H, U = 1920, 1080, 0.62
     else:
         W, H, U = 1080, 1920, 1.0
     stext = sentences(spec)[0]
@@ -651,7 +654,7 @@ def build(spec, fmt, starts, ends, total):
                 I.size = sz
                 I.c = c
                 v = float(it.get('v', 0))
-                I.fmt = lambda x, it=it: (it.get('pre', '') + (f"{x:,.{int(it.get('dec', 0))}f}".replace(',', '.') if True else '') + it.get('suf', ''))
+                I.fmt = lambda x, it=it: (it.get('pre', '') + f"{x:,.{int(it.get('dec', 0))}f}".replace(',', '_').replace('.', ',').replace('_', '.') + it.get('suf', ''))
                 I.spr, I.pad = sprite_text(I.fmt(v), sz, c, glow=0.6)
                 I.count = float(it.get('count', 0.9))
                 I._cache = {}
@@ -664,11 +667,12 @@ def build(spec, fmt, starts, ends, total):
                     rat = at_time(r[2], rt) if isinstance(r, (list, tuple)) and len(r) > 2 else rt
                     mc = {'x': 'red', 'check': 'lime', 'up': 'red', 'down': 'lime', 'dot': 'yellow'}.get(mark, 'white')
                     ic, ip = sprite_icon(mark if mark != 'dot' else 'coin', sz * 1.1, col(it.get('mc', mc)))
-                    tx, tp = sprite_text(str(txt).upper(), sz, col(it.get('c', 'white')), maxw=float(it.get('maxw', 0.6)) * W, glow=0.3)
+                    tx, tp = sprite_text(str(txt).upper(), sz, col(it.get('c', 'white')), maxw=float(it.get('maxw', 0.72)) * (W if fmt != 'landscape' else W * 0.5), glow=0.3, align='left')
                     rows.append((rat, ic, ip, tx, tp))
                     rt = rat + float(it.get('step', 0.7))
                 I.rows = rows
-                I.gap = float(it.get('gap', 1.9)) * sz
+                I.gap = max([float(it.get('gap', 1.7)) * sz] + [r[3].height - 2 * r[4] + 0.6 * sz for r in rows])
+                I.rw = max([r[1].width - 2 * r[2] + 18 + r[3].width - 2 * r[4] for r in rows] or [0])
                 hgt = I.gap * len(rows)
                 I.box = (I.cx - 0.3 * W, I.cy - hgt / 2)
                 I.anim = 'list'
@@ -691,6 +695,7 @@ def build(spec, fmt, starts, ends, total):
                 I.bw = float(it.get('w', 0.5)) * (W if fmt != 'landscape' else W * 0.5)
                 I.bh = float(it.get('h', 0.18)) * H * (1 if fmt != 'landscape' else 1.4)
                 I.step = float(it.get('step', 0.5))
+                I.bts = [at_time(x, I.t) for x in it['ats']] if it.get('ats') else None
                 I.lsz = 40 * U
                 I.anim = 'bars'
             else:
@@ -699,7 +704,7 @@ def build(spec, fmt, starts, ends, total):
                 continue
             b['items'].append(I)
         b['W'], b['H'] = W, H
-        b['zoom0'] = float(B.get('zoom', 1.12))
+        b['zoom0'] = float(B.get('zoom', 1.12)) if fmt != 'landscape' else min(1.03, float(B.get('zoom', 1.03)))
     return boards, W, H, U
 
 
@@ -743,6 +748,11 @@ def camera_track(b, total_frames_range):
         i = int(round((t - (t0 - 1.0)) * FPS))
         i = min(max(0, i), len(res) - 1)
         x, y, zz = res[i]
+        if W > H:  # bản ngang: giữ khung ảnh trái, chỉ lướt nhẹ
+            x = W / 2 + 0.06 * (x - W / 2)
+            y = H / 2 + 0.06 * (y - H / 2)
+            zz = min(zz, 1.035)
+            return x, y, zz
         # giữ khung trong bảng
         hw, hh = W / 2 / zz, H / 2 / zz
         x = min(max(x, hw * 0.92), W - hw * 0.92)
@@ -846,7 +856,7 @@ def draw_board(b, t, layer):
                     continue
                 kk = ease_out((t - rat) / 0.4)
                 y = I.box[1] + j * I.gap + I.gap / 2
-                x0 = I.cx - (tx.width - 2 * tp + ic.width - 2 * ip + 18) / 2
+                x0 = I.cx - I.rw / 2
                 put(layer, with_alpha(ic, kk * a_out), x0 + (ic.width - 2 * ip) / 2 + (1 - kk) * -30, y)
                 put(layer, with_alpha(tx, kk * a_out), x0 + ic.width - 2 * ip + 18 + (tx.width - 2 * tp) / 2 + (1 - kk) * 30, y)
             continue
@@ -857,7 +867,7 @@ def draw_board(b, t, layer):
             gapw = I.bw / max(1, n)
             base = I.cy + I.bh / 2
             for j, v in enumerate(I.vals):
-                tj = I.t + j * I.step
+                tj = I.bts[j] if I.bts and j < len(I.bts) else I.t + j * I.step
                 if t < tj:
                     continue
                 g = ease_out((t - tj) / 0.6)
