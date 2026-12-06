@@ -42,6 +42,7 @@ jobs:
         env:
           SPEC_JSON: spec.json
           FORMAT: ${{ github.event.inputs.format }}
+          CRF: "27"
         run: python3 tdtc/editor/motion2.py
       - name: Dua len release
         env:
