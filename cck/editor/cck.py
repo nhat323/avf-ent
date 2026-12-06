@@ -438,6 +438,13 @@ def render_world(ctx, sc, t, lt, dur, xf):
             ve.motorbike(ctx, mx, pr.get('y', ve.FEET), pr.get('s', 1.0), tuple(pr.get('col', (150, 40, 46))), pr.get('face', 1))
         elif k == 'car':
             ve.car(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), tuple(pr.get('col', (110, 36, 46))))
+        elif k == 'taxi':
+            tx = pr.get('x', 540)
+            if pr.get('from') is not None:
+                tx = pr['from'] + (pr['x'] - pr['from']) * ve.ease(lt / max(0.5, dur * 0.8))
+            ve.taxi(ctx, tx, pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), door=pr.get('door', False))
+        elif k == 'bicycle':
+            ve.bicycle(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), lt)
         elif k == 'cow':
             ve.cow(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1))
         elif k == 'bao':
@@ -460,7 +467,10 @@ def render_world(ctx, sc, t, lt, dur, xf):
             x = x + (c['to_x'] - x) * k
         y = c.get('y', ve.FEET)
         face = c.get('face', 1)
-        if c.get('ride'):
+        if c.get('ride') == 'dap':
+            ve.bicycle(ctx, x, y, c.get('s', 1.0) * 0.95, face, lt)
+            y = y - 120 * c.get('s', 1.0)
+        elif c.get('ride'):
             ve.motorbike(ctx, x, y, c.get('s', 1.0) * 0.9, tuple(c.get('bike', (60, 60, 66))), face)
             y = y - 150 * c.get('s', 1.0)
         top = ve.puppet(ctx, x, y, c.get('who', 'canbo'), 'ride' if c.get('ride') else act, lt, dur, face, c.get('s', 1.0))
@@ -579,6 +589,12 @@ def draw_insert_text(d, sc, lt, xf):
         wtext(d, xf, 540, 485, o.get('head', 'THÁNG'), 44, (255, 246, 236), 'XB', maxw=560)
     elif prop in ('nut_ao', 'nu_trang'):
         wtext(d, xf, 540, 448 if prop == 'nut_ao' else 488, o.get('head', 'VẬT CHỨNG'), 28, (255, 246, 236), 'XB', maxw=560)
+    elif prop == 'camera':
+        wtext(d, xf, 540, 445, o.get('head', 'REC'), 26, (236, 236, 230), 'Mono', maxw=400)
+        if o.get('sub'):
+            wtext(d, xf, 540, 1040, o['sub'], 28, (150, 230, 210), 'Mono', maxw=560)
+    elif prop == 'dep':
+        wtext(d, xf, 540, 430, o.get('head', 'VẬT CHỨNG'), 28, (255, 246, 236), 'XB', maxw=560)
     elif prop == 'ban_do':
         for (x, y, s) in o.get('pins', []):
             wtext(d, xf, x, y, s, 30, (30, 26, 22), 'XB', maxw=360)
