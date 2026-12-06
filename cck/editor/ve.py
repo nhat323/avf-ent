@@ -524,11 +524,137 @@ def bg_trong(ctx, t, o):
         ctx.restore()
 
 
+def taxi(ctx, x, y, s=1.0, face=1, door=False, lit=True):
+    """Taxi 4 chỗ nhìn ngang (face=1 đầu xe bên phải), mào TAXI trên nóc; kính tối – không thấy người trong xe."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    body = (214, 214, 206)
+    poly(ctx, [(-270, -40), (-262, -118), (-150, -132), (-92, -214), (118, -214), (186, -134), (268, -116), (272, -40)], body)
+    box(ctx, -268, -84, 540, 18, (40, 120, 70), None)  # vạch màu hãng
+    poly(ctx, [(-74, -198), (6, -198), (6, -138), (-128, -138)], (28, 34, 44))
+    poly(ctx, [(26, -198), (110, -198), (166, -138), (26, -138)], (28, 34, 44))
+    setc(ctx, (255, 255, 255), 0.12); ctx.move_to(-60, -196); ctx.line_to(-30, -196); ctx.line_to(-70, -140); ctx.line_to(-100, -140); ctx.fill()
+    rr(ctx, -40, -244, 90, 30, 8); fs(ctx, (240, 200, 60) if lit else (150, 140, 110), OUT, 3)
+    line(ctx, 16, -134, 16, -46, OUT, 3)
+    if door:
+        poly(ctx, [(26, -136), (150, -134), (210, -40), (60, -30)], (200, 200, 192), OUT, 4)
+    for wx in (-165, 165):
+        circ(ctx, wx, -40, 48, (26, 26, 28)); circ(ctx, wx, -40, 18, (130, 130, 134))
+    circ(ctx, 258, -100, 12, (255, 236, 170), None)
+    box(ctx, -272, -104, 14, 20, (200, 50, 40), None)
+    ctx.restore()
+
+
+def bicycle(ctx, x, y, s=1.0, face=1, t=0.0):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    for wx in (-110, 110):
+        circ(ctx, wx, -70, 70, None, (30, 30, 32), 10)
+        for q in range(6):
+            a = q * math.pi / 3 + t * 4
+            line(ctx, wx, -70, wx + 64 * math.cos(a), -70 + 64 * math.sin(a), (120, 120, 124), 2)
+    pts = [(-110, -70), (-20, -70), (60, -170), (-50, -170), (-110, -70)]
+    for i in range(4):
+        line(ctx, *pts[i], *pts[i + 1], (60, 96, 120), 10)
+    line(ctx, -20, -70, -60, -190, (60, 96, 120), 10)
+    line(ctx, 60, -170, 110, -70, (60, 96, 120), 10)
+    line(ctx, 60, -170, 70, -215, OUT, 8); line(ctx, 50, -220, 100, -222, OUT, 8)
+    rr(ctx, -90, -204, 60, 16, 6); fs(ctx, (30, 30, 32))
+    ctx.restore()
+
+
+def lamp_post(ctx, x, top=300, bottom=WALL + 10, face=1):
+    line(ctx, x, bottom, x, top, (40, 40, 44), 10)
+    line(ctx, x, top, x + 70 * face, top - 20, (40, 40, 44), 8)
+    circ(ctx, x + 76 * face, top - 12, 14, (255, 220, 150), None)
+    g = cairo.RadialGradient(x + 76 * face, top - 12, 4, x + 76 * face, top - 12, 160)
+    g.add_color_stop_rgba(0, 1, 0.86, 0.6, 0.35); g.add_color_stop_rgba(1, 1, 0.86, 0.6, 0)
+    ctx.set_source(g); ctx.arc(x + 76 * face, top - 12, 160, 0, 2 * math.pi); ctx.fill()
+
+
+def bg_svd(ctx, t, o):
+    """Trước cổng một sân vận động lớn lúc chiều tối (vòm khán đài, cổng, cột đèn, vỉa hè rộng)."""
+    vgrad(ctx, -400, -400, 1880, 1400, (16, 20, 32), (44, 48, 66))
+    # khối khán đài cong + mái vòm
+    ctx.move_to(-400, 760); ctx.curve_to(100, 380, 980, 380, 1480, 760); ctx.line_to(1480, WALL); ctx.line_to(-400, WALL); ctx.close_path()
+    fs(ctx, (70, 74, 84), OUT, 5)
+    ctx.move_to(-400, 700); ctx.curve_to(100, 300, 980, 300, 1480, 700)
+    setc(ctx, (150, 156, 166)); ctx.set_line_width(26); ctx.stroke()
+    for k in range(-6, 16):
+        x = k * 90
+        line(ctx, x, 560 + abs(540 - x) * 0.22, x + 10, WALL - 40, (52, 56, 64), 6)
+    for k in range(7):  # cửa vòm có đèn
+        x = 60 + k * 150
+        rr(ctx, x, 760, 90, 160, 40); fs(ctx, (230, 196, 120) if k % 3 else (90, 96, 104), OUT, 4)
+    # cổng sắt
+    box(ctx, 330, 650, 30, 310, (60, 62, 66)); box(ctx, 720, 650, 30, 310, (60, 62, 66))
+    box(ctx, 320, 620, 440, 46, (120, 34, 32), OUT, 4)
+    for k in range(9):
+        line(ctx, 370 + k * 40, 680, 370 + k * 40, 955, (40, 42, 46), 5)
+    vgrad(ctx, -400, WALL, 1880, 960, (74, 76, 80), (20, 22, 24))
+    box(ctx, -400, WALL, 1880, 30, (120, 120, 116), OUT, 3)
+    for k in range(-4, 12):
+        box(ctx, k * 180, 1330, 90, 12, (190, 190, 180), None)
+    lamp_post(ctx, 120, 330, WALL + 20, 1); lamp_post(ctx, 960, 330, WALL + 20, -1)
+    if o.get('crowd', True):
+        people_bg(ctx, 6, WALL + 10, 21, 0.42, xs=[40, 180, 260, 820, 900, 1040])
+    if o.get('taxi'):
+        taxi(ctx, o.get('tx', 560), o.get('ty', 1250), o.get('ts', 1.05), o.get('tface', 1), door=o.get('door', False))
+
+
+def bg_ben_xe(ctx, t, o):
+    """Bến xe khách chiều tối giáp Tết: mái che, xe khách, biển hiệu, người qua lại, taxi chờ khách."""
+    vgrad(ctx, -400, -400, 1880, 1400, (22, 26, 38), (60, 56, 70))
+    box(ctx, -400, 200, 1880, 70, (60, 64, 72), OUT, 5)  # mái che
+    for k in range(-2, 12):
+        box(ctx, k * 130, 270, 16, WALL - 270, (70, 72, 78), OUT, 3)
+    box(ctx, 150, 290, 780, 90, (40, 70, 110), OUT, 4)  # biển hiệu (chữ vẽ ở lớp chữ nếu cần)
+    for k in range(8):
+        box(ctx, 190 + k * 92, 318, 60, 34, (220, 224, 230), None)
+    for bx, col in ((-120, (170, 150, 90)), (560, (120, 140, 150))):  # xe khách
+        rr(ctx, bx, 540, 620, 360, 30); fs(ctx, col, OUT, 5)
+        for q in range(5):
+            box(ctx, bx + 30 + q * 115, 580, 95, 120, (40, 50, 64), OUT, 3)
+        circ(ctx, bx + 130, 900, 50, (26, 26, 28)); circ(ctx, bx + 490, 900, 50, (26, 26, 28))
+    # đèn lồng đỏ ngày Tết
+    for k in range(6):
+        x = 60 + k * 190
+        line(ctx, x, 270, x, 330, OUT, 2)
+        rr(ctx, x - 22, 330, 44, 56, 18); fs(ctx, (200, 40, 34), OUT, 3)
+    vgrad(ctx, -400, WALL, 1880, 960, (78, 78, 80), (22, 22, 24))
+    people_bg(ctx, 7, WALL + 20, 33, 0.45, xs=[20, 120, 330, 450, 700, 860, 1040])
+    if o.get('taxi', True):
+        taxi(ctx, o.get('tx', 760), o.get('ty', 1240), 0.95, -1)
+
+
+def bg_quan_net(ctx, t, o):
+    """Quán internet: dãy máy tính màn hình sáng xanh, người ngồi chơi (nhìn từ phía sau), biển số máy."""
+    wall_floor(ctx, (52, 56, 66), (40, 42, 46), tiles=False)
+    for k in range(5):  # đèn ống trần
+        box(ctx, 40 + k * 220, 70, 160, 14, (200, 230, 240), None)
+    box(ctx, 60, 140, 380, 160, (30, 32, 40), OUT, 4)  # bảng giá giờ chơi
+    for q in range(3):
+        line(ctx, 90, 190 + q * 36, 400 - q * 40, 190 + q * 36, (120, 200, 220), 6)
+    rnd = random.Random(5)
+    for row, (y, sc) in enumerate(((560, 0.8), (800, 1.0))):
+        box(ctx, -200, y + 120 * sc, 1480, 30 * sc, (70, 58, 50))  # bàn dài
+        for k in range(6):
+            x = -60 + k * 230 + row * 60
+            box(ctx, x, y - 20 * sc, 170 * sc, 120 * sc, (24, 26, 30), OUT, 4)
+            ph = t * 2 + k
+            vgrad(ctx, x + 8 * sc, y - 12 * sc, 154 * sc, 104 * sc, (40, 110 + 30 * math.sin(ph), 170), (20, 50, 90))
+            box(ctx, x + 75 * sc, y + 100 * sc, 20 * sc, 22 * sc, (24, 26, 30), None)
+            if rnd.random() < 0.8:  # người ngồi chơi – nhìn từ sau
+                circ(ctx, x + 85 * sc, y + 150 * sc, 34 * sc, (26, 24, 26), (14, 14, 16), 3)
+                rr(ctx, x + 40 * sc, y + 180 * sc, 90 * sc, 120 * sc, 26 * sc); fs(ctx, rnd.choice([(52, 58, 66), (70, 50, 50), (50, 66, 56)]), (14, 14, 16), 3)
+                box(ctx, x + 28 * sc, y + 300 * sc, 114 * sc, 22 * sc, (60, 34, 34), (14, 14, 16), 2)
+    if o.get('so'):
+        rr(ctx, 700, 520, 110, 70, 10); fs(ctx, (230, 200, 70), OUT, 4)
+
+
 BGS = {
     'office': bg_office, 'phong_tro': bg_phong_tro, 'pho': bg_pho, 'hem': bg_hem,
     'tiem_cam_do': bg_tiem_cam_do, 'lang_tre': bg_lang_tre, 'duong': bg_duong, 'lab': bg_lab,
     'nha_que': bg_nha_que, 'phong_khach': bg_phong_khach, 'court': bg_court, 'hoi_cung': bg_hoi_cung,
-    'trong': bg_trong,
+    'trong': bg_trong, 'svd': bg_svd, 'ben_xe': bg_ben_xe, 'quan_net': bg_quan_net,
 }
 ALIAS = {
     'phong_tro_dem': ('phong_tro', {'night': True}), 'phong_tro_ngay': ('phong_tro', {'night': False}),
@@ -537,13 +663,14 @@ ALIAS = {
     'lang_tre_sang': ('lang_tre', {'tod': 'sang'}), 'lang_tre_ngay': ('lang_tre', {'tod': 'ngay'}),
     'lang_tre_dem': ('lang_tre', {'tod': 'dem'}), 'duong_sang': ('duong', {'tod': 'sang'}), 'duong_dem': ('duong', {'tod': 'dem'}),
     'phong_khach_dem': ('phong_khach', {'night': True}), 'phong_trong': ('trong', {}),
+    'svd_taxi': ('svd', {'taxi': True}), 'duong_ngay': ('duong', {'tod': 'ngay'}),
 }
 # nguồn sáng theo bối cảnh: (x, y, kiểu) – kiểu 'lamp' nón sáng ấm, 'window' vệt chéo, 'sun', 'night'
 LIGHT_BG = {
     'office': (520, 300, 'lamp'), 'phong_tro': (540, 130, 'lamp'), 'pho': (900, 370, 'night'), 'hem': (380, 300, 'night'),
     'tiem_cam_do': (540, 0, 'lamp'), 'lang_tre': (800, 0, 'sun'), 'duong': (200, 820, 'sun'), 'lab': (540, 0, 'lamp'),
     'nha_que': (900, 0, 'sun'), 'phong_khach': (260, 380, 'window'), 'court': (540, 0, 'lamp'), 'hoi_cung': (540, 362, 'lamp'),
-    'trong': (540, 158, 'lamp'),
+    'trong': (540, 158, 'lamp'), 'svd': (196, 318, 'night'), 'ben_xe': (540, 240, 'lamp'), 'quan_net': (540, 70, 'lamp'),
 }
 
 
@@ -982,10 +1109,76 @@ def ins_bao_tai(ctx, t, o):
         line(ctx, 430 + q * 60, 900, 450 + q * 60, 990, (110, 110, 100), 4)
 
 
+def ins_camera(ctx, t, o):
+    """Camera hành trình gắn kính lái: màn hình tối (đường đêm), sóng âm thanh nhảy – chỉ có tiếng, không thấy mặt."""
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    vgrad(ctx, -460, -560, 920, 300, (30, 36, 50), (14, 16, 22))  # kính lái mờ
+    line(ctx, 0, -560, 0, -380, (40, 40, 44), 16)
+    rr(ctx, -320, -380, 640, 440, 40); fs(ctx, (30, 32, 36), OUT, 7)
+    rr(ctx, -290, -350, 580, 330, 14); fs(ctx, (12, 16, 22), None)
+    # cảnh đường đêm trên màn
+    vgrad(ctx, -290, -350, 580, 160, (18, 22, 34), (34, 38, 50))
+    poly(ctx, [(-290, -20), (-40, -190), (40, -190), (290, -20)], (44, 46, 50), None)
+    for q in range(4):
+        yy = -180 + q * 45 + (t * 60) % 45
+        line(ctx, 0, yy, 0, yy + 18, (200, 196, 170), 4 + q)
+    circ(ctx, 250, -322, 9, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    # sóng âm
+    rr(ctx, -300, 110, 600, 170, 20); fs(ctx, (20, 22, 26), (90, 96, 104), 4)
+    for q in range(40):
+        x = -270 + q * 14
+        amp = (0.25 + 0.75 * abs(math.sin(q * 0.7 + t * 9) * math.sin(q * 0.23 + t * 3))) * 66 * o.get('amp', 1.0)
+        line(ctx, x, 195 - amp, x, 195 + amp, (110, 220, 200), 7)
+    ctx.restore()
+
+
+def ins_dep(ctx, t, o):
+    """Đôi dép lê bỏ lại – trong túi niêm phong vật chứng."""
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.05)
+    rr(ctx, -320, -360, 640, 720, 24); fs(ctx, (200, 206, 210), OUT, 5, a=0.3)
+    box(ctx, -320, -360, 640, 60, (170, 40, 36), OUT, 4)
+    col = tuple(o.get('col', (70, 130, 80)))
+    for sx, rot in ((-120, -0.12), (120, 0.1)):
+        ctx.save(); ctx.translate(sx, 40); ctx.rotate(rot)
+        ctx.new_sub_path(); ctx.save(); ctx.scale(0.42, 1); ctx.arc(0, 0, 230, 0, 2 * math.pi); ctx.restore()
+        fs(ctx, col, OUT, 5)
+        ctx.new_sub_path(); ctx.save(); ctx.scale(0.34, 0.9); ctx.arc(0, 0, 230, 0, 2 * math.pi); ctx.restore()
+        fs(ctx, tuple(v * 0.8 for v in col), None)
+        poly(ctx, [(-86, -120), (86, -120), (70, -40), (-70, -40)], tuple(v * 0.6 for v in col), OUT, 4)
+        ctx.restore()
+    ctx.restore()
+
+
+def ins_xe_dap(ctx, t, o):
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, 1000, 1880, 900, (50, 52, 56), (16, 16, 18))
+    for k in range(-2, 9):
+        box(ctx, k * 240 - (t * 260) % 240, 1180, 120, 12, (200, 196, 170), None)
+    bicycle(ctx, 540, 1080, 1.9, 1, t)
+
+
+def ins_man_hinh(ctx, t, o):
+    """Màn hình máy tính quán net nhìn cận – game (khối màu trừu tượng), góc có số máy."""
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    rr(ctx, -380, -300, 760, 500, 20); fs(ctx, (24, 26, 30), OUT, 7)
+    vgrad(ctx, -350, -270, 700, 440, (30, 70, 120), (16, 30, 60))
+    rnd = random.Random(3)
+    for q in range(14):
+        x = rnd.uniform(-330, 280); y = rnd.uniform(-250, 120)
+        box(ctx, x, y + 6 * math.sin(t * 3 + q), rnd.uniform(30, 70), rnd.uniform(20, 50), rnd.choice([(80, 170, 220), (220, 170, 70), (120, 200, 120)]), None, r=6)
+    box(ctx, -40, 200, 80, 110, (24, 26, 30), None)
+    box(ctx, -200, 300, 400, 30, (24, 26, 30), OUT, 4)
+    ctx.restore()
+
+
 INSERTS = {
     'dien_thoai': ins_dien_thoai, 'sim': ins_sim, 'nut_ao': ins_nut_ao, 'giay_cam_do': ins_giay_cam_do,
     'adn': ins_adn, 'ho_so': ins_ho_so, 'thong_bao': ins_thong_bao, 'xe_may': ins_xe_may, 'lich': ins_lich,
     'nu_trang': ins_nu_trang, 'ban_do': ins_ban_do, 'van_tay': ins_van_tay, 'bao_tai': ins_bao_tai,
+    'camera': ins_camera, 'dep': ins_dep, 'xe_dap': ins_xe_dap, 'man_hinh': ins_man_hinh,
 }
 
 
