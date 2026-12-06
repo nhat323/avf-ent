@@ -392,8 +392,8 @@ boards.append(B(i, [
 
 spec = dict(tts)
 spec.update(boards=boards, music_db=-34, thumb={
-    'lines': [{'t': 'NHÀ 5 TỶ', 'c': 'white', 'size': 100}, {'t': 'VAY 4 TỶ', 'c': 'red', 'size': 100},
-              {'t': 'TRẢ GẦN 9 TỶ?', 'c': 'yellow', 'size': 92}],
+    'lines': [{'t': 'NHÀ 5 TỶ', 'c': 'white', 'size': 96}, {'t': 'VAY 4 TỶ', 'c': 'red', 'size': 96},
+              {'t': 'TỔNG TRẢ', 'c': 'white', 'size': 60}, {'t': 'HƠN 9 TỶ?', 'c': 'yellow', 'size': 104}],
     'img': IMG + 'g04_ganh_no.jpg', 'chip': 'đừng chỉ nhìn giá nhà'})
 json.dump(spec, open('spec.json', 'w'), ensure_ascii=False)
 print('boards', len(boards), 'cau', n, 'kb', len(json.dumps(spec, ensure_ascii=False)) // 1024)
