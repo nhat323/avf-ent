@@ -13,7 +13,7 @@ VOICE = {
     'NV1': 'sg_male_trungkien_vdts_48k-fhg', 'NV2': 'hue_female_huonggiang_full_48k-fhg',
 }
 BASE = dict(x=540, y=1560, facing=1, sit=False, expr='neutral', pose='idle', prop=None, head_rot=0, lean=0, look=0,
-            tears=0, pale=0, alpha=1, walk=False, tag=True, bag=True, H=100)
+            tears=0, pale=0, alpha=1, walk=False, tag=True, bag=True, H=100, wet=0, stain=0)
 
 
 def esc(s):
@@ -46,6 +46,7 @@ class Ep:
         self.q = list(kich or [])
         self.tag = tag or f'd2t{so:02d}'
         self.LINES, self.shots, self.scenes = [], [], []
+        self.series, self.slot = 'SAU GIỜ TAN CA', 'Sau giờ tan ca · 19:00 mỗi tối'
 
     def next(self, who):
         w, t = self.q.pop(0)
@@ -70,25 +71,28 @@ class Ep:
             sh = sc.shots
             if not sh:
                 continue
-            sh[0]['trans'] = 'fade'
-            sh[-1].setdefault('out', 'fade')
+            nxt = self.scenes[k + 1] if k + 1 < len(self.scenes) else None
+            sh[0]['trans'] = 'cut' if getattr(sc, 'cut', False) else 'fade'
+            if not (nxt is not None and getattr(nxt, 'cut', False)):
+                sh[-1].setdefault('out', 'fade')
             out += sh
         # mở tập: thẻ tên tập đè lên cảnh đầu
         so, ten = self.so, self.ten
         first = dict(out[0]); first.pop('title', None)
-        first.update(dur=4.2, line=None, noband=True, phone=None, over=lambda t, tl, u: ep_card(so, ten, tl), trans='fade', out=None, sfx=[])
+        sr = self.series
+        first.update(dur=4.2, line=None, noband=True, phone=None, over=lambda t, tl, u: ep_card(so, ten, tl, sr), trans='fade', out=None, sfx=[])
         out.insert(0, first)
         endtxt = self.end_text if hasattr(self, 'end_text') else f'HẾT TẬP {so:02d}.'
         out.append(dict(bg=out[-1]['bg'], st=out[-1].get('st', {}), cast={}, dur=3.4, noband=True,
-                        over=lambda t, tl, u: end_card(endtxt, tl), mood=out[-1].get('mood')))
+                        over=lambda t, tl, u, sl=self.slot: end_card(endtxt, tl, sl), mood=out[-1].get('mood')))
         return out
 
 
-def ep_card(so, ten, tl):
+def ep_card(so, ten, tl, series='SAU GIỜ TAN CA'):
     al = min(1.0, tl / 0.5, max(0.0, 4.2 - tl) / 0.4)
     ls = wrap(ten, 16)
     s = [f'<g opacity="{al:.2f}"><rect width="1080" height="1920" fill="#000" opacity="0.5"/>',
-         '<text x="540" y="560" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="64" fill="#FFD400" letter-spacing="6">SAU GIỜ TAN CA</text>',
+         '<text x="540" y="560" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="64" fill="#FFD400" letter-spacing="6">' + esc(series) + '</text>',
          '<rect x="390" y="600" width="300" height="6" fill="#ff5a4f"/>',
          f'<text x="540" y="690" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="46" fill="#fff" letter-spacing="4">TẬP {so:02d}</text>']
     for i, l in enumerate(ls):
@@ -96,11 +100,11 @@ def ep_card(so, ten, tl):
     return ''.join(s) + '</g>'
 
 
-def end_card(txt, tl):
+def end_card(txt, tl, slot='Sau giờ tan ca · 19:00 mỗi tối'):
     al = min(1.0, tl / 0.5)
     return (f'<rect width="1080" height="1920" fill="#000"/><text x="540" y="940" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="60" '
             f'fill="#FFD400" letter-spacing="6" opacity="{al:.2f}">{esc(txt)}</text>'
-            f'<text x="540" y="1020" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="34" fill="#fff" opacity="{al * 0.85:.2f}">Sau giờ tan ca · 19:00 mỗi tối</text>')
+            f'<text x="540" y="1020" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="34" fill="#fff" opacity="{al * 0.85:.2f}">{esc(slot)}</text>')
 
 
 class Scene:

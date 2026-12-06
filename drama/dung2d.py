@@ -17,14 +17,18 @@ from canh2 import BG2  # noqa
 BG.update(BG2)
 from canh3 import BG3  # noqa
 BG.update(BG3)
+from canh4 import BG4  # noqa
+BG.update(BG4)
 import dienthoai as DT  # noqa
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 OUT = os.environ.get('OUT_DIR', 'out')
 COLOR = {'MINH': '#3f8cff', 'LAN': '#ff7aa8', 'HUONG': '#ff5a4f', 'THAO': '#ffa62b', 'KE': '#9aa0ab', 'CON': '#7ed957',
-         'MAI': '#2ec4b6', 'TUAN': '#8e7cc3', 'NV1': '#7f8c8d', 'NV2': '#b0a4c8', 'LA': '#555b66', 'BAN': '#7fb069'}
+         'MAI': '#2ec4b6', 'TUAN': '#8e7cc3', 'NV1': '#7f8c8d', 'NV2': '#b0a4c8', 'LA': '#555b66', 'BAN': '#7fb069',
+         'KHAI': '#d4a017', 'NGOC': '#2e9bd6', 'VY': '#e0457b', 'HUNG': '#c0392b', 'DAT': '#3d5a99'}
 NAME = {'MINH': 'MINH', 'LAN': 'LAN', 'HUONG': 'HƯƠNG', 'THAO': 'THẢO', 'KE': '', 'CON': 'BI',
-        'MAI': 'MAI', 'TUAN': 'GĐ TUẤN', 'NV1': 'NHÂN VIÊN 1', 'NV2': 'NHÂN VIÊN 2', 'LA': 'NGƯỜI LẠ', 'BAN': 'BẠN HƯƠNG'}
+        'MAI': 'MAI', 'TUAN': 'GĐ TUẤN', 'NV1': 'NHÂN VIÊN 1', 'NV2': 'NHÂN VIÊN 2', 'LA': 'NGƯỜI LẠ', 'BAN': 'BẠN HƯƠNG',
+        'KHAI': 'KHẢI', 'NGOC': 'NGỌC', 'VY': 'VY', 'HUNG': 'TP. HÙNG', 'DAT': 'TRỢ LÝ ĐẠT'}
 W88 = 'https://201-79-111-84.sslip.io/webhook/viego-tts-vbee-q8n2'
 POSE = {
     'idle': dict(ra1=8, ra2=4, la1=-6, la2=-2), 'phone': dict(ra1=35, ra2=150), 'type': dict(ra1=55, ra2=92),
@@ -33,7 +37,7 @@ POSE = {
     'show': dict(ra1=72, ra2=96), 'grab': dict(ra1=82, ra2=78), 'lap': dict(ra1=28, ra2=72),
     'cup': dict(ra1=68, ra2=92), 'hips': dict(ra1=-20, ra2=40, la1=20, la2=-40), 'hug': dict(ra1=30, ra2=110, la1=30, la2=110),
 }
-NUM = ('x', 'y', 'head_rot', 'lean', 'look', 'tears', 'pale', 'alpha', 'H')
+NUM = ('x', 'y', 'head_rot', 'lean', 'look', 'tears', 'pale', 'alpha', 'H', 'wet', 'stain')
 
 
 def ease(u):
@@ -66,7 +70,7 @@ def cast_state(shot, u, d):
     st = {}
     for name, base in shot.get('cast', {}).items():
         b = dict(dict(x=540, y=1560, facing=1, sit=False, expr='neutral', pose='idle', prop=None, head_rot=0, lean=0, look=0,
-                      tears=0, pale=0, alpha=1, walk=False, tag=True, bag=True, H=100), **base)
+                      tears=0, pale=0, alpha=1, walk=False, tag=True, bag=True, H=100, wet=0, stain=0), **base)
         b['pose'] = pose_of(b['pose'])
         for (u0, u1, who, ch) in shot.get('keys', []):
             if who != name or u < u0:
@@ -210,7 +214,7 @@ def frame(i):
         chars.append((b.get('z', n), character(name, b['x'], b['y'], H=b['H'], facing=b['facing'], expr=b['expr'], mouth=m, blink=blink,
                                               pose=p, head_rot=b['head_rot'] + sway + (m * 3 if talking else 0), lean=b['lean'], look=b['look'],
                                               walk=walkph, bob=bob, tag=b['tag'], sit=b['sit'], prop=b['prop'], tears=b['tears'], pale=b['pale'],
-                                              alpha=b['alpha'], bag=b['bag'])))
+                                              alpha=b['alpha'], bag=b['bag'], wet=b['wet'], stain=b['stain'])))
     chars.sort(key=lambda c: c[0])
     back, front = BG[shot['bg']](t, bg_state(shot, u))
     extra = shot['extra'](t, tl, u) if shot.get('extra') else ''
@@ -229,7 +233,8 @@ def frame(i):
     if shot.get('title'):
         over.append(title_card(*shot['title'], tl, d))
     if not shot.get('noband'):
-        over.append(BAND.replace('Tập 01 · Tôi đã trở thành người thứ ba', EP.band) if getattr(EP, 'band', None) else BAND)
+        bd = BAND.replace('Tập 01 · Tôi đã trở thành người thứ ba', EP.band) if getattr(EP, 'band', None) else BAND
+        over.append(bd.replace('>SAU GIỜ TAN CA<', '>' + esc(getattr(EP, 'series', 'SAU GIỜ TAN CA')) + '<'))
     if line and kind == 'say' and -0.1 <= vt <= EP.durs[line] + 0.25:
         al = min(1.0, (vt + 0.1) / 0.12, (EP.durs[line] + 0.25 - vt) / 0.15)
         over.append(subtitle(who, txt, max(0.0, al)))
@@ -315,6 +320,24 @@ def my_sfx(kind, rng):
     if kind == 'glass':
         tt = t(0.5)
         return np.sin(2 * np.pi * 2600 * tt) * np.exp(-tt * 18) * 0.3 + np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 40) * 0.5
+    if kind == 'rain':      # mưa rào ~8 s, vào ra mềm
+        n = int(8.0 * SR); x = rng.standard_normal(n).astype(np.float32)
+        x = np.convolve(x, np.ones(6) / 6, 'same'); env = np.minimum(1, np.minimum(np.arange(n) / (0.8 * SR), (n - np.arange(n)) / (0.8 * SR)))
+        drops = np.zeros(n, np.float32)
+        for _ in range(240):
+            i = rng.integers(0, n - 400); drops[i:i + 400] += np.exp(-np.arange(400) / 40) * rng.uniform(0.2, 0.8)
+        return (x * 0.35 + drops * 0.3) * env
+    if kind == 'car':       # ô tô chạy tới rồi dừng
+        tt = t(3.0); f = 55 + 25 * np.exp(-tt * 1.2)
+        ph = np.cumsum(2 * np.pi * f / SR)
+        x = (np.sin(ph) + 0.5 * np.sin(2 * ph)) * np.minimum(1, tt / 0.8) * np.exp(-np.maximum(0, tt - 2.0) * 3)
+        return x * 0.6 + rng.standard_normal(len(tt)) * 0.05 * np.minimum(1, tt / 0.8)
+    if kind == 'splash':    # nước/cà phê đổ
+        tt = t(0.8); x = rng.standard_normal(len(tt)) * np.exp(-tt * 7)
+        return np.convolve(x, np.ones(4) / 4, 'same') * 0.7 + np.sin(2 * np.pi * 300 * tt * (1 + tt)) * np.exp(-tt * 12) * 0.3
+    if kind == 'lift':      # thang máy ting + cửa mở
+        tt = t(1.4)
+        return np.sin(2 * np.pi * 1175 * tt) * np.exp(-tt * 4) * 0.4 + rng.standard_normal(len(tt)) * 0.04 * ((tt > 0.5) & (tt < 1.2))
     import dung_phim
     return dung_phim.sfx(kind, rng)
 
@@ -336,6 +359,7 @@ def main():
     mod = importlib.import_module(tap)
     if hasattr(mod, 'E'):
         EP.band = f'Tập {mod.E.so:02d} · {mod.E.ten.capitalize()}'
+        EP.series = getattr(mod.E, 'series', 'SAU GIỜ TAN CA')
     EP.lines = {i: (w, txt, k) for (i, w, txt, k) in mod.LINES}
     os.makedirs(OUT, exist_ok=True)
     tag = sp.get('tag', 'd2' + tap)

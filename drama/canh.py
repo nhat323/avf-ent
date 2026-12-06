@@ -109,7 +109,7 @@ def vp(t, st):
     if light == 'chieu':
         s.append(f'<rect x="380" y="330" width="1000" height="700" fill="#ff9a3c" opacity="0.35"/>')
     s.append(R(-260, 330, 560, 120, '#ffffff', 6, 8))
-    s.append('<text x="20" y="410" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="56" fill="#2f4f7f">PHÒNG KẾ TOÁN</text>')
+    s.append(f'<text x="20" y="410" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="56" fill="#2f4f7f">{st.get("bien", "PHÒNG KẾ TOÁN")}</text>'.replace('font-size="56"', 'font-size="56"' if len(st.get("bien", "PHÒNG KẾ TOÁN")) < 15 else 'font-size="44"'))
     s.append(door(-230, 560, 300, 620, st.get('door', 0.0)))
     s.append(plant(1330, 1180, 1.1))
     s.append(f'<rect x="420" y="1040" width="900" height="140" fill="#d8dde3" stroke="{INK}" stroke-width="6"/>')  # tủ hồ sơ

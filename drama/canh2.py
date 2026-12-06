@@ -49,6 +49,8 @@ def phong(t, st):
             x += w + rr.randint(2, 8)
     if gd:
         s.append(R(700, 210, 380, 80, '#2c2c34', 6, 6) + '<text x="890" y="262" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="34" fill="#FFD400">GIÁM ĐỐC</text>')
+    if st.get('bien'):
+        s.append(R(640, 210, 520, 80, '#20304f', 6, 6) + f'<text x="900" y="264" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="34" fill="#e8c34a">{st["bien"]}</text>')
     s.append(floor('#8a6f5c' if not gd else '#6f5a4c', '#6b5444', 1180))
     s.append(f'<ellipse cx="560" cy="1520" rx="560" ry="110" fill="#a33b3b" opacity="{0.35 if gd else 0.0}"/>')
     back = ''.join(s) + chair(560, 1, '#2a2a30') if False else ''.join(s)
@@ -58,7 +60,7 @@ def phong(t, st):
     dcol, ddark = ('#6b4228', '#4e2f1c') if gd else ('#a77a52', '#7c5638')
     front = (R(250, 1400, 620, 40, dcol, 9, 6) + R(270, 1440, 580, 140, ddark, 9)
              + monitor(700, 1400, s=0.8) + papers(300, 1382) + R(420, 1366, 150, 34, '#2c2c34', 5, 4)
-             + f'<text x="495" y="1391" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="16" fill="#FFD400">{"GĐ TUẤN" if gd else "TP. MINH"}</text>')
+             + f'<text x="495" y="1391" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="16" fill="#FFD400">{st.get("ten") or ("GĐ TUẤN" if gd else "TP. MINH")}</text>')
     if st.get('hoso'):
         front += R(330, 1372, 170, 30, '#c0392b', 6, 4) + '<rect x="345" y="1352" width="140" height="22" fill="#fbf8f0" stroke="#1a1414" stroke-width="4"/>'
     return back, front

@@ -44,6 +44,26 @@ CAST = {
     'BAN': dict(sex='f', skin='#f2c7a8', skin_d='#d9a586', hair='#6b3e26', hair_d='#46271a',
                 top='#7fb069', top_d='#5f8f4b', bottom='#3a3f52', bottom_d='#2a2e3e',
                 shoe='#333', glasses=False, tag='#7fb069', h=0.93, hairstyle='bob'),
+    # ---- TỔNG TÀI GIẢ NGHÈO
+    'KHAI': dict(sex='m', skin='#ecc29e', skin_d='#d29f7b', hair='#1f1a17', hair_d='#000',
+                 top='#cbbfa4', top_d='#a99d84', tie=None, collar='#ddd3bc', bottom='#4a4f5a', bottom_d='#383c45',
+                 shoe='#6b5a48', glasses=False, tag='#d4a017', h=1.02, hairstyle='messy', patch=True, backpack='#5f6b4c'),
+    'NGOC': dict(sex='f', skin='#f6d3b8', skin_d='#e0ad8e', hair='#1d1411', hair_d='#0b0605',
+                 top='#a7d3f2', top_d='#7fb4dc', bottom='#a7d3f2', bottom_d='#7fb4dc', dress=True, aodai=True,
+                 shoe='#f4f4f4', glasses=False, tag='#2e9bd6', h=0.9, hairstyle='ponytail', ribbon='#e63946', lanyard='#c0392b'),
+    'VY': dict(sex='f', skin='#f7d0b5', skin_d='#e0a98a', hair='#5a1e2a', hair_d='#3a0f18',
+               top='#d81b60', top_d='#ad1457', bottom='#d81b60', bottom_d='#ad1457', dress=True,
+               shoe='#141414', glasses=False, tag='#e0457b', h=0.95, hairstyle='wavy', bag='#efe0c2',
+               lips='#c2185b', earrings='#e8c34a'),
+    'HUNG': dict(sex='m', skin='#e6b996', skin_d='#c99673', hair='#121212', hair_d='#000',
+                 top='#6f737a', top_d='#55595f', tie='#c0392b', bottom='#5d6168', bottom_d='#484b51',
+                 shoe='#3b2416', glasses=False, tag='#c0392b', h=1.03, fat=True, hairstyle='slick', jacket=True, watch='#e8c34a'),
+    'DAT': dict(sex='m', skin='#efc6a3', skin_d='#d4a27f', hair='#2a211c', hair_d='#120c09',
+                top='#26365c', top_d='#1b2744', tie='#8fa8c8', bottom='#26365c', bottom_d='#1b2744',
+                shoe='#111', glasses=True, tag='#3d5a99', h=1.0, hairstyle='part', jacket=True),
+    'BA': dict(sex='m', skin='#e3b48f', skin_d='#c4926c', hair='#d8d8d8', hair_d='#9a9a9a',
+               top='#3b3b3b', top_d='#2a2a2a', tie=None, bottom='#3b3b3b', bottom_d='#2a2a2a',
+               shoe='#111', glasses=False, tag='#777', h=1.0, mustache=True, hairstyle='part'),
 }
 
 
@@ -174,6 +194,19 @@ def hair_front(c, k):
     if st == 'straight':
         return (f'M{P(-0.47 * k, 0.1 * k)} C{P(-0.52 * k, -0.62 * k)} {P(0.35 * k, -0.78 * k)} {P(0.47 * k, -0.1 * k)} '
                 f'C{P(0.35 * k, -0.45 * k)} {P(0.1 * k, -0.5 * k)} {P(-0.02 * k, -0.47 * k)} C{P(-0.2 * k, -0.4 * k)} {P(-0.35 * k, -0.2 * k)} {P(-0.47 * k, 0.1 * k)} Z')
+    if st == 'slick':   # vuốt keo ra sau, cao, bóng
+        return (f'M{P(-0.44 * k, 0.0)} C{P(-0.52 * k, -0.62 * k)} {P(-0.05 * k, -0.9 * k)} {P(0.4 * k, -0.72 * k)} '
+                f'C{P(0.52 * k, -0.62 * k)} {P(0.5 * k, -0.45 * k)} {P(0.44 * k, -0.36 * k)} C{P(0.2 * k, -0.5 * k)} {P(-0.1 * k, -0.5 * k)} {P(-0.25 * k, -0.4 * k)} '
+                f'C{P(-0.32 * k, -0.25 * k)} {P(-0.34 * k, -0.1 * k)} {P(-0.44 * k, 0.0)} Z')
+    if st == 'part':    # rẽ ngôi lệch gọn gàng
+        return (f'M{P(-0.44 * k, 0.04 * k)} C{P(-0.55 * k, -0.6 * k)} {P(-0.05 * k, -0.82 * k)} {P(0.34 * k, -0.66 * k)} '
+                f'C{P(0.5 * k, -0.58 * k)} {P(0.5 * k, -0.4 * k)} {P(0.46 * k, -0.3 * k)} L{P(0.05 * k, -0.42 * k)} L{P(-0.12 * k, -0.56 * k)} '
+                f'C{P(-0.2 * k, -0.4 * k)} {P(-0.3 * k, -0.1 * k)} {P(-0.44 * k, 0.04 * k)} Z')
+    if st == 'messy':   # tóc rối, lởm chởm
+        return (f'M{P(-0.45 * k, 0.05 * k)} C{P(-0.58 * k, -0.5 * k)} {P(-0.25 * k, -0.86 * k)} {P(0.2 * k, -0.76 * k)} '
+                f'L{P(0.36 * k, -0.84 * k)} L{P(0.34 * k, -0.66 * k)} L{P(0.55 * k, -0.62 * k)} L{P(0.44 * k, -0.48 * k)} L{P(0.52 * k, -0.24 * k)} '
+                f'L{P(0.3 * k, -0.38 * k)} L{P(0.22 * k, -0.22 * k)} L{P(0.1 * k, -0.4 * k)} L{P(-0.04 * k, -0.24 * k)} L{P(-0.14 * k, -0.4 * k)} '
+                f'C{P(-0.26 * k, -0.24 * k)} {P(-0.32 * k, -0.06 * k)} {P(-0.45 * k, 0.05 * k)} Z')
     # nam: tóc ngắn rẽ ngôi, mái hất
     return (f'M{P(-0.44 * k, 0.02 * k)} C{P(-0.55 * k, -0.55 * k)} {P(-0.1 * k, -0.85 * k)} {P(0.32 * k, -0.68 * k)} '
             f'C{P(0.55 * k, -0.6 * k)} {P(0.52 * k, -0.35 * k)} {P(0.45 * k, -0.22 * k)} C{P(0.3 * k, -0.4 * k)} {P(0.0, -0.42 * k)} {P(-0.15 * k, -0.33 * k)} '
@@ -182,7 +215,7 @@ def hair_front(c, k):
 
 def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=False,
               pose=None, head_rot=0.0, lean=0.0, look=0.0, walk=None, bob=0.0, tag=True, label=None,
-              sit=False, prop=None, tears=0.0, pale=0.0, alpha=1.0, bag=True):
+              sit=False, prop=None, tears=0.0, pale=0.0, alpha=1.0, bag=True, wet=0.0, stain=0.0):
     """Vẽ nhân vật đứng, chân ở (x,y). pose: dict góc tay {ra1,ra2,la1,la2} (độ, 0 = thẳng xuống, + = ra phía trước).
     walk: pha 0..1 khi đi; bob: nhún thân (px)."""
     c = CAST[name]
@@ -196,6 +229,8 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
     sh_y = hip_y - 1.5 * k
     hw = 0.92 * k if c['sex'] == 'm' else 0.68 * k
     waist = 0.62 * k if c['sex'] == 'm' else 0.44 * k
+    if c.get('fat'):
+        hw *= 1.1; waist *= 1.5
     hipw = 0.66 * k if c['sex'] == 'm' else 0.72 * k
     # chân
     if walk is not None:
@@ -274,6 +309,12 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
         out.append(f'<path d="M{P(bx - 10, by)} Q{P(bx + 10, by - 60)} {P(bx + 30, by)}" fill="none" stroke="{INK}" stroke-width="7"/>')
         out += list(two(f'M{P(bx - 40, by)} L{P(bx + 60, by)} L{P(bx + 70, by + 90)} L{P(bx - 50, by + 90)} Z', c['bag']))
         out.append(f'<rect x="{bx + 2:.1f}" y="{by + 20:.1f}" width="18" height="10" rx="3" fill="#d4af37"/>')
+    if c.get('backpack') and bag:
+        bpx = -hw * 1.05
+        out += list(two(f'M{P(bpx - 0.42 * k, sh_y + 0.05 * k)} Q{P(bpx - 0.1 * k, sh_y - 0.2 * k)} {P(bpx + 0.35 * k, sh_y + 0.05 * k)} '
+                        f'L{P(bpx + 0.38 * k, hip_y - 0.55 * k)} Q{P(bpx - 0.05 * k, hip_y - 0.4 * k)} {P(bpx - 0.46 * k, hip_y - 0.6 * k)} Z', c['backpack']))
+        out.append(f'<path d="M{P(bpx - 0.36 * k, sh_y + 0.75 * k)} L{P(bpx + 0.3 * k, sh_y + 0.75 * k)}" stroke="{INK}" stroke-width="4" stroke-dasharray="8 6"/>')
+        out.append(f'<rect x="{bpx - 0.3 * k:.1f}" y="{sh_y + 0.85 * k:.1f}" width="{0.5 * k:.1f}" height="{0.4 * k:.1f}" rx="8" fill="#4d583c" stroke="{INK}" stroke-width="4"/>')
     # thân áo
     torso = (f'M{P(-hw * 0.8, sh_y - 0.12 * k)} Q{P(0, sh_y - 0.22 * k)} {P(hw * 0.8, sh_y - 0.12 * k)} Q{P(hw * 1.02, sh_y - 0.08 * k)} {P(hw, sh_y + 0.12 * k)} '
              f'C{P(hw * 1.05, sh_y + 0.6 * k)} {P(waist * 1.1, hip_y - 0.9 * k)} {P(waist, hip_y - 0.45 * k)} '
@@ -284,18 +325,62 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
     # bóng thân phía sau
     out.append(f'<path d="M{P(-hw * 0.95, sh_y + 0.05 * k)} C{P(-hw * 1.0, sh_y + 0.6 * k)} {P(-waist * 1.05, hip_y - 0.9 * k)} {P(-waist * 0.98, hip_y - 0.47 * k)} L{P(-waist * 0.55, hip_y - 0.47 * k)} C{P(-hw * 0.6, sh_y + 0.9 * k)} {P(-hw * 0.7, sh_y + 0.3 * k)} {P(-hw * 0.6, sh_y + 0.02 * k)} Z" fill="{c["top_d"]}"/>')
     # cổ áo / cà vạt / dây thẻ
+    if c['sex'] == 'm' and c.get('jacket'):
+        vy = sh_y + 1.05 * k
+        out.append(f'<path d="M{P(-0.3 * k, sh_y - 0.08 * k)} L{P(0.06 * k, vy)} L{P(0.4 * k, sh_y - 0.08 * k)} Z" fill="#fbfbf8" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
+        out.append(f'<path d="M{P(-0.22 * k, sh_y - 0.05 * k)} L{P(0.05 * k, sh_y + 0.25 * k)} L{P(0.3 * k, sh_y - 0.05 * k)}" fill="#fff" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
+    if c['sex'] == 'm' and not c.get('jacket'):
+        out.append(f'<path d="M{P(-0.22 * k, sh_y - 0.05 * k)} L{P(0.05 * k, sh_y + 0.3 * k)} L{P(0.3 * k, sh_y - 0.05 * k)}" fill="{c.get("collar", "#fff")}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
     if c['sex'] == 'm':
-        out.append(f'<path d="M{P(-0.22 * k, sh_y - 0.05 * k)} L{P(0.05 * k, sh_y + 0.3 * k)} L{P(0.3 * k, sh_y - 0.05 * k)}" fill="#fff" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
         if c.get('tie'): out += list(two(f'M{P(0.0, sh_y + 0.22 * k)} L{P(0.12 * k, sh_y + 0.22 * k)} L{P(0.18 * k, sh_y + 1.35 * k)} L{P(0.06 * k, sh_y + 1.5 * k)} L{P(-0.05 * k, sh_y + 1.35 * k)} Z', c['tie'], o=2.5))
         if c.get('tie'): out.append(f'<path d="M{P(-waist, hip_y - 0.45 * k)} L{P(waist, hip_y - 0.45 * k)}" stroke="#111" stroke-width="{0.12 * k:.1f}"/>')
+        if c.get('jacket'):
+            vy = sh_y + 1.05 * k
+            out += list(two(f'M{P(-0.32 * k, sh_y - 0.1 * k)} L{P(-0.1 * k, sh_y + 0.45 * k)} L{P(-0.26 * k, sh_y + 0.5 * k)} L{P(0.04 * k, vy)} L{P(-0.4 * k, sh_y + 0.2 * k)} Z', c['top_d'], o=2.5))
+            out += list(two(f'M{P(0.42 * k, sh_y - 0.1 * k)} L{P(0.22 * k, sh_y + 0.45 * k)} L{P(0.4 * k, sh_y + 0.5 * k)} L{P(0.08 * k, vy)} L{P(0.52 * k, sh_y + 0.2 * k)} Z', c['top_d'], o=2.5))
+            for by in (vy + 0.18 * k, vy + 0.5 * k):
+                out.append(f'<circle cx="{0.07 * k:.1f}" cy="{by:.1f}" r="{0.05 * k:.1f}" fill="{INK}"/>')
+            out.append(f'<path d="M{P(0.5 * k, sh_y + 0.55 * k)} l{0.22 * k:.1f},0" stroke="#fff" stroke-width="5" stroke-linecap="round"/>')
+        if c.get('patch'):
+            px_, py_ = -0.55 * k, sh_y + 0.55 * k
+            out.append(f'<rect x="{px_:.1f}" y="{py_:.1f}" width="{0.34 * k:.1f}" height="{0.3 * k:.1f}" fill="#b6a789" stroke="{INK}" stroke-width="3" transform="rotate(-6 {px_:.1f} {py_:.1f})"/>'
+                       f'<rect x="{px_ + 4:.1f}" y="{py_ + 4:.1f}" width="{0.34 * k - 8:.1f}" height="{0.3 * k - 8:.1f}" fill="none" stroke="#6b5f48" stroke-width="2.5" stroke-dasharray="5 4" transform="rotate(-6 {px_:.1f} {py_:.1f})"/>')
+            out.append(f'<rect x="{0.2 * k:.1f}" y="{sh_y + 0.4 * k:.1f}" width="{0.3 * k:.1f}" height="{0.3 * k:.1f}" fill="none" stroke="{c["top_d"]}" stroke-width="5"/>')
+            for yy in (0.5, 1.0, 1.4):
+                out.append(f'<circle cx="{0.05 * k:.1f}" cy="{sh_y + yy * k:.1f}" r="{0.035 * k:.1f}" fill="#8f846d"/>')
+            out.append(f'<path d="M{P(-0.1 * k, sh_y + 1.7 * k)} q{0.1 * k:.1f},{-0.08 * k:.1f} {0.2 * k:.1f},0 M{P(0.25 * k, sh_y + 1.2 * k)} q{0.08 * k:.1f},{0.06 * k:.1f} {0.16 * k:.1f},0" stroke="{c["top_d"]}" stroke-width="4" fill="none"/>')
+        if c.get('backpack') and bag:
+            out.append(f'<path d="M{P(-0.45 * k, sh_y - 0.1 * k)} Q{P(-0.62 * k, sh_y + 0.7 * k)} {P(-0.5 * k, sh_y + 1.35 * k)}" stroke="{INK}" stroke-width="{0.16 * k:.1f}" fill="none" stroke-linecap="round"/>'
+                       f'<path d="M{P(-0.45 * k, sh_y - 0.1 * k)} Q{P(-0.62 * k, sh_y + 0.7 * k)} {P(-0.5 * k, sh_y + 1.35 * k)}" stroke="{c["backpack"]}" stroke-width="{0.1 * k:.1f}" fill="none" stroke-linecap="round"/>'
+                       f'<path d="M{P(0.55 * k, sh_y - 0.05 * k)} Q{P(0.72 * k, sh_y + 0.6 * k)} {P(0.66 * k, sh_y + 1.2 * k)}" stroke="{INK}" stroke-width="{0.16 * k:.1f}" fill="none" stroke-linecap="round"/>'
+                       f'<path d="M{P(0.55 * k, sh_y - 0.05 * k)} Q{P(0.72 * k, sh_y + 0.6 * k)} {P(0.66 * k, sh_y + 1.2 * k)}" stroke="{c["backpack"]}" stroke-width="{0.1 * k:.1f}" fill="none" stroke-linecap="round"/>')
+    elif c.get('aodai'):
+        out += list(two(f'M{P(-0.2 * k, sh_y - 0.32 * k)} L{P(0.26 * k, sh_y - 0.32 * k)} L{P(0.28 * k, sh_y + 0.02 * k)} L{P(-0.22 * k, sh_y + 0.02 * k)} Z', c['top'], o=3))
+        out.append(f'<path d="M{P(0.04 * k, sh_y + 0.02 * k)} Q{P(0.35 * k, sh_y + 0.1 * k)} {P(0.5 * k, sh_y + 0.45 * k)}" fill="none" stroke="{c["top_d"]}" stroke-width="5"/>')
+        for bx_, by_ in ((0.2, 0.12), (0.36, 0.24), (0.46, 0.38)):
+            out.append(f'<circle cx="{bx_ * k:.1f}" cy="{sh_y + by_ * k:.1f}" r="4" fill="#fff" stroke="{INK}" stroke-width="2"/>')
+        if c.get('lanyard'):
+            out.append(f'<path d="M{P(-0.25 * k, sh_y)} L{P(0.0, sh_y + 1.1 * k)} L{P(0.32 * k, sh_y)}" fill="none" stroke="{c["lanyard"]}" stroke-width="7"/>')
+            out.append(f'<rect x="{-0.14 * k:.1f}" y="{sh_y + 1.1 * k:.1f}" width="{0.3 * k:.1f}" height="{0.4 * k:.1f}" rx="5" fill="#fff" stroke="{INK}" stroke-width="4"/>'
+                       f'<rect x="{-0.1 * k:.1f}" y="{sh_y + 1.16 * k:.1f}" width="{0.22 * k:.1f}" height="{0.08 * k:.1f}" fill="#2e9bd6"/>')
     elif c.get('dress'):
         out.append(f'<path d="M{P(-0.3 * k, sh_y - 0.04 * k)} L{P(0.12 * k, sh_y + 0.75 * k)} L{P(0.42 * k, sh_y - 0.04 * k)}" fill="{c["skin"]}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
+        if c.get('earrings'):
+            out.append(f'<path d="M{P(-0.15 * k, sh_y + 0.35 * k)} Q{P(0.1 * k, sh_y + 0.7 * k)} {P(0.32 * k, sh_y + 0.3 * k)}" fill="none" stroke="{c["earrings"]}" stroke-width="4"/><circle cx="{0.1 * k:.1f}" cy="{sh_y + 0.6 * k:.1f}" r="7" fill="{c["earrings"]}" stroke="{INK}" stroke-width="2"/>')
         out.append(f'<path d="M{P(-waist, hip_y - 0.6 * k)} Q{P(0, hip_y - 0.45 * k)} {P(waist, hip_y - 0.62 * k)}" stroke="{c["top_d"]}" stroke-width="10" fill="none"/>')
     else:
         out.append(f'<path d="M{P(-0.2 * k, sh_y - 0.05 * k)} L{P(0.08 * k, sh_y + 0.35 * k)} L{P(0.34 * k, sh_y - 0.05 * k)}" fill="{c["skin"]}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
         if c.get('lanyard'):
             out.append(f'<path d="M{P(-0.25 * k, sh_y)} L{P(0.0, sh_y + 1.1 * k)} L{P(0.32 * k, sh_y)}" fill="none" stroke="{c["lanyard"]}" stroke-width="7"/>')
             out.append(f'<rect x="{-0.14 * k:.1f}" y="{sh_y + 1.1 * k:.1f}" width="{0.3 * k:.1f}" height="{0.4 * k:.1f}" rx="5" fill="#fff" stroke="{INK}" stroke-width="4"/>')
+    if wet > 0:
+        for (ex_, ey_, rr_) in ((-0.3, 0.3, 0.32), (0.25, 0.9, 0.28), (-0.1, 1.3, 0.22), (0.45, 0.2, 0.18)):
+            out.append(f'<ellipse cx="{ex_ * k:.1f}" cy="{sh_y + ey_ * k:.1f}" rx="{rr_ * k:.1f}" ry="{rr_ * 0.7 * k:.1f}" fill="#4a5a70" opacity="{0.22 * wet:.2f}"/>')
+    if stain > 0:
+        out.append(f'<g opacity="{min(1, stain):.2f}"><path d="M{P(-0.1 * k, sh_y + 0.3 * k)} C{P(0.3 * k, sh_y + 0.2 * k)} {P(0.5 * k, sh_y + 0.5 * k)} {P(0.38 * k, sh_y + 0.8 * k)} '
+                   f'C{P(0.5 * k, sh_y + 1.0 * k)} {P(0.3 * k, sh_y + 1.25 * k)} {P(0.15 * k, sh_y + 1.05 * k)} C{P(0.05 * k, sh_y + 1.4 * k)} {P(-0.25 * k, sh_y + 1.2 * k)} {P(-0.2 * k, sh_y + 0.85 * k)} '
+                   f'C{P(-0.5 * k, sh_y + 0.7 * k)} {P(-0.35 * k, sh_y + 0.35 * k)} {P(-0.1 * k, sh_y + 0.3 * k)} Z" fill="#6b3f22" opacity="0.8"/>'
+                   f'<path d="M{P(0.2 * k, sh_y + 1.25 * k)} q-4,30 2,50" stroke="#6b3f22" stroke-width="8" stroke-linecap="round" opacity="0.8"/></g>')
     # cổ
     neck_y = sh_y - 0.05 * k
     out += list(two(f'M{P(-0.12 * k, neck_y - 0.4 * k)} L{P(0.16 * k, neck_y - 0.4 * k)} L{P(0.19 * k, neck_y + 0.05 * k)} L{P(-0.15 * k, neck_y + 0.05 * k)} Z', c['skin_d'], o=3))
@@ -312,13 +397,57 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
         for tx in (0.17, -0.11):
             L_ = 0.35 * tears * hk
             head.append(f'<path d="M{P(tx * hk, 0.04 * hk)} q{-0.02 * hk:.1f},{L_ * 0.5:.1f} 0,{L_:.1f}" stroke="#8fd0ff" stroke-width="{0.035 * hk:.1f}" fill="none" stroke-linecap="round" opacity="0.9"/>')
+    if c.get('earrings'):
+        head.append(f'<circle cx="{-0.33 * hk:.1f}" cy="{0.16 * hk:.1f}" r="{0.04 * hk:.1f}" fill="{c["earrings"]}" stroke="{INK}" stroke-width="3"/>')
     hf = hair_front(c, hk)
     head += list(two(hf, c['hair']))
+    if c.get('hairstyle') == 'slick':
+        for dy in (-0.13, -0.07, -0.01):
+            head.append(f'<path d="M{P(-0.25 * hk, (-0.42 + dy) * hk)} Q{P(0.05 * hk, (-0.62 + dy) * hk)} {P(0.32 * hk, (-0.5 + dy) * hk)}" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="4"/>')
+    if c.get('hairstyle') == 'part':
+        head.append(f'<path d="M{P(-0.12 * hk, -0.56 * hk)} Q{P(0.0, -0.5 * hk)} {P(0.05 * hk, -0.42 * hk)}" fill="none" stroke="{c["hair_d"]}" stroke-width="4"/>')
+    if c.get('ribbon'):
+        rx_, ry_ = -0.42 * hk, -0.28 * hk
+        head.append(f'<path d="M{P(rx_, ry_)} l-22,-16 l0,32 Z M{P(rx_, ry_)} l22,-16 l0,32 Z" fill="{c["ribbon"]}" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
+                    f'<circle cx="{rx_:.1f}" cy="{ry_:.1f}" r="7" fill="{c["ribbon"]}" stroke="{INK}" stroke-width="3"/>')
+    if wet > 0:
+        for dx, dy in ((0.38, -0.2), (-0.36, 0.05), (0.2, -0.35), (0.46, 0.08)):
+            head.append(f'<path d="M{P(dx * hk, dy * hk)} q-5,12 0,17 q5,-5 0,-17z" fill="#9fd7ff" stroke="{INK}" stroke-width="2" opacity="{min(1, wet):.2f}"/>')
+        head.append(f'<path d="{hf}" fill="#5b7a99" opacity="{0.18 * wet:.2f}"/>')
     head.append(f'<path d="M{P(-0.1 * hk, -0.55 * hk)} Q{P(0.15 * hk, -0.62 * hk)} {P(0.3 * hk, -0.5 * hk)}" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>')
     out.append(f'<g transform="translate({hcx:.1f},{hcy:.1f}) rotate({head_rot:.1f})">' + ''.join(head) + '</g>')
     # tay trước
     fa, rh = arm(pose['ra1'], pose['ra2'], 1)
     out.append(fa)
+    if c.get('watch'):
+        out.append(f'<circle cx="{rh[0] - 0.12 * k:.1f}" cy="{rh[1] - 0.18 * k:.1f}" r="{0.08 * k:.1f}" fill="{c["watch"]}" stroke="{INK}" stroke-width="3"/>')
+    hand_ = lambda px, py: f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{0.15 * k:.1f}" fill="{c["skin"]}" stroke="{INK}" stroke-width="{OL * 1.4}"/>'
+    if prop == 'banhmi':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate(-20)"><path d="M-70,-14 Q-80,-34 -50,-34 L60,-34 Q86,-30 76,-10 Q70,6 50,6 L-50,6 Q-72,6 -70,-14 Z" fill="#e3a857" stroke="{INK}" stroke-width="5"/>'
+                   f'<path d="M-40,-30 l14,10 M-10,-32 l14,10 M20,-32 l14,10 M48,-30 l12,10" stroke="#b97a2e" stroke-width="5" stroke-linecap="round"/>'
+                   f'<path d="M-56,2 L60,2" stroke="#7fb069" stroke-width="8"/></g>' + hand_(px, py))
+    elif prop == 'khan':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py:.1f})"><path d="M-30,-10 L40,-24 L52,70 Q30,84 6,76 L-20,80 Z" fill="#fdfdfb" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+                   f'<path d="M-14,60 L44,50 M-16,46 L42,36" stroke="#9fc6dc" stroke-width="5"/></g>' + hand_(px, py))
+    elif prop == 'tablet':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py - 0.2 * k:.1f}) rotate(-8)"><rect x="-70" y="-100" width="140" height="190" rx="12" fill="#1e2230" stroke="{INK}" stroke-width="6"/>'
+                   f'<rect x="-58" y="-88" width="116" height="166" rx="4" fill="#dfeaf7"/><path d="M-48,40 L-20,10 L5,24 L44,-40" stroke="#c0392b" stroke-width="7" fill="none" stroke-linejoin="round"/>'
+                   + ''.join(f'<rect x="{-48 + i * 24}" y="{60 - h}" width="16" height="{h}" fill="#3d5a99"/>' for i, h in enumerate((30, 44, 22, 52))) + '</g>' + hand_(px, py))
+    elif prop == 'tien':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate(-14)"><rect x="-10" y="-60" width="150" height="70" rx="4" fill="#7ed0d6" stroke="{INK}" stroke-width="5"/>'
+                   f'<text x="65" y="-16" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="24" fill="#16525a">500.000</text></g>' + hand_(px, py))
+    elif prop == 'gie':
+        px, py = rh
+        out.append(f'<path d="M{px - 40:.1f},{py + 10:.1f} Q{px:.1f},{py - 20:.1f} {px + 46:.1f},{py + 6:.1f} L{px + 30:.1f},{py + 56:.1f} Q{px - 4:.1f},{py + 40:.1f} {px - 34:.1f},{py + 54:.1f} Z" fill="#9aa3ad" stroke="{INK}" stroke-width="5"/>' + hand_(px, py))
+    elif prop == 'coffee':
+        px, py = rh
+        out.append(f'<g transform="translate({px:.1f},{py - 0.2 * k:.1f})"><ellipse cx="0" cy="34" rx="46" ry="10" fill="#fff" stroke="{INK}" stroke-width="5"/>'
+                   f'<path d="M-30,-14 L30,-14 L24,30 L-24,30 Z" fill="#fff" stroke="{INK}" stroke-width="5"/><ellipse cx="0" cy="-14" rx="30" ry="7" fill="#6b3f22" stroke="{INK}" stroke-width="4"/>'
+                   f'<path d="M28,-4 q20,6 0,24" fill="none" stroke="{INK}" stroke-width="5"/></g>' + hand_(px, py))
     if prop == 'phone':
         px, py = rh
         out.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate(-12)"><rect x="-6" y="{-0.62 * k:.1f}" width="{0.36 * k:.1f}" height="{0.62 * k:.1f}" rx="8" fill="#222" stroke="{INK}" stroke-width="5"/>'
@@ -335,7 +464,7 @@ def character(name, x, y, H=100, facing=1, expr='neutral', mouth=0.0, blink=Fals
     body = ''.join(out)
     g = f'<g opacity="{alpha:.2f}" transform="translate({x:.1f},{y:.1f}) scale({facing},1) rotate({lean:.1f} 0 {-3 * k:.1f})">{body}</g>'
     if tag:
-        lab = label or {'MINH': 'MINH', 'LAN': 'LAN', 'HUONG': 'HƯƠNG', 'THAO': 'THẢO', 'CON': 'BI', 'MAI': 'MAI', 'TUAN': 'GĐ TUẤN', 'NV1': 'NHÂN VIÊN', 'NV2': 'NHÂN VIÊN', 'LA': 'NGƯỜI LẠ', 'BAN': 'BẠN HƯƠNG'}.get(name, name)
+        lab = label or {'MINH': 'MINH', 'LAN': 'LAN', 'HUONG': 'HƯƠNG', 'THAO': 'THẢO', 'CON': 'BI', 'MAI': 'MAI', 'TUAN': 'GĐ TUẤN', 'NV1': 'NHÂN VIÊN', 'NV2': 'NHÂN VIÊN', 'LA': 'NGƯỜI LẠ', 'BAN': 'BẠN HƯƠNG', 'KHAI': 'KHẢI', 'NGOC': 'NGỌC', 'VY': 'VY', 'HUNG': 'TP. HÙNG', 'DAT': 'TRỢ LÝ ĐẠT', 'BA': ''}.get(name, name)
         ty = y + (sh_y - 0.3 * k - 1.25 * hk)
         w = 22 * len(lab) + 34
         g += (f'<g opacity="{alpha:.2f}"><rect x="{x - w / 2:.1f}" y="{ty - 40:.1f}" width="{w}" height="46" rx="23" fill="{c["tag"]}" stroke="{INK}" stroke-width="4"/>'

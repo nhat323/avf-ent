@@ -14,7 +14,7 @@ on:
         description: "ma job (d2-t11-261210)"
         required: true
       tap:
-        description: "module tap (tap11)"
+        description: "module tap (tap11 | tt01)"
         required: true
       tag:
         description: "tag giong (d2t11)"
@@ -50,8 +50,8 @@ jobs:
           TAG: ${{ github.event.inputs.tag }}
           BOARD_IN: ${{ github.event.inputs.board }}
         run: |
-          case "$TAP" in tap[0-9][0-9]) ;; *) echo "tap sai"; exit 1 ;; esac
-          case "$TAG" in d2t[0-9a-z]*) ;; *) echo "tag sai"; exit 1 ;; esac
+          case "$TAP" in tap[0-9][0-9]|tt[0-9][0-9]) ;; *) echo "tap sai"; exit 1 ;; esac
+          case "$TAG" in d2t[0-9a-z]*|tt[0-9][0-9]*) ;; *) echo "tag sai"; exit 1 ;; esac
           export PYTHONPATH="$PWD/drama:$PWD/drama/lib"
           export OUT_DIR="$PWD/out" NPROC=4
           export SPEC_JSON="{\"tap\":\"$TAP\",\"tag\":\"$TAG\",\"base\":\"https://hwpsseneassyslxgsmrq.supabase.co/storage/v1/object/public/avf-media/\"}"
