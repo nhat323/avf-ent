@@ -650,11 +650,89 @@ def bg_quan_net(ctx, t, o):
         rr(ctx, 700, 520, 110, 70, 10); fs(ctx, (230, 200, 70), OUT, 4)
 
 
+def bg_phong_kham(ctx, t, o):
+    """Phòng khám đa khoa trực đêm: tường trắng xanh, chữ thập đỏ, giường bệnh, cột truyền dịch, tủ thuốc kính,
+    bàn trực có sổ, công tắc điện cạnh cửa (opts sw=True làm nổi), cửa sổ đêm. empty=True: giường trống, không chai dịch."""
+    night = o.get('night', True)
+    wall_floor(ctx, (126, 140, 140) if night else (178, 190, 188), (78, 84, 86))
+    box(ctx, -400, 560, 1880, 30, (96, 150, 150), None)  # dải sơn xanh ngang tường
+    window(ctx, 60, 170, 260, 300, night=night)
+    # chữ thập đỏ trên tường
+    box(ctx, 470, 90, 140, 140, (236, 236, 230), OUT, 4, r=14)
+    box(ctx, 520, 110, 40, 100, (190, 40, 36), None); box(ctx, 490, 140, 100, 40, (190, 40, 36), None)
+    # tủ thuốc kính
+    box(ctx, 720, 170, 300, 520, (206, 210, 208), OUT, 5)
+    for r in range(4):
+        box(ctx, 736, 186 + r * 124, 268, 110, (150, 176, 184), OUT, 3)
+        for q in range(5):
+            col = [(230, 230, 226), (180, 120, 70), (120, 160, 200), (220, 200, 120)][(q + r) % 4]
+            box(ctx, 752 + q * 50, 226 + r * 124, 30, 60, col, OUT, 2, r=6)
+    # cửa ra vào + công tắc điện
+    box(ctx, 360, 330, 220, 630, (150, 160, 158), OUT, 4)
+    box(ctx, 380, 350, 180, 300, (120, 150, 160), OUT, 3)
+    circ(ctx, 545, 690, 10, (200, 190, 150))
+    sw = o.get('sw', False)
+    box(ctx, 610, 600, 60, 90, (236, 234, 226), OUT, 4, r=8)
+    box(ctx, 626, 618, 28, 54, (210, 206, 196), OUT, 3, r=4)
+    if sw:
+        ctx.new_sub_path(); ctx.arc(640, 645, 70 + 6 * math.sin(t * 4), 0, 2 * math.pi)
+        setc(ctx, (246, 196, 64)); ctx.set_line_width(6); ctx.stroke()
+    # bàn trực
+    box(ctx, 60, 760, 330, 34, (150, 132, 108)); box(ctx, 80, 794, 290, 166, (120, 104, 86), OUT, 3)
+    box(ctx, 110, 728, 150, 34, (230, 226, 210), OUT, 3)
+    box(ctx, 290, 700, 60, 62, (60, 66, 70), OUT, 3, r=6)  # điện thoại bàn
+    # giường bệnh
+    if not o.get('nobed'):
+        box(ctx, 600, 800, 440, 46, (230, 232, 230), OUT, 4, r=10)
+        box(ctx, 600, 846, 440, 30, (170, 176, 180), OUT, 3)
+        line(ctx, 620, 876, 620, 960, (120, 124, 128), 8); line(ctx, 1020, 876, 1020, 960, (120, 124, 128), 8)
+        box(ctx, 610, 770, 120, 40, (240, 240, 236), OUT, 3, r=14)
+        box(ctx, 1010, 700, 20, 150, (150, 154, 158), OUT, 3)
+    # cột truyền dịch
+    px = o.get('pole_x', 580)
+    line(ctx, px, 960, px, 520, (150, 154, 158), 8)
+    line(ctx, px - 50, 960, px + 50, 960, (120, 124, 128), 8)
+    line(ctx, px - 40, 520, px + 40, 520, (150, 154, 158), 6)
+    if not o.get('empty'):
+        lvl = max(0.15, 1.0 - o.get('drain', 0) * t)
+        rr(ctx, px + 10, 530, 56, 110, 14); fs(ctx, (220, 236, 240), OUT, 3, a=0.85)
+        box(ctx, px + 14, 530 + 106 * (1 - lvl), 48, 106 * lvl, (180, 220, 230), None)
+        line(ctx, px + 38, 640, px + 38, 700, OUT, 2)
+        ctx.move_to(px + 38, 700); ctx.curve_to(px + 40, 760, px + 90, 760, px + 120, 800)
+        setc(ctx, (200, 210, 214)); ctx.set_line_width(3); ctx.stroke()
+    # đèn huỳnh quang trần
+    box(ctx, 380, 40, 320, 18, (226, 240, 236), OUT, 3)
+
+
+def bg_khu_do_thi(ctx, t, o):
+    """Khu đô thị mới buổi chiều: dãy biệt thự/nhà liền kề có ban công, cây xanh, vỉa hè, đường nội khu."""
+    vgrad(ctx, -400, -400, 1880, 1400, (130, 112, 104), (186, 150, 120))
+    circ(ctx, 860, 300, 60, (240, 206, 150), None)
+    for k, x in enumerate((-260, 100, 460, 820)):
+        col = [(196, 190, 178), (184, 180, 172), (200, 192, 176), (178, 182, 180)][k]
+        box(ctx, x, 260, 340, WALL - 260, col)
+        poly(ctx, [(x - 20, 270), (x + 170, 180), (x + 360, 270)], (120, 70, 56))
+        for fy in (320, 560):
+            box(ctx, x + 40, fy, 110, 140, (70, 84, 96), OUT, 3)
+            box(ctx, x + 190, fy, 110, 140, (70, 84, 96), OUT, 3)
+            box(ctx, x + 20, fy + 150, 300, 16, (150, 146, 140), OUT, 3)  # ban công
+            for q in range(9):
+                line(ctx, x + 30 + q * 34, fy + 150, x + 30 + q * 34, fy + 110, (90, 88, 86), 3)
+        box(ctx, x + 110, 760, 120, 200, (96, 78, 60), OUT, 3)
+        line(ctx, x + 330, 250, x + 330, WALL, (60, 60, 62), 3)  # dây chống sét/ống thoát
+    tree(ctx, 280, WALL, 1.1); tree(ctx, 960, WALL, 1.0)
+    vgrad(ctx, -400, WALL, 1880, 960, (110, 106, 100), (30, 28, 26))
+    box(ctx, -400, WALL, 1880, 36, (150, 146, 136), OUT, 3)
+    if o.get('bike', True):
+        motorbike(ctx, o.get('bx', 860), WALL + 140, 0.7, (30, 30, 34), -1)
+
+
 BGS = {
     'office': bg_office, 'phong_tro': bg_phong_tro, 'pho': bg_pho, 'hem': bg_hem,
     'tiem_cam_do': bg_tiem_cam_do, 'lang_tre': bg_lang_tre, 'duong': bg_duong, 'lab': bg_lab,
     'nha_que': bg_nha_que, 'phong_khach': bg_phong_khach, 'court': bg_court, 'hoi_cung': bg_hoi_cung,
     'trong': bg_trong, 'svd': bg_svd, 'ben_xe': bg_ben_xe, 'quan_net': bg_quan_net,
+    'phong_kham': bg_phong_kham, 'khu_do_thi': bg_khu_do_thi,
 }
 ALIAS = {
     'phong_tro_dem': ('phong_tro', {'night': True}), 'phong_tro_ngay': ('phong_tro', {'night': False}),
@@ -664,6 +742,7 @@ ALIAS = {
     'lang_tre_dem': ('lang_tre', {'tod': 'dem'}), 'duong_sang': ('duong', {'tod': 'sang'}), 'duong_dem': ('duong', {'tod': 'dem'}),
     'phong_khach_dem': ('phong_khach', {'night': True}), 'phong_trong': ('trong', {}),
     'svd_taxi': ('svd', {'taxi': True}), 'duong_ngay': ('duong', {'tod': 'ngay'}),
+    'phong_kham_trong': ('phong_kham', {'empty': True, 'nobed': False}),
 }
 # nguồn sáng theo bối cảnh: (x, y, kiểu) – kiểu 'lamp' nón sáng ấm, 'window' vệt chéo, 'sun', 'night'
 LIGHT_BG = {
@@ -671,6 +750,7 @@ LIGHT_BG = {
     'tiem_cam_do': (540, 0, 'lamp'), 'lang_tre': (800, 0, 'sun'), 'duong': (200, 820, 'sun'), 'lab': (540, 0, 'lamp'),
     'nha_que': (900, 0, 'sun'), 'phong_khach': (260, 380, 'window'), 'court': (540, 0, 'lamp'), 'hoi_cung': (540, 362, 'lamp'),
     'trong': (540, 158, 'lamp'), 'svd': (196, 318, 'night'), 'ben_xe': (540, 240, 'lamp'), 'quan_net': (540, 70, 'lamp'),
+    'phong_kham': (540, 50, 'lamp'), 'khu_do_thi': (860, 300, 'sun'),
 }
 
 
@@ -1174,11 +1254,114 @@ def ins_man_hinh(ctx, t, o):
     ctx.restore()
 
 
+def _print(ctx, x, y, s=1.0, col=(200, 206, 210), lw=6, a=1.0, seed=0):
+    """Một dấu vân tay cách điệu (các vòng cung lồng nhau)."""
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.15 * math.sin(seed))
+    for q in range(11):
+        ctx.new_sub_path(); ctx.save(); ctx.scale(0.72, 1)
+        ctx.arc(0, 0, (14 + q * 13) * s, math.pi * (1.02 + 0.03 * math.sin(q + seed)), math.pi * (1.98 - 0.02 * q))
+        ctx.restore()
+        setc(ctx, col, a); ctx.set_line_width(lw * s); ctx.stroke()
+    ctx.restore()
+
+
+def ins_cong_tac(ctx, t, o):
+    """Công tắc điện trên tường phòng khám, bột rắc lộ dấu vân tay, đèn soi của kỹ thuật hình sự."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, -400, 1880, 2700, (120, 134, 134), (60, 68, 70))
+    ctx.save(); ctx.translate(540, 760)
+    rr(ctx, -200, -300, 400, 600, 30); fs(ctx, (236, 234, 226), OUT, 7)
+    rr(ctx, -90, -190, 180, 380, 18); fs(ctx, (214, 210, 200), OUT, 5)
+    line(ctx, -60, 0, 60, 0, (170, 166, 156), 4)
+    k = ease(t / 1.6) if o.get('reveal', True) else 1.0
+    _print(ctx, 30, -60, 0.9, (60, 64, 70), 5, 0.25 + 0.7 * k, seed=1)
+    ctx.restore()
+    # quầng đèn soi
+    g = cairo.RadialGradient(560, 700, 30, 560, 700, 420)
+    g.add_color_stop_rgba(0, 1, 0.95, 0.8, 0.22); g.add_color_stop_rgba(1, 1, 0.95, 0.8, 0)
+    ctx.set_source(g); ctx.rectangle(-400, -400, 1880, 2700); ctx.fill()
+
+
+def ins_bao_gang(ctx, t, o):
+    """Vỏ giấy bao găng tay y tế (đã xé) trong túi vật chứng, dấu vân tay hiện lên trên giấy."""
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.06)
+    rr(ctx, -320, -380, 640, 760, 24); fs(ctx, (200, 206, 210), OUT, 5, a=0.3)
+    box(ctx, -320, -380, 640, 60, (170, 40, 36), OUT, 4)
+    poly(ctx, [(-220, -230), (220, -230), (220, 250), (60, 250), (40, 220), (10, 255), (-20, 222), (-50, 250), (-220, 250)],
+         (236, 232, 220), OUT, 5)
+    box(ctx, -180, -190, 360, 70, (120, 170, 190), OUT, 3)
+    for q in range(3):
+        line(ctx, -170, -80 + q * 40, 170 - q * 60, -80 + q * 40, (150, 146, 136), 5)
+    # găng tay bên trong (mờ)
+    for dx in (-60, 60):
+        rr(ctx, dx - 40, 20, 80, 150, 30); fs(ctx, (210, 220, 226), (150, 160, 170), 3, a=0.8)
+    k = ease(t / 1.6) if o.get('reveal', True) else 1.0
+    _print(ctx, 120, 120, 0.8, (60, 64, 70), 5, 0.2 + 0.7 * k, seed=2)
+    ctx.restore()
+
+
+def ins_chai_dich(ctx, t, o):
+    """Chai dịch truyền treo trên cột, giọt nhỏ đều."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, -400, 1880, 2700, (100, 116, 118), (40, 46, 48))
+    line(ctx, 540, -400, 540, 1500, (150, 154, 158), 14)
+    line(ctx, 400, 220, 680, 220, (150, 154, 158), 10)
+    ctx.save(); ctx.translate(420, 260)
+    rr(ctx, -130, 0, 260, 460, 40); fs(ctx, (220, 236, 240), OUT, 6, a=0.85)
+    lvl = max(0.1, o.get('lvl', 0.8) - o.get('drain', 0.0) * t)
+    box(ctx, -120, 10 + 440 * (1 - lvl), 240, 440 * lvl, (170, 214, 226), None)
+    box(ctx, -80, 120, 160, 140, (236, 236, 230), OUT, 3)
+    box(ctx, -60, 150, 120, 20, (190, 40, 36), None)
+    box(ctx, -30, 460, 60, 60, (220, 230, 232), OUT, 4)
+    rr(ctx, -24, 540, 48, 120, 16); fs(ctx, (220, 236, 240), OUT, 4, a=0.8)
+    dy = (t * 160) % 90
+    circ(ctx, 0, 560 + dy, 8, (170, 214, 226), None)
+    line(ctx, 0, 660, 0, 1200, (200, 210, 214), 5)
+    ctx.restore()
+
+
+def ins_so_van_tay(ctx, t, o):
+    """Hai dấu vân tay đặt cạnh nhau: HIỆN TRƯỜNG – DANH CHỈ BẢN; các điểm đặc trưng nối dần (match=True thì khớp)."""
+    ins_backdrop(ctx, 'dark')
+    match = o.get('match', True)
+    for cx, seed in ((300, 1), (780, 1 if match else 4)):
+        box(ctx, cx - 210, 380, 420, 560, (226, 222, 210), OUT, 6)
+        _print(ctx, cx, 720, 1.25, (40, 42, 46), 5, 1.0, seed=seed)
+    pts = [(-60, -110), (40, -60), (-20, 20), (70, 60), (-80, 90), (20, 140)]
+    n = int(min(len(pts), (t / max(0.2, o.get('rate', 0.45)))))
+    for q in range(n):
+        x, y = pts[q]
+        ok = match or q % 2 == 0
+        c = (110, 220, 140) if ok else (220, 60, 50)
+        circ(ctx, 300 + x, 720 + y, 14, None, c, 5)
+        circ(ctx, 780 + x, 720 + y, 14, None, c, 5)
+        line(ctx, 300 + x + 14, 720 + y, 780 + x - 14, 720 + y, c, 3, 0.55)
+
+
+def ins_danh_chi_ban(ctx, t, o):
+    """Tờ danh chỉ bản: 10 ô vân tay, lăn dần từng ngón."""
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.03)
+    box(ctx, -340, -420, 680, 840, (236, 232, 220), OUT, 6)
+    box(ctx, -340, -420, 680, 90, (60, 80, 110), OUT, 5)
+    n = int(t * o.get('rate', 3.0)) + 1
+    for i in range(2):
+        for j in range(5):
+            x, y = -300 + j * 120, -250 + i * 320
+            box(ctx, x, y, 110, 260, (226, 222, 210), (120, 116, 108), 3)
+            if i * 5 + j < n:
+                _print(ctx, x + 55, y + 140, 0.55, (40, 42, 46), 5, 0.9, seed=i * 5 + j)
+    ctx.restore()
+
+
 INSERTS = {
     'dien_thoai': ins_dien_thoai, 'sim': ins_sim, 'nut_ao': ins_nut_ao, 'giay_cam_do': ins_giay_cam_do,
     'adn': ins_adn, 'ho_so': ins_ho_so, 'thong_bao': ins_thong_bao, 'xe_may': ins_xe_may, 'lich': ins_lich,
     'nu_trang': ins_nu_trang, 'ban_do': ins_ban_do, 'van_tay': ins_van_tay, 'bao_tai': ins_bao_tai,
     'camera': ins_camera, 'dep': ins_dep, 'xe_dap': ins_xe_dap, 'man_hinh': ins_man_hinh,
+    'cong_tac': ins_cong_tac, 'bao_gang': ins_bao_gang, 'chai_dich': ins_chai_dich, 'so_van_tay': ins_so_van_tay,
+    'danh_chi_ban': ins_danh_chi_ban,
 }
 
 
