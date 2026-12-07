@@ -114,6 +114,17 @@ def icon(k, x, y, s, ts):
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{th(-150)}{th(150)}'
                 f'<path d="M-230 -236 Q0 -214 230 -236" fill="none" stroke="{K}" stroke-width="18" stroke-linecap="round"/>'
                 f'<path d="M-230 -236 Q0 -214 230 -236" fill="none" stroke="#c8a85a" stroke-width="10" stroke-linecap="round"/></g>')
+    if k == 'bau':   # 08/12: hàng BẦU CÂY CON bằng lá chuối (thay icon 'thung' trông như cuộn dây) – 3 bầu xanh, đất nâu, mầm cải 2 lá đung đưa
+        o = []
+        for i, cx in enumerate((-70, 0, 70)):
+            a = 6 * math.sin(ts * 2.4 + i * 1.3)
+            o.append(f'<path d="M{cx - 30} -56 L{cx + 30} -56 L{cx + 24} 0 L{cx - 24} 0 Z" fill="#5f9a3e" stroke="{K}" stroke-width="5"/>'
+                     f'<path d="M{cx - 18} -54 L{cx - 14} -2 M{cx + 6} -54 L{cx + 4} -2" stroke="#3e7a2a" stroke-width="3"/>'
+                     f'<ellipse cx="{cx}" cy="-56" rx="30" ry="9" fill="#6a4a2a" stroke="{K}" stroke-width="4"/>'
+                     f'<g transform="rotate({_f(a)} {cx} -60)"><path d="M{cx} -60 V-92" stroke="#4f8a3a" stroke-width="5"/>'
+                     f'<ellipse cx="{cx - 13}" cy="-96" rx="15" ry="8" fill="#8cc85a" stroke="{K}" stroke-width="3" transform="rotate(-25 {cx - 13} -96)"/>'
+                     f'<ellipse cx="{cx + 13}" cy="-100" rx="15" ry="8" fill="#8cc85a" stroke="{K}" stroke-width="3" transform="rotate(25 {cx + 13} -100)"/></g>')
+        return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{"".join(o)}</g>'
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
@@ -141,7 +152,7 @@ def cast_svg(M, sh, ts, dk, spc):
         t_in = sent_t(M, sh, c.get('at', 0))
         if ts < t_in: continue
         if 'until' in c and ts >= sent_t(M, sh, c['until']): continue
-        cfg = dict(spc.get(c['c'], {})); cfg.update({k: c[k] for k in ('tay', 'do') if k in c})
+        cfg = dict(spc.get(c['c'], {})); cfg.update({k: c[k] for k in ('tay', 'do', 'dai') if k in c})
         x, s, face, step, ph, moving = cast_state(M, sh, c, ts, dk, j)
         expr = c.get('expr', 'normal'); pose = c.get('pose', 'dung')
         for i, ex in c.get('ex', []):
@@ -253,7 +264,17 @@ def panel(M, sh, ts, dk, spc, k):
         t0 = sent_t(M, sh, ic.get('at', 0))
         if ts < t0: continue
         q = back((ts - t0) / .25) if ic.get('at') else 1.0
-        w.append(f'<g transform="translate({ic["x"]} {ic["y"]}) scale({_f(q)}) translate({-ic["x"]} {-ic["y"]})">{icon(ic["k"], ic["x"], ic["y"], ic.get("s", 1.0) * (CS if FULL else 1), ts)}</g>')
+        ix, iy, fl = ic['x'], ic['y'], 1
+        if 'to' in ic:   # 08/12: đồ vật/chó CHẠY trong cảnh (to, mv, mv_at) – nảy bước, quay mặt theo hướng chạy
+            m0 = sent_t(M, sh, ic.get('mv_at', 0)); mv = ic.get('mv', .5) * dk
+            qq = max(0.0, min(1.0, (ts - m0) / max(.4, mv)))
+            ix = ic['x'] + (ic['to'] - ic['x']) * (qq if ic.get('run') else ease(qq))
+            if 0 < qq < 1: iy = iy - abs(math.sin(ts * 16)) * 14
+            fl = -1 if ic['to'] < ic['x'] else 1
+        elif ic.get('run') and ic.get('k') in ('cho', 'o_cho'):   # chó vẫy/nhún tại chỗ
+            iy = iy - abs(math.sin(ts * 9)) * 8
+        if ic.get('face') == -1: fl = -fl
+        w.append(f'<g transform="translate({_f(ix)} {_f(iy)}) scale({_f(q * fl)} {_f(q)}) translate({-ic["x"]} {-ic["y"]})">{icon(ic["k"], ic["x"], ic["y"], ic.get("s", 1.0) * (CS if FULL else 1), ts)}</g>')
     rain = sh.get('mua', 0) if FULL and hasattr(V, 'mua') else 0   # 04/12: mưa + vũng nước (chỉ toàn màn hình)
     if rain: w.append(V.mua(name, ts, FYT, FYB, rain, 'back'))
     cs, tg = cast_svg(M, sh, ts, dk, spc)
