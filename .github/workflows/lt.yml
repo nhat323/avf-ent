@@ -36,8 +36,12 @@ jobs:
         run: |
           jq -r '.inputs.spec_json' "$GITHUB_EVENT_PATH" > ../spec.json
           python3 - <<'PY'
-          import json
-          s = json.load(open('../spec.json', encoding='utf-8'))
+          import json, gzip, base64
+          raw = open('../spec.json', encoding='utf-8').read().strip()
+          if raw.startswith('gz:'):   # spec dai (> 65 KB) gui dang gzip+base64
+              raw = gzip.decompress(base64.b64decode(raw[3:])).decode('utf-8')
+              open('../spec.json', 'w', encoding='utf-8').write(raw)
+          s = json.loads(raw)
           for v in s.get('voice_urls') or []:
               for c in v:
                   u = c[0] if isinstance(c, (list, tuple)) else c
