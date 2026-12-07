@@ -2,7 +2,7 @@
 Đầu to ~1/3 người, mắt tròn có chấm sáng, má hồng, viền nâu đen mảnh, không đổ bóng.
 Toạ độ: hệ khung truyện PW x PH = 1012 x 768; chân nhân vật chạm đất ở GY=700.
 Cấu hình nhân vật (spec.cast): {tag, toc, ao, ao2, dai, quan, da, mau_toc, vet, mat, do, tay}
-  toc: troc | cao | khan | bac | mai | ngan | tem | non ;  mat: seo ria rau kinh not_ruoi (nhiều, cách nhau dấu cách)
+  toc: troc (búi) | troc_loc (trọc lốc) | cao | khan | bac | mai | ngan | tem | non ;  mat: seo ria rau kinh not_ruoi (nhiều, cách nhau dấu cách)
   do: chai quat ro sach gay roi tien quan_tien giay so den ;  tay: xuoi | chia | om | chi | gio | sau
 Tư thế (pose): dung | ngoi | quy | nam | troi | cui
 """
@@ -65,6 +65,9 @@ def mouth(expr, talk=False):
 
 
 def hair(style, col):
+    if style == 'troc_loc':   # 08/12: đầu TRỌC LỐC thật (Chí Phèo) – da đầu, chân tóc cạo xanh mờ, vệt bóng (style 'troc' cũ thực ra là tóc búi)
+        return ('<path d="M-80 -10 Q-80 -84 0 -88 Q80 -84 80 -10 Q60 -50 0 -54 Q-60 -50 -80 -10 Z" fill="#6a6a60" opacity=".28"/>'
+                '<path d="M-40 -70 Q-10 -84 22 -78" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>')
     if style == 'troc':
         return (f'<circle cx="0" cy="-92" r="30" fill="{col}" stroke="{K}" stroke-width="6"/>'
                 f'<path d="M-82 -6 Q-86 -84 0 -86 Q86 -84 82 -6 Q60 -46 0 -48 Q-60 -46 -82 -6 Z" fill="{col}" stroke="{K}" stroke-width="6"/>')
