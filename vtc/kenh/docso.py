@@ -24,13 +24,16 @@ def so(n):
     return ' '.join(words)
 def doc(s):
     s=s.replace('USD/ounce','USD một ounce')
+    s=re.sub(r'(\d{1,2})/(\d{1,2})/(\d{4})',lambda m: f"{so(int(m[1]))} tháng {so(int(m[2]))} năm {so(int(m[3]))}",s)
     s=re.sub(r'(\d+),(\d+)%',lambda m: f"{so(int(m[1]))} phẩy {' '.join(CS[int(c)] for c in m[2])} phần trăm",s)
     s=re.sub(r'(\d{1,2})/(\d{1,2})(?!\d)',lambda m: f"{so(int(m[1]))} tháng {so(int(m[2]))}",s)
+    s=re.sub(r'(\d+)%',lambda m: f"{so(int(m[1]))} phần trăm",s)
+    s=re.sub(r'(\d+),(\d+)(?!\d)',lambda m: f"{so(int(m[1]))} phẩy {' '.join(CS[int(c)] for c in m[2])}",s)
     num=r'\d{1,3}(?:\.\d{3})+|\d+'
     s=re.sub(rf'({num})\s*[–-]\s*({num})',lambda m: f"{m[1]} đến {m[2]}",s)
     s=re.sub(r'\bH1\b','H một',s)
     s=re.sub(num,lambda m: so(int(m[0].replace('.',''))),s)
     return s
 if __name__=='__main__':
-    for t in ['vùng 3.700–3.750 USD','tăng khoảng 3,7%','ngày 8/12','tháng 11','2–3 phiên','năm 2027','3.823 USD/ounce','khung H1','133 triệu','3.818–3.823 USD','10 năm']:
+    for t in ['vùng 3.700–3.750 USD','tăng khoảng 3,7%','ngày 8/12','tháng 11','2–3 phiên','năm 2027','3.823 USD/ounce','khung H1','133 triệu','3.818–3.823 USD','10 năm','ngày 8/12/2026,','gần 27%.','119,6 triệu','17,4 triệu','30–40 triệu']:
         print(t,'->',doc(t))
