@@ -727,12 +727,151 @@ def bg_khu_do_thi(ctx, t, o):
         motorbike(ctx, o.get('bx', 860), WALL + 140, 0.7, (30, 30, 34), -1)
 
 
+
+# ---- 09/12/2026: vụ "Cuộc gọi từ Campuchia" – xe 16 chỗ, bờ sông đêm, quán cà phê vỉa hè, quán bi-a
+def van16(ctx, x, y, s=1.0, face=1, curtain=True, door=False):
+    """Xe khách 16 chỗ nhìn ngang, kính tối kéo rèm – không thấy người trong xe."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    body = (188, 190, 186)
+    poly(ctx, [(-330, -40), (-330, -250), (-300, -270), (190, -270), (250, -200), (330, -150), (330, -40)], body)
+    box(ctx, -330, -120, 660, 16, (60, 90, 130), None)
+    for q in range(4):
+        x0 = -300 + q * 120
+        box(ctx, x0, -246, 100, 80, (26, 32, 42), OUT, 3)
+        if curtain:
+            for k in range(5):
+                line(ctx, x0 + 10 + k * 20, -244, x0 + 10 + k * 20, -168, (150, 120, 90), 5, 0.75)
+    poly(ctx, [(186, -246), (236, -196), (236, -166), (186, -166)], (26, 32, 42))
+    line(ctx, 170, -264, 170, -46, OUT, 3)
+    if door:
+        poly(ctx, [(60, -250), (160, -250), (200, -40), (90, -36)], (176, 178, 174), OUT, 4)
+    for wx in (-220, 220):
+        circ(ctx, wx, -40, 50, (26, 26, 28)); circ(ctx, wx, -40, 19, (130, 130, 134))
+    circ(ctx, 318, -110, 12, (255, 236, 170), None)
+    box(ctx, -334, -110, 14, 22, (200, 50, 40), None)
+    ctx.restore()
+
+
+def bg_song(ctx, t, o):
+    """Bờ sông miền Tây lúc rạng sáng/đêm: mặt nước phản chiếu, dừa nước, xuồng, cột điện bờ bên kia.
+    opts tod 'dem'|'sang'; sack=True: một bao tải nhỏ trôi xa giữa sông (không chi tiết); boat; bank (bờ đất gần)."""
+    tod = o.get('tod', 'dem')
+    sky = {'dem': (22, 28, 42), 'sang': (120, 112, 120), 'ngay': (150, 168, 176)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1060, tuple(v * 0.55 for v in sky), sky)
+    if tod == 'sang':
+        circ(ctx, 820, 560, 54, (236, 190, 140), None)
+    # bờ bên kia
+    ctx.move_to(-400, 640)
+    for x in range(-400, 1500, 80):
+        ctx.line_to(x, 610 + 22 * math.sin(x / 90.0))
+    ctx.line_to(1480, 680); ctx.line_to(-400, 680); ctx.close_path(); setc(ctx, (38, 52, 44) if tod != 'ngay' else (70, 96, 74)); ctx.fill()
+    rnd = random.Random(21)
+    for k in range(16):  # dừa nước bờ xa
+        x = -300 + k * 110 + rnd.uniform(-20, 20)
+        for a in (-0.8, -0.4, 0.0, 0.4, 0.8):
+            line(ctx, x, 660, x + 70 * math.sin(a), 660 - 90 * math.cos(a), (30, 46, 36), 6)
+    for x in (120, 700):  # cột điện bên kia
+        line(ctx, x, 660, x, 420, (30, 30, 34), 6); line(ctx, x - 40, 440, x + 40, 440, (30, 30, 34), 5)
+    line(ctx, -400, 450, 1480, 470, (30, 30, 34), 2)
+    # mặt nước
+    wc = (30, 40, 52) if tod == 'dem' else (90, 98, 106)
+    vgrad(ctx, -400, 680, 1880, 700, wc, tuple(v * 0.6 for v in wc))
+    for k in range(26):
+        y = 700 + k * 26
+        off = (t * 30 + k * 37) % 200
+        for q in range(-2, 9):
+            line(ctx, q * 200 - off, y, q * 200 - off + 90, y, (150, 170, 190) if tod == 'dem' else (190, 196, 200), 2, 0.25)
+    if tod == 'sang':
+        for k in range(10):
+            line(ctx, 780 - k * 6, 700 + k * 40, 860 + k * 6, 700 + k * 40, (240, 200, 150), 4, 0.35)
+    if o.get('boat', True):
+        bx = 260 + 20 * math.sin(t * 0.6)
+        poly(ctx, [(bx - 150, 900), (bx + 150, 900), (bx + 110, 940), (bx - 110, 940)], (70, 50, 36))
+        line(ctx, bx + 60, 900, bx + 160, 820, (60, 44, 30), 5)
+    if o.get('sack'):
+        sx = o.get('sx', 760) + 8 * math.sin(t * 0.8)
+        sy = 1000 + 6 * math.sin(t * 1.3)
+        ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.4)
+        ctx.new_sub_path(); ctx.arc(0, 0, 70, 0, 2 * math.pi); ctx.restore(); fs(ctx, (96, 90, 70), OUT, 3)
+        for q in range(3):
+            ctx.new_sub_path(); ctx.save(); ctx.translate(sx, sy + 10); ctx.scale(1, 0.25)
+            ctx.arc(0, 0, 100 + q * 40 + (t * 30) % 40, 0, 2 * math.pi); ctx.restore()
+            setc(ctx, (160, 170, 180), 0.25); ctx.set_line_width(2); ctx.stroke()
+    if o.get('bank', True):  # bờ đất gần + cỏ
+        ctx.move_to(-400, 1500)
+        for x in range(-400, 1500, 60):
+            ctx.line_to(x, 1360 + 30 * math.sin(x / 70.0))
+        ctx.line_to(1480, 1920 + 400); ctx.line_to(-400, 1920 + 400); ctx.close_path(); setc(ctx, (52, 46, 36)); ctx.fill()
+        grass(ctx, 1340, 1420, seed=17, col=(48, 62, 42))
+    if tod == 'dem':
+        circ(ctx, 120, 420, 10, (255, 220, 150), None)
+
+
+def bg_quan_cafe(ctx, t, o):
+    """Quán cà phê vỉa hè buổi sáng ở khu cư xá: mái hiên bạt, bàn ghế nhựa thấp, xe máy gửi, cây, người ngồi uống."""
+    tod = o.get('tod', 'sang')
+    sky = (150, 160, 166) if tod != 'dem' else (24, 30, 44)
+    vgrad(ctx, -400, -400, 1880, 1000, tuple(v * 0.7 for v in sky), sky)
+    for k, x in enumerate((-260, 140, 520, 900)):  # dãy nhà cư xá 4 tầng
+        col = [(170, 160, 140), (150, 156, 150), (176, 166, 150), (156, 150, 140)][k]
+        box(ctx, x, 120, 380, WALL - 120, col)
+        for fy in range(170, WALL - 280, 150):
+            for fx in (40, 210):
+                box(ctx, x + fx, fy, 120, 90, (70, 84, 96), OUT, 3)
+            box(ctx, x + 20, fy + 96, 340, 12, (110, 104, 96), OUT, 2)
+    box(ctx, -400, WALL - 290, 1880, 40, (150, 46, 42), OUT, 4)  # mái bạt
+    for k in range(-4, 16):
+        poly(ctx, [(k * 110, WALL - 250), (k * 110 + 55, WALL - 220), (k * 110 + 110, WALL - 250)], (170, 60, 52), OUT, 2)
+    box(ctx, 60, WALL - 430, 300, 110, (40, 36, 34), OUT, 4)  # bảng hiệu cà phê (không chữ)
+    for q in range(3):
+        line(ctx, 90, WALL - 400 + q * 28, 330 - q * 50, WALL - 400 + q * 28, (220, 190, 120), 6)
+    vgrad(ctx, -400, WALL, 1880, 960, (120, 116, 108), (40, 38, 36))
+    box(ctx, -400, WALL, 1880, 30, (160, 156, 146), OUT, 3)
+    tree(ctx, 980, WALL + 10, 1.1)
+    for k, x in enumerate((120, 420, 760)):  # bàn ghế nhựa thấp
+        box(ctx, x - 70, WALL + 170, 140, 16, (60, 110, 150), OUT, 3)
+        line(ctx, x - 50, WALL + 186, x - 60, WALL + 260, OUT, 5); line(ctx, x + 50, WALL + 186, x + 60, WALL + 260, OUT, 5)
+        box(ctx, x - 16, WALL + 140, 32, 30, (120, 80, 50), OUT, 2)
+        for sx in (-120, 120):
+            box(ctx, x + sx - 30, WALL + 200, 60, 12, (190, 60, 50), OUT, 2)
+            line(ctx, x + sx - 24, WALL + 212, x + sx - 26, WALL + 260, OUT, 4); line(ctx, x + sx + 24, WALL + 212, x + sx + 26, WALL + 260, OUT, 4)
+    if o.get('bikes', True):
+        motorbike(ctx, 60, WALL + 80, 0.5, (60, 70, 90)); motorbike(ctx, 260, WALL + 84, 0.5, (90, 60, 60))
+    if o.get('people', True):
+        people_bg(ctx, 3, WALL + 250, 41, 0.5, xs=[300, 540, 880])
+
+
+def bg_quan_bida(ctx, t, o):
+    """Quán bi-a: bàn nỉ xanh dưới đèn chụp thấp, giá cơ trên tường, khói, người chơi nền."""
+    wall_floor(ctx, (64, 60, 58), (44, 40, 38), tiles=False)
+    for x in (300, 780):
+        line(ctx, x, -400, x, 420, OUT, 3)
+        poly(ctx, [(x - 150, 500), (x - 110, 420), (x + 110, 420), (x + 150, 500)], (40, 70, 50))
+        box(ctx, x - 140, 496, 280, 12, (255, 226, 160), None)
+    box(ctx, 840, 160, 200, 300, (90, 66, 46), OUT, 4)  # giá cơ
+    for q in range(6):
+        line(ctx, 860 + q * 30, 180, 866 + q * 30, 440, (200, 170, 120), 6)
+    box(ctx, 60, 180, 260, 140, (40, 40, 44), OUT, 4)  # bảng điểm
+    for q in range(3):
+        line(ctx, 90, 220 + q * 30, 290, 220 + q * 30, (200, 200, 190), 4)
+    for x in (300, 780):  # bàn bi-a
+        box(ctx, x - 220, 820, 440, 120, (90, 60, 40), OUT, 5)
+        box(ctx, x - 196, 826, 392, 80, (40, 110, 70), None)
+        for q, c in enumerate([(230, 200, 60), (200, 40, 40), (240, 240, 236), (40, 60, 160)]):
+            circ(ctx, x - 100 + q * 60, 860 + (q % 2) * 18, 12, c, OUT, 2)
+        line(ctx, x - 180, 940, x - 170, 1040, OUT, 10); line(ctx, x + 180, 940, x + 170, 1040, OUT, 10)
+    setc(ctx, (220, 220, 220), 0.05)
+    for k in range(4):
+        ctx.new_sub_path(); ctx.arc(300 + k * 160, 380 + 20 * math.sin(t + k), 90, 0, 2 * math.pi); ctx.fill()
+
+
 BGS = {
     'office': bg_office, 'phong_tro': bg_phong_tro, 'pho': bg_pho, 'hem': bg_hem,
     'tiem_cam_do': bg_tiem_cam_do, 'lang_tre': bg_lang_tre, 'duong': bg_duong, 'lab': bg_lab,
     'nha_que': bg_nha_que, 'phong_khach': bg_phong_khach, 'court': bg_court, 'hoi_cung': bg_hoi_cung,
     'trong': bg_trong, 'svd': bg_svd, 'ben_xe': bg_ben_xe, 'quan_net': bg_quan_net,
     'phong_kham': bg_phong_kham, 'khu_do_thi': bg_khu_do_thi,
+    'song': bg_song, 'quan_cafe': bg_quan_cafe, 'quan_bida': bg_quan_bida,
 }
 ALIAS = {
     'phong_tro_dem': ('phong_tro', {'night': True}), 'phong_tro_ngay': ('phong_tro', {'night': False}),
@@ -743,6 +882,7 @@ ALIAS = {
     'phong_khach_dem': ('phong_khach', {'night': True}), 'phong_trong': ('trong', {}),
     'svd_taxi': ('svd', {'taxi': True}), 'duong_ngay': ('duong', {'tod': 'ngay'}),
     'phong_kham_trong': ('phong_kham', {'empty': True, 'nobed': False}),
+    'song_dem': ('song', {'tod': 'dem'}), 'song_sang': ('song', {'tod': 'sang'}), 'song_ngay': ('song', {'tod': 'ngay'}),
 }
 # nguồn sáng theo bối cảnh: (x, y, kiểu) – kiểu 'lamp' nón sáng ấm, 'window' vệt chéo, 'sun', 'night'
 LIGHT_BG = {
@@ -751,6 +891,7 @@ LIGHT_BG = {
     'nha_que': (900, 0, 'sun'), 'phong_khach': (260, 380, 'window'), 'court': (540, 0, 'lamp'), 'hoi_cung': (540, 362, 'lamp'),
     'trong': (540, 158, 'lamp'), 'svd': (196, 318, 'night'), 'ben_xe': (540, 240, 'lamp'), 'quan_net': (540, 70, 'lamp'),
     'phong_kham': (540, 50, 'lamp'), 'khu_do_thi': (860, 300, 'sun'),
+    'song': (120, 420, 'night'), 'quan_cafe': (860, 200, 'sun'), 'quan_bida': (540, 500, 'lamp'),
 }
 
 
