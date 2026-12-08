@@ -443,6 +443,11 @@ def render_world(ctx, sc, t, lt, dur, xf):
             if pr.get('from') is not None:
                 tx = pr['from'] + (pr['x'] - pr['from']) * ve.ease(lt / max(0.5, dur * 0.8))
             ve.taxi(ctx, tx, pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), door=pr.get('door', False))
+        elif k == 'van':
+            vx = pr.get('x', 540)
+            if pr.get('from') is not None:
+                vx = pr['from'] + (pr['x'] - pr['from']) * ve.ease(lt / max(0.5, dur * 0.8))
+            ve.van16(ctx, vx, pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), door=pr.get('door', False))
         elif k == 'bicycle':
             ve.bicycle(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), lt)
         elif k == 'cow':
