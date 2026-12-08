@@ -64,7 +64,7 @@ S = [
       say='Lão sai trả tôi đủ mười ngày công, còn thưởng thêm một thúng gạo.'),
  dict(bg='sao', cast=[C('toi', 506, s=1.1, expr='normal', tay='om')],
       say='Tôi biết lão không thương tôi, lão chỉ giữ cái tiếng trước mặt khách.'),
- dict(bg='cong_giau', cast=[C('toi', 420, to=-150, mv=1.2, expr='happy', do='ro')],
+ dict(bg='cong_giau', cast=[C('toi', 620, to=280, mv=1.2, expr='happy', do='ro')],
       say='Nhưng đủ công là đủ công, tôi cúi chào, vác thúng gạo ra về.'),
  dict(bg='cong_giau', cast=[C('cuong', 680, face=-1, expr='angry', tay='chi'), C('toi', 300, expr='normal', do='ro')], cams=P2,
       say='Ra đến cổng, Lý Cường chặn lại, rít qua kẽ răng, mày nhớ đấy.'),
