@@ -1,0 +1,32 @@
+name: cl-join
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: ten video (khong duoi)
+        required: true
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    env:
+      N: ${{ inputs.name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ghep cac phan thanh video goc
+        run: |
+          set -e
+          case "$N" in *[!A-Za-z0-9_-]*) echo "ten sai"; exit 1;; esac
+          cat cl/parts/"$N".part* > "$N.mp4"
+          ls -la "$N.mp4"
+      - name: Dang len release
+        run: |
+          gh release create "cl-$N" "$N.mp4" --title "cl $N" --notes "video copy lenh vang" -R "$GITHUB_REPOSITORY" \
+            || gh release upload "cl-$N" "$N.mp4" --clobber -R "$GITHUB_REPOSITORY"
+      - name: Xoa cac phan da ghep
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git rm -q cl/parts/"$N".part*
+          git commit -q -m "cl: xoa phan da ghep $N" && git push
