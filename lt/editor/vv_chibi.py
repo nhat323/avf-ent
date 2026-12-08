@@ -111,6 +111,8 @@ DO = {
     'ro': f'<g transform="translate(70 -160)"><ellipse cx="0" cy="0" rx="34" ry="14" fill="#c8a060" stroke="{K}" stroke-width="5"/><path d="M-34 0 q34 30 68 0" fill="#b08848" stroke="{K}" stroke-width="5"/></g>',
     'sach': f'<g transform="translate(66 -190) rotate(-10)"><rect x="-26" y="-36" width="52" height="66" rx="5" fill="#b8442e" stroke="{K}" stroke-width="5"/></g>',
     'gay': '<path d="M72 -170 L84 -2" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/>',
+    # 08/12: chổi tre – cán tre + bó nan xòe ở đầu dưới
+    'choi': f'<g><path d="M72 -176 L92 -40" stroke="#9ab04a" stroke-width="9" stroke-linecap="round"/><path d="M92 -40 L70 6 M92 -40 L84 10 M92 -40 L98 10 M92 -40 L112 6 M92 -40 L122 0" stroke="#c8a060" stroke-width="5" stroke-linecap="round"/><path d="M84 -46 h18" stroke="{K}" stroke-width="5"/></g>',
     'roi': '<path d="M70 -170 L140 -300" stroke="#6a4a2a" stroke-width="9" stroke-linecap="round"/>',
     'tien': f'<g transform="translate(74 -170)"><circle r="20" fill="#e7b43a" stroke="{K}" stroke-width="5"/><rect x="-6" y="-6" width="12" height="12" fill="#b88a20" stroke="{K}" stroke-width="3"/></g>',
     'quan_tien': f'<g transform="translate(74 -150)"><path d="M0 -20 V60" stroke="#7a5a2a" stroke-width="4"/>' + ''.join(f'<ellipse cx="0" cy="{-10 + i * 14}" rx="16" ry="7" fill="#c9a24a" stroke="{K}" stroke-width="3"/>' for i in range(5)) + '</g>',
@@ -167,6 +169,11 @@ def figure(c, expr='normal', blink=False, talk=False, step=0.0, pose='dung', t=0
     if c.get('dai') and pose in ('dung', 'troi', 'cui'):
         up.append(f'<path d="M-52 -260 Q-62 -160 -50 -96 L-6 -96 L0 -150 L6 -96 L50 -96 Q62 -160 52 -260 Z" fill="{a2}" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>')
     up.append(f'<path d="M-54 -262 Q-62 -210 -54 -160 L54 -160 Q62 -210 54 -262 Q28 -276 0 -276 Q-28 -276 -54 -262 Z" fill="{a}" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>')
+    if c.get('xam'):   # 08/12: áo phanh ngực + hình xăm rồng phượng (Chí Phèo, SGK: "ngực phanh, đầy những nét chạm trổ rồng phượng")
+        up.append(f'<path d="M-26 -270 L0 -168 L26 -270 Z" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="5" stroke-linejoin="round"/>'
+                  '<path d="M-14 -256 q10 8 2 18 q-10 10 2 22 q8 8 0 16" fill="none" stroke="#2e4a8a" stroke-width="4" stroke-linecap="round"/>'
+                  '<path d="M4 -250 q12 -4 12 8 q0 10 -10 10 M8 -226 l8 -6 l-2 10" fill="none" stroke="#2e4a8a" stroke-width="3.5" stroke-linecap="round"/>'
+                  '<circle cx="-6" cy="-244" r="2.5" fill="#b8442e"/>')
     if c.get('vet'): up.append('<path d="M-30 -236 l14 10 M-24 -244 l14 10" stroke="#8a2a20" stroke-width="5"/>')
     tay = 'sau' if pose == 'troi' else c.get('tay', 'xuoi')
     w = 20 * math.sin(wave * 2 * math.pi)
@@ -243,6 +250,17 @@ def sky(ts, night=False):
     return ''.join(o)
 
 
+def chuoi(x, y, s=1.0, t=0.0):
+    """08/12: cây chuối – thân xanh nhạt, 5 tàu lá to rách mép, đung đưa theo gió."""
+    a = 4 * math.sin(t * 1.3); o = [f'<g transform="translate({f(x)} {f(y)}) scale({f(s)})">',
+         f'<path d="M-16 0 L-10 -230 L10 -230 L16 0 Z" fill="#a8b86a" stroke="{K}" stroke-width="5"/>']
+    for k, ang in enumerate((-70, -35, 0, 35, 70)):
+        r = ang + a * (1 if k % 2 else -1)
+        o.append(f'<g transform="translate(0 -226) rotate({f(r)})"><path d="M0 0 Q-34 -90 0 -190 Q34 -90 0 0 Z" fill="#5e9a3e" stroke="{K}" stroke-width="4"/>'
+                 f'<path d="M0 -6 V-184" stroke="#3e7a2e" stroke-width="3"/><path d="M-20 -80 l-8 4 M20 -120 l8 4" stroke="{K}" stroke-width="3"/></g>')
+    o.append('</g>'); return ''.join(o)
+
+
 def bamboo(x, y, s=1.0, t=0.0):
     sw = 4 * math.sin(t * 1.3 + x)
     return (f'<g transform="translate({x} {y}) scale({s})"><path d="M0 0 Q{f(sw)} -150 {f(sw * 2)} -300 M30 0 Q{f(30 + sw)} -140 {f(40 + sw * 2)} -270" stroke="#4f8a3a" stroke-width="12" fill="none"/>'
@@ -269,7 +287,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao'):
         o.append(sky(ts, night))
     if base == 'lang':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#e2c898" stroke="{K}" stroke-width="3"/>')
@@ -312,6 +330,22 @@ def bg(name, ts=0.0):
             o.append(f'<g transform="translate({x} {H0 + 150}) scale({s})"><path d="M-130 0 Q0 -150 130 0 Z" fill="#9a7a4a" stroke="{K}" stroke-width="6"/>'
                      f'<rect x="-14" y="-40" width="28" height="40" fill="#c8a060" stroke="{K}" stroke-width="4"/>'
                      f'<path d="M0 -40 v-40" stroke="#b03a2e" stroke-width="4"/><path d="M0 -84 q{f(sm)} -30 {f(-sm)} -60" stroke="#bbb" stroke-width="4" fill="none" opacity=".7"/></g>')
+    if base in ('song', 'ao'):   # 08/12: bờ sông có bụi chuối (Thị Nở) / ao bèo sau nhà – mặt nước gợn sóng động
+        wc = '#5a8aa8' if base == 'song' else '#6a8a5a'
+        o.append(f'<rect x="0" y="{H0 - 30}" width="{PW}" height="120" fill="#7a9a4a" stroke="{K}" stroke-width="3"/>'
+                 f'<path d="M0 {H0 + 40} Q{PW / 2} {H0 + 20} {PW} {H0 + 40} L{PW} {H0 + 150} L0 {H0 + 150} Z" fill="{wc}" stroke="{K}" stroke-width="4"/>'
+                 f'<rect x="0" y="{H0 + 150}" width="{PW}" height="{PH - H0 - 150}" fill="#c8a878" stroke="{K}" stroke-width="3"/>')
+        for i in range(9):
+            x = (i * 131 + ts * 26) % (PW + 120) - 60; y = H0 + 62 + (i * 37) % 80
+            o.append(f'<path d="M{f(x)} {y} q16 -7 32 0 q16 7 32 0" stroke="#d8ecf4" stroke-width="3.5" fill="none" opacity=".8"/>')
+        if base == 'ao':
+            for i in range(14):
+                x = (i * 83 + 6 * math.sin(ts + i)) % PW; y = H0 + 56 + (i * 29) % 86
+                o.append(f'<ellipse cx="{f(x)}" cy="{y}" rx="20" ry="9" fill="#5e9a3e" stroke="{K}" stroke-width="2.5"/>')
+            o.append(thatch_house(40, H0 - 30))
+        else:
+            for i, x in enumerate((90, 860, 960)):
+                o.append(chuoi(x, H0 - 20 + (i % 2) * 18, 1.0 - .1 * (i % 2), ts + i))
     if base == 'cong_giau':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#c8b08a" stroke="{K}" stroke-width="3"/>'
                  f'<rect x="0" y="230" width="{PW}" height="{H0 - 230}" fill="#c96a4a" stroke="{K}" stroke-width="5"/>')
@@ -441,7 +475,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao')
 
 
 def _bird(x, y, ts, i):
