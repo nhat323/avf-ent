@@ -251,13 +251,17 @@ def sky(ts, night=False):
 
 
 def chuoi(x, y, s=1.0, t=0.0):
-    """08/12: cây chuối – thân xanh nhạt, 5 tàu lá to rách mép, đung đưa theo gió."""
+    """08/12: cây chuối – thân xanh nhạt; 09/12: tàu lá BẢN TO hình mái chèo, rủ xuống, rách mép theo gân
+    (bản cũ lá thon nhọn trông như lá dừa), đung đưa theo gió."""
     a = 4 * math.sin(t * 1.3); o = [f'<g transform="translate({f(x)} {f(y)}) scale({f(s)})">',
-         f'<path d="M-16 0 L-10 -230 L10 -230 L16 0 Z" fill="#a8b86a" stroke="{K}" stroke-width="5"/>']
-    for k, ang in enumerate((-70, -35, 0, 35, 70)):
-        r = ang + a * (1 if k % 2 else -1)
-        o.append(f'<g transform="translate(0 -226) rotate({f(r)})"><path d="M0 0 Q-34 -90 0 -190 Q34 -90 0 0 Z" fill="#5e9a3e" stroke="{K}" stroke-width="4"/>'
-                 f'<path d="M0 -6 V-184" stroke="#3e7a2e" stroke-width="3"/><path d="M-20 -80 l-8 4 M20 -120 l8 4" stroke="{K}" stroke-width="3"/></g>')
+         f'<path d="M-18 0 L-11 -230 L11 -230 L18 0 Z" fill="#a8b86a" stroke="{K}" stroke-width="5"/>'
+         f'<path d="M-8 -20 L-4 -200 M6 -40 L4 -210" stroke="#8a9a52" stroke-width="3"/>']
+    for k, ang in enumerate((-115, -60, -10, 50, 110)):
+        r = ang + a * (1 if k % 2 else -1); L = 165 if k in (1, 2, 3) else 140
+        o.append(f'<g transform="translate(0 -226) rotate({f(r)})">'
+                 f'<path d="M0 0 C-30 -12 -40 -{L * .6:.0f} -18 -{L} C0 -{L + 10} 6 -{L + 10} 20 -{L} C40 -{L * .6:.0f} 30 -12 0 0 Z" fill="#5e9a3e" stroke="{K}" stroke-width="4" stroke-linejoin="round"/>'
+                 f'<path d="M1 -4 V-{L + 4}" stroke="#3e7a2e" stroke-width="4"/>'
+                 f'<path d="M-34 -{L * .45:.0f} l18 6 M33 -{L * .7:.0f} l-17 7 M-28 -{L * .8:.0f} l14 5" stroke="{K}" stroke-width="3"/></g>')
     o.append('</g>'); return ''.join(o)
 
 
@@ -275,6 +279,27 @@ def thatch_house(x, y, w=340, door=True):
             + f'<rect x="{x + 30}" y="{y - 130}" width="56" height="44" fill="#9fc6d6" stroke="{K}" stroke-width="5"/>')
 
 
+def leu_ra(x, y, t=0.0):
+    """09/12: túp lều rạ của Chí bên bờ sông (nền 'leu' / 'leu_dem'): vách đất trát rơm, mái rạ thấp xơ mép
+    (sợi rạ rung nhẹ trong gió), cửa tối, luống khoai lang nhỏ phía trước. x = tâm lều, y = chân lều."""
+    o = [f'<g transform="translate({f(x)} {f(y)})">',
+         f'<path d="M-120 0 L-112 -118 L112 -118 L120 0 Z" fill="#b08a5a" stroke="{K}" stroke-width="5"/>']
+    for k in range(7):   # vệt rơm trong vách đất
+        xx = -96 + k * 30; o.append(f'<path d="M{xx} {-100 + (k * 23) % 70} l16 6" stroke="#e0c890" stroke-width="3"/>')
+    o.append(f'<path d="M-26 0 V-82 Q0 -98 26 -82 V0 Z" fill="#3a2a1e" stroke="{K}" stroke-width="5"/>'
+             f'<path d="M-160 -104 L0 -232 L160 -104 Z" fill="#c9a25a" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>'
+             f'<path d="M-118 -136 L0 -214 L118 -136 M-76 -170 L0 -222 L76 -170" fill="none" stroke="#a8843e" stroke-width="4"/>')
+    for k in range(13):   # mép rạ tua tủa, lay theo gió
+        xx = -156 + k * 26; a = 3 * math.sin(t * 2.4 + k)
+        o.append(f'<path d="M{xx} -104 l{f(a - 3)} 20" stroke="#a8843e" stroke-width="4" stroke-linecap="round"/>')
+    o.append(f'<path d="M-150 -104 H150" stroke="{K}" stroke-width="4"/>')
+    for k in range(3):   # luống khoai lang trước lều
+        xx = -90 + k * 60
+        o.append(f'<path d="M{xx - 26} 44 Q{xx} 18 {xx + 26} 44 Z" fill="#8a6a42" stroke="{K}" stroke-width="4"/>'
+                 f'<path d="M{xx} 30 q{f(-8 + 3 * math.sin(t * 2 + k))} -18 -16 -14 M{xx} 30 q{f(8 + 3 * math.sin(t * 2 + k))} -20 16 -16" stroke="#4f8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>')
+    o.append('</g>'); return ''.join(o)
+
+
 def fence(x0, x1, y):
     o = []
     for x in range(x0, x1, 46):
@@ -287,7 +312,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu'):
         o.append(sky(ts, night))
     if base == 'lang':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#e2c898" stroke="{K}" stroke-width="3"/>')
@@ -330,8 +355,8 @@ def bg(name, ts=0.0):
             o.append(f'<g transform="translate({x} {H0 + 150}) scale({s})"><path d="M-130 0 Q0 -150 130 0 Z" fill="#9a7a4a" stroke="{K}" stroke-width="6"/>'
                      f'<rect x="-14" y="-40" width="28" height="40" fill="#c8a060" stroke="{K}" stroke-width="4"/>'
                      f'<path d="M0 -40 v-40" stroke="#b03a2e" stroke-width="4"/><path d="M0 -84 q{f(sm)} -30 {f(-sm)} -60" stroke="#bbb" stroke-width="4" fill="none" opacity=".7"/></g>')
-    if base in ('song', 'ao'):   # 08/12: bờ sông có bụi chuối (Thị Nở) / ao bèo sau nhà – mặt nước gợn sóng động
-        wc = '#5a8aa8' if base == 'song' else '#6a8a5a'
+    if base in ('song', 'ao', 'leu'):   # 08/12: bờ sông có bụi chuối (Thị Nở) / ao bèo sau nhà – mặt nước gợn sóng động
+        wc = '#6a8a5a' if base == 'ao' else '#5a8aa8'
         o.append(f'<rect x="0" y="{H0 - 30}" width="{PW}" height="120" fill="#7a9a4a" stroke="{K}" stroke-width="3"/>'
                  f'<path d="M0 {H0 + 40} Q{PW / 2} {H0 + 20} {PW} {H0 + 40} L{PW} {H0 + 150} L0 {H0 + 150} Z" fill="{wc}" stroke="{K}" stroke-width="4"/>'
                  f'<rect x="0" y="{H0 + 150}" width="{PW}" height="{PH - H0 - 150}" fill="#c8a878" stroke="{K}" stroke-width="3"/>')
@@ -345,7 +370,9 @@ def bg(name, ts=0.0):
             o.append(thatch_house(40, H0 - 30))
         else:
             for i, x in enumerate((90, 860, 960)):
+                if base == 'leu' and i == 0: continue
                 o.append(chuoi(x, H0 - 20 + (i % 2) * 18, 1.0 - .1 * (i % 2), ts + i))
+            if base == 'leu': o.append(leu_ra(190, GY - 40, ts))
     if base == 'cong_giau':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#c8b08a" stroke="{K}" stroke-width="3"/>'
                  f'<rect x="0" y="230" width="{PW}" height="{H0 - 230}" fill="#c96a4a" stroke="{K}" stroke-width="5"/>')
@@ -475,7 +502,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu')
 
 
 def _bird(x, y, ts, i):
