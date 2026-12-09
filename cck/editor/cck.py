@@ -600,6 +600,13 @@ def draw_insert_text(d, sc, lt, xf):
             wtext(d, xf, 540, 1040, o['sub'], 28, (150, 230, 210), 'Mono', maxw=560)
     elif prop == 'dep':
         wtext(d, xf, 540, 430, o.get('head', 'VẬT CHỨNG'), 28, (255, 246, 236), 'XB', maxw=560)
+    elif prop == 'so_do':
+        wtext(d, xf, 540, 430, o.get('head', 'BẢN PHOTO • GIẤY TỜ ĐẤT'), 30, (60, 30, 30), 'XB', maxw=440)
+    elif prop == 'bien_ban':
+        wtext(d, xf, 540, 790, o.get('word', 'BÁN NHÀ'), 92, (40, 24, 18), 'XB', maxw=560)
+    elif prop in ('o_to', 'gieng'):
+        if o.get('head'):
+            wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
     elif prop == 'ban_do':
         for (x, y, s) in o.get('pins', []):
             wtext(d, xf, x, y, s, 30, (30, 26, 22), 'XB', maxw=360)
