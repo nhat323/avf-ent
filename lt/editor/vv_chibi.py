@@ -338,11 +338,11 @@ def bg(name, ts=0.0):
                  f'<rect x="300" y="280" width="412" height="{H0 - 280}" fill="#6a4434" stroke="{K}" stroke-width="5"/>'
                  f'<rect x="420" y="214" width="172" height="40" fill="#e7b43a" stroke="{K}" stroke-width="4"/>'
                  f'<text x="506" y="243" text-anchor="middle" font-family="Fira Sans" font-weight="800" font-size="26" fill="#6a1e14">ĐÌNH LÀNG</text>')
-    if base == 'dinh_trong':
+    if base in ('dinh_trong', 'dinh_lang'):   # 10/12: 'dinh_lang' = trong đình, biển ĐÌNH LÀNG (dinh_trong giữ biển SỔ SƯU của Tắt đèn)
         o.append(f'<rect width="{PW}" height="{PH}" fill="#7a4e36"/><rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#a07850" stroke="{K}" stroke-width="4"/>')
         for x in (80, 330, 680, 930): o.append(f'<rect x="{x - 18}" y="0" width="36" height="{H0}" fill="#9a2e22" stroke="{K}" stroke-width="5"/>')
         o.append(f'<rect x="380" y="60" width="252" height="70" fill="#e7b43a" stroke="{K}" stroke-width="5"/>'
-                 f'<text x="506" y="108" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="34" fill="#6a1e14">SỔ SƯU</text>'
+                 f'<text x="506" y="108" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="34" fill="#6a1e14">{"SỔ SƯU" if base == "dinh_trong" else "ĐÌNH LÀNG"}</text>'
                  f'<rect x="300" y="{H0 - 10}" width="412" height="40" fill="#5a3422" stroke="{K}" stroke-width="5"/><path d="M330 {H0 + 30} v80 M682 {H0 + 30} v80" stroke="{K}" stroke-width="10"/>'
                  f'<g transform="translate(470 {H0 - 40}) rotate(-4)"><rect x="0" y="0" width="90" height="34" fill="#f4e2b8" stroke="{K}" stroke-width="4"/><path d="M12 12 h66 M12 22 h50" stroke="#8a7a5a" stroke-width="3"/></g>')
     if base == 'dong':
@@ -539,7 +539,9 @@ def life(base, night, ts):
         for i in range(6):
             q = (ts * .12 + i / 6) % 1
             o.append(_leaf((i * 173 + 60) % PW + 40 * math.sin(ts * 1.6 + i), 40 + q * (PH - 40), ts * 90 + i * 40, '#c8a23a' if i % 2 else '#7aa84a'))
-        for x in range(30, PW, 110): o.append(_tuft(x + (x * 37) % 40, 500 + (x * 13) % 60, ts, .9))
+        for x in range(30, PW, 110):
+            if base == 'leu' and x < 390: continue   # 10/12: không vẽ cỏ lay đè lên túp lều rạ (x≈30–350)
+            o.append(_tuft(x + (x * 37) % 40, 500 + (x * 13) % 60, ts, .9))
     if base == 'lang':
         o.append(_smoke(250, 150, ts))
     if base == 'nha':

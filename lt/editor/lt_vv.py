@@ -3,7 +3,7 @@ Bố cục 1080x1920 cố định:
   - dải trên trơn (0–318)  - KHUNG TRUYỆN (34,330)-(1046,1098) = 2/5 chiều cao: cảnh chibi / giấy cũ
   - dải chéo (1110–1240): PHỤ ĐỀ   - nửa dưới đứng yên: tên tác phẩm + (Phần n) + LIÊN THIÊN, NGƯỜI DẪN bên phải.
 Gọi từ ksc_svg.frame_svg khi spec.style == 'vv'. Cảnh (shot) – mỗi câu đọc nên là 1 cảnh:
-  dict(type='vv', bg='lang'|'san'|'ngo'|'dinh'|'dinh_trong'|'nha'|'nha_giau'|'cong_giau'|'mo'|'dong'|'bao'|'giay'|'sao'|'mau'|'nha_tu'|'ga' (+'_dem'),
+  dict(type='vv', bg='lang'|'san'|'ngo'|'dinh'|'dinh_trong'|'dinh_lang'|'nha'|'nha_giau'|'cong_giau'|'mo'|'dong'|'bao'|'giay'|'sao'|'mau'|'nha_tu'|'ga' (+'_dem'),
        cast=[dict(c, x, s=1.05, face, expr, ex=[[cau, expr]], pose='dung'|'ngoi'|'quy'|'nam'|'troi'|'cui', px=[[cau, pose]],
                   act=[[cau, 'nhay'|'lac'|'gat'|'run'|'vay']], at, until, to, mv_at, mv, run, tag, tay, tay_at=[[cau, tay]], do, look)],
        icons=[dict(k='cho'|'o_cho'|'trong'|'dau_tay'|<đồ trong vv_chibi.DO>, x, y, s, at)],
