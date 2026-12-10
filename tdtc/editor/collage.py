@@ -82,15 +82,33 @@ def put(dst, spr, cx, cy, a=1.0, s=1.0, rot=0.0):
 
 
 # ------------------------------------------------------------------ nền
-def bg_grid():
-    a = np.zeros((H, W, 3), np.float32) + 18
+TINTS = {  # màu nền lưới theo chủ đề: (nền, đường lưới)
+    'gray': ((18, 18, 18), (92, 92, 92)),
+    'gold': ((34, 24, 6), (150, 112, 30)),
+    'red': ((36, 8, 10), (150, 40, 44)),
+    'green': ((6, 30, 16), (40, 140, 80)),
+    'blue': ((6, 18, 40), (50, 100, 170)),
+    'purple': ((24, 10, 36), (120, 70, 160)),
+    'teal': ((4, 30, 32), (40, 140, 140)),
+}
+_gcache = {}
+
+
+def bg_grid(tint='gray'):
+    """Nền lưới; tint đổi màu theo chủ đề (vàng cho vàng/giá cả, đỏ cho lỗ/khủng hoảng, xanh lá cho chứng khoán/tăng,
+    xanh dương cho vĩ mô/lãi suất, tím cho bất động sản…)."""
+    if tint in _gcache:
+        return _gcache[tint]
+    bgc, lc = TINTS.get(tint, TINTS['gray'])
+    a = np.zeros((H, W, 3), np.float32) + np.array(bgc, np.float32)
     g = 120
     yy, xx = np.mgrid[0:H, 0:W]
     line = ((xx % g) < 2) | ((yy % g) < 2)
-    a[line] = 92
+    a[line] = np.array(lc, np.float32)
     r = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2)
     a *= (1.08 - 0.5 * r)[..., None]
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+    _gcache[tint] = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+    return _gcache[tint]
 
 
 def bg_black():
@@ -453,11 +471,16 @@ def draw_scene(S, t, fr):
     elif S.bg == 'photo' and S.bgimg is not None:
         k = tl / max(1, S.t1 - S.t0)
         z = 1.0 + 0.1 * k
+        if S.raw.get('punch'):  # mở đầu: lao vào ảnh rồi trôi chậm
+            z = 1.0 + 0.06 * k + 0.35 * (1 - eout(tl / 0.8))
         im = S.bgimg
         cw, ch = im.width / z * (W / im.width) * (im.width / W) / 1.12, None
         sw, shh = int(W * 1.12 / z), int(H * 1.12 / z)
         x0, y0 = (im.width - sw) // 2, (im.height - shh) // 2
-        fr.alpha_composite(im.crop((x0, y0, x0 + sw, y0 + shh)).resize((W, H), Image.BILINEAR))
+        fr.alpha_composite(im.crop((max(0, x0), max(0, y0), max(0, x0) + min(sw, im.width), max(0, y0) + min(shh, im.height))).resize((W, H), Image.BILINEAR))
+    if S.raw.get('overlay'):  # phủ màu chủ đề lên nền ảnh/vệ tinh
+        oc = col(S.raw['overlay'])
+        fr.alpha_composite(Image.new('RGBA', (W, H), oc + (int(255 * float(S.raw.get('overlay_a', 0.28))),)))
     n = 0
     for e in S.els:
         if t < e['t']:
@@ -568,12 +591,12 @@ def main():
     starts, ends, total, voice = m2.timeline(spec, dry)
     print(f'cau {len(starts)} tong {total:.1f} giay (collage)')
     scenes = build(spec, starts, ends, total)
-    G, B = bg_grid(), bg_black()
+    B = bg_black()
 
     def frame_at(t):
         si = max(i for i, S in enumerate(scenes) if S.t0 <= t + 1e-6)
         S = scenes[si]
-        fr = (G if S.bg == 'grid' else B).copy()
+        fr = (bg_grid(S.raw.get('tint', spec.get('tint', 'gray'))) if S.bg == 'grid' else B).copy()
         n = draw_scene(S, t, fr)
         if t - S.t0 < 0.12 and si > 0 and S.raw.get('flash', True):  # nháy cắt cảnh
             k = 1 - (t - S.t0) / 0.12
