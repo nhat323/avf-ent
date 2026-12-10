@@ -1,5 +1,5 @@
 name: tdtc
-# Tư Duy Tài Chính – dựng video "đồ hoạ chuyển động" motion2 (tdtc/editor/motion2.py).
+# Tư Duy Tài Chính – dựng video: motion2 (đồ hoạ chuyển động) hoặc collage (kiểu video mẫu 09/12), chọn bằng input engine.
 # Claude dispatch qua W127 với inputs {job_id, format, spec_json}. spec_json có thể là {"spec_path":"tdtc/spec/<job>.json"}.
 # Kết quả: release ent-<job_id> chứa out.mp4 + qc.jpg (+ thumb.jpg bản ngang). W73 {tag:"ent-<job_id>"} lấy link Supabase.
 on:
@@ -15,6 +15,10 @@ on:
       spec_json:
         description: "spec JSON (chuoi) hoac {\"spec_path\":...}"
         required: true
+      engine:
+        description: "may dung: motion2 | collage (kieu video mau 09/12, chi doc)"
+        required: false
+        default: motion2
 
 permissions:
   contents: write
@@ -43,7 +47,10 @@ jobs:
           SPEC_JSON: spec.json
           FORMAT: ${{ github.event.inputs.format }}
           CRF: "27"
-        run: python3 tdtc/editor/motion2.py
+          ENGINE: ${{ github.event.inputs.engine || 'motion2' }}
+        run: |
+          case "$ENGINE" in collage|motion2) ;; *) echo "engine sai"; exit 1;; esac
+          python3 tdtc/editor/$ENGINE.py
       - name: Dua len release
         env:
           GH_TOKEN: ${{ github.token }}
