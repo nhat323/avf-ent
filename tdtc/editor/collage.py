@@ -519,6 +519,47 @@ def draw_scene(S, t, fr):
     return n
 
 
+def make_thumb(spec, path):
+    """Ảnh bìa YouTube 1280×720 kiểu collage: nền lưới đen, ảnh thẻ viền trắng bên phải (nghiêng nhẹ),
+    chữ Oswald to bên trái (trắng/vàng/đỏ), chip vàng dưới. spec.thumb = {lines:[{t,c,size}], img, chip}."""
+    T = spec.get('thumb') or {}
+    TW, TH = 1280, 720
+    a = np.zeros((TH, TW, 3), np.uint8) + 18
+    a[:, ::96] = 70
+    a[::96, :] = 70
+    im = Image.fromarray(a).convert('RGBA')
+    if T.get('img'):
+        p = m2.get_image(T['img'])
+        if p:
+            c = photo_card(p, 560, 0.75, border=12, radius=16).rotate(-4, resample=Image.BICUBIC, expand=True)
+            im.alpha_composite(c, (TW - c.width + 10, (TH - c.height) // 2))
+    if T.get('cut'):
+        p = m2.get_image(T['cut'])
+        if p:
+            cs = cutout(p, int(T.get('cut_w', 300)))
+            im.alpha_composite(cs, (TW - cs.width - 30, TH - cs.height + 20))
+    sps = []
+    for ln in T.get('lines', []):
+        s = int(ln.get('size', 110))
+        t = str(ln.get('t', '')).upper()
+        while s > 40 and osw(s, 'SemiBold').getbbox(t)[2] > 660:
+            s -= 4
+        sps.append(text_sprite(t, s, col(ln.get('c', 'white')), weight='SemiBold'))
+    tot = sum(sp.height - 30 for sp in sps) + (80 if T.get('chip') else 0)
+    y = max(20, (TH - tot) / 2)
+    for sp in sps:
+        im.alpha_composite(sp, (30, int(y - 15)))
+        y += sp.height - 30
+    if T.get('chip'):
+        f = osw(40, 'SemiBold')
+        t = str(T['chip']).upper()
+        w = f.getbbox(t)[2] + 40
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([50, y + 10, 50 + w, y + 72], radius=10, fill=YEL + (255,))
+        d.text((70, y + 12), t, font=f, fill=(20, 20, 20, 255))
+    im.convert('RGB').save(path, quality=92)
+
+
 def main():
     dry = os.environ.get('DRY') == '1'
     spec = m2.load_spec()
@@ -547,6 +588,8 @@ def main():
             frame_at(float(s))[0].save(os.path.join(OUT, f'at_{float(s):07.2f}.png'))
         print('frames ok')
         return
+    if spec.get('thumb'):
+        make_thumb(spec, os.path.join(OUT, 'thumb.jpg'))
     pops = [e['t'] for S in scenes for e in S.els if e['type'] in ('cut', 'big', 'card')]
     wav = os.path.join(WORK, 'mix.wav')
     m2.build_audio(voice, total, [S.t0 - 0.1 for S in scenes[1:]] + pops, wav, music_db=float(spec.get('music_db', -33)))
