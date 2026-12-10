@@ -287,8 +287,8 @@ boards.append(B(i, [
 ]))
 spec = dict(tts)
 spec.update(boards=boards, music_db=-34, thumb={
-    'lines': [{'t': 'FED TĂNG LÃI SUẤT', 'c': 'white', 'size': 62}, {'t': 'VÀNG LẠI TĂNG', 'c': 'yellow', 'size': 84},
-              {'t': 'NGHỊCH LÝ', 'c': 'white', 'size': 62}, {'t': 'VÌ SAO?', 'c': 'red', 'size': 100}],
+    'lines': [{'t': 'FED TĂNG LÃI SUẤT', 'c': 'white', 'size': 50}, {'t': 'VÀNG LẠI TĂNG', 'c': 'yellow', 'size': 74},
+              {'t': 'NGHỊCH LÝ', 'c': 'white', 'size': 54}, {'t': 'VÌ SAO?', 'c': 'red', 'size': 92}],
     'img': IMG + 'g04_vang_the_gioi.jpg', 'chip': 'nhận định 10/12'})
 json.dump(spec, open('spec.json', 'w'), ensure_ascii=False)
 print('boards', len(boards), 'cau', n, 'kb', len(json.dumps(spec, ensure_ascii=False)) // 1024)
