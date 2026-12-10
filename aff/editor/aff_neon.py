@@ -217,6 +217,9 @@ def timeline(spec, dry):
                             break
             if at is None:
                 at = cur
+            # 10/12: cum chu khong khop loi doc -> cur vuot qua so chu -> IndexError. Kep lai.
+            if b['wt']:
+                at = max(0, min(at, len(b['wt']) - 1))
             it['at'] = b['wt'][at] - 0.05 if b['wt'] else b['t0']
             cur = at + max(1, len(tw))
         for k, c in enumerate(b['cards']):
