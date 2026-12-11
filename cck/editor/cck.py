@@ -452,6 +452,13 @@ def render_world(ctx, sc, t, lt, dur, xf):
             ve.bicycle(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1), lt)
         elif k == 'cow':
             ve.cow(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 1.0), pr.get('face', 1))
+        elif k == 'xe_tai':
+            vx = pr.get('x', 540)
+            if pr.get('from') is not None:
+                vx = pr['from'] + (pr['x'] - pr['from']) * ve.ease(lt / max(0.5, dur * 0.8))
+            ve.xe_tai(ctx, vx, pr.get('y', ve.FEET + 130), pr.get('s', 0.95), pr.get('face', 1), load=pr.get('load', 0))
+        elif k == 'thung_xop':
+            ve.thung_xop(ctx, pr.get('x', 540), pr.get('y', ve.FEET), pr.get('s', 0.9), pr.get('tilt', 0.0))
         elif k == 'bao':
             ctx.save(); ve.rr(ctx, pr.get('x', 540) - 120, pr.get('y', ve.FEET) - 90, 240, 90, 40); ve.fs(ctx, (150, 150, 140)); ctx.restore()
     for ex in sc.get('extras') or []:
@@ -605,6 +612,19 @@ def draw_insert_text(d, sc, lt, xf):
     elif prop == 'bien_ban':
         wtext(d, xf, 540, 790, o.get('word', 'BÁN NHÀ'), 92, (40, 24, 18), 'XB', maxw=560)
     elif prop in ('o_to', 'gieng'):
+        if o.get('head'):
+            wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
+    elif prop == 'cam_thu_phi':
+        wtext(d, xf, 540, 445, o.get('head', 'TRẠM THU PHÍ • CAM 02'), 26, (236, 236, 230), 'Mono', maxw=560)
+        if o.get('plate'):
+            wtext(d, xf, 540, 838, o['plate'], 30, (20, 20, 24), 'XB', maxw=130)
+        if o.get('sub'):
+            wtext(d, xf, 540, 1000, o['sub'], 28, (150, 230, 210), 'Mono', maxw=600)
+    elif prop == 'giay_no':
+        wtext(d, xf, 540, 450, o.get('head', 'GIẤY NHẬN NỢ'), 40, (40, 30, 30), 'XB', maxw=480)
+        if o.get('sum'):
+            wtext(d, xf, 540, 560, o['sum'], 46, (150, 30, 30), 'XB', maxw=500)
+    elif prop == 'thung_xop':
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
     elif prop == 'ban_do':
