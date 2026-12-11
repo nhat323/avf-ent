@@ -226,6 +226,27 @@ def icon(k, x, y, s, ts):
                 + f'<path d="M-24 -44 q12 -10 26 -8" stroke="#fff4c8" stroke-width="6" fill="none" opacity="{_f(g)}"/>'
                 + f'<path d="M50 -70 l8 -20 l8 20 l20 8 l-20 8 l-8 20 l-8 -20 l-20 -8 Z" fill="#fff4c8" opacity="{_f(g)}"/>'
                 + ''.join(f'<circle cx="{-90 + i * 40}" cy="{-30 - (i % 3) * 14}" r="4" fill="#d8eef8" opacity=".8"/>' for i in range(5)) + '</g>')
+    if k == 'dau_chan':   # 11/12 (lượt 10:23): luống đất ướt sương có 3 DẤU CHÂN TRẦN + que tre đo đặt dọc, có vạch khắc ở gót
+        g = .5 + .5 * math.sin(ts * 3)
+        o = [f'<ellipse cx="0" cy="-20" rx="270" ry="66" fill="#9a7448"/>',
+             f'<path d="M-240 -48 Q0 -60 240 -48 M-250 -10 Q0 -2 250 -10" stroke="#7a5a36" stroke-width="5" fill="none" opacity=".7"/>']
+        o += [f'<path d="M{-250 + i * 50} {-30 + (i % 2) * 30} q{_f(2 * math.sin(ts * 2 + i))} -22 4 -34" stroke="#4f8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>' for i in range(0, 11, 2)]
+        for j, (fx, fy, r) in enumerate(((-170, -20, -8), (-40, -46, 6), (90, -16, -6))):
+            o.append(f'<g transform="translate({fx} {fy}) rotate({r + 90})"><ellipse cx="0" cy="0" rx="34" ry="15" fill="#3e2a18" stroke="#2a1a0c" stroke-width="3"/>'
+                     + ''.join(f'<circle cx="{40 + (2 - abs(i - 2)) * 2}" cy="{-14 + i * 7}" r="{5 - i * .5:.1f}" fill="#4a3420"/>' for i in range(5)) + '</g>')
+        o.append(f'<g transform="rotate(-4)"><rect x="-170" y="40" width="300" height="14" rx="5" fill="#c8b060" stroke="{K}" stroke-width="4"/>'
+                 + ''.join(f'<path d="M{-150 + i * 40} 40 v14" stroke="#6a5a2a" stroke-width="3"/>' for i in range(7))
+                 + f'<path d="M96 32 v30" stroke="#c8302a" stroke-width="7" opacity="{_f(.5 + .5 * g)}"/></g>')
+        o.append(''.join(f'<circle cx="{-220 + i * 52}" cy="{-60 + (i % 3) * 22}" r="4" fill="#d8eef8" opacity=".8"/>' for i in range(9)))
+        return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{"".join(o)}</g>'
+    if k == 'goi_la':   # 11/12 (lượt 10:23): GÓI LÁ CHUỐI buộc lạt chữ thập (gói bằng chứng cám mốc), hơi chua bốc lên
+        b = 3 * math.sin(ts * 2)
+        return (f'<g transform="translate({_f(x)} {_f(y + b)}) scale({_f(s)})"><ellipse cx="0" cy="8" rx="120" ry="12" fill="#00000030"/>'
+                f'<path d="M-110 0 Q-120 -90 -40 -110 Q60 -126 110 -80 Q130 -30 104 0 Z" fill="#6aa04a" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-90 -20 Q0 -60 96 -30 M-80 -60 Q10 -96 90 -70" stroke="#4a7a32" stroke-width="4" fill="none"/>'
+                f'<path d="M-4 -118 Q6 -60 -2 2 M-116 -44 Q0 -58 120 -40" stroke="#c8a860" stroke-width="10" fill="none"/>'
+                f'<path d="M-2 -118 l-14 -26 M-2 -118 l16 -24" stroke="#c8a860" stroke-width="7"/>'
+                + ''.join(f'<path d="M{-50 + i * 50} {_f(-140 - (ts * 40 + i * 30) % 60)} q12 -14 0 -28 q-12 -14 0 -28" stroke="#7a9a5a" stroke-width="5" fill="none" opacity=".7"/>' for i in range(3)) + '</g>')
     if k == 'can_don':   # 11/12: CÂN ĐÒN – đòn gỗ treo dây giữa, đầu trái móc rọ lợn, đầu phải quả cân đung đưa
         a = 3 * math.sin(ts * 1.6)
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M0 -330 V-260" stroke="#6a4a2a" stroke-width="6"/>'
