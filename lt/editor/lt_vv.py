@@ -257,6 +257,35 @@ def icon(k, x, y, s, ts):
                 f'<ellipse cx="-190" cy="-96" rx="52" ry="34" fill="#f0b8b0" stroke="{K}" stroke-width="5"/><circle cx="-150" cy="-104" r="4" fill="{K}"/>'
                 + ''.join(f'<path d="M{-250 + i * 30} -180 Q{-256 + i * 30} -110 {-246 + i * 30} -40" fill="none" stroke="#b8944a" stroke-width="5"/>' for i in range(5))
                 + f'<path d="M150 -252 V-190" stroke="#6a4a2a" stroke-width="4"/><path d="M128 -190 h44 l8 40 h-60 Z" fill="#6a6a70" stroke="{K}" stroke-width="5"/></g></g>')
+    if k == 'trau_cau':   # 12/12 (lượt 00:23): MÂM TRẦU CAU – mâm gỗ sơn đỏ, lá trầu xếp quạt, buồng cau xanh, phủ khăn đỏ một góc, buộc lạt đỏ
+        b = 2 * math.sin(ts * 1.5)
+        leaves = ''.join(f'<path d="M0 -60 Q{-40 + i * 20} -150 {-10 + i * 18} -190 Q{30 + i * 16} -150 0 -60 Z" fill="{("#4a9a3a", "#5aaa48")[i % 2]}" stroke="{K}" stroke-width="4" transform="rotate({-50 + i * 20} 0 -60) translate(-60 0)"/>' for i in range(6))
+        nuts = ''.join(f'<ellipse cx="{40 + (i % 4) * 30}" cy="{-90 - (i // 4) * 30 + b}" rx="17" ry="20" fill="#6ab04a" stroke="{K}" stroke-width="4"/>' for i in range(8))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="14" rx="190" ry="16" fill="#00000030"/>'
+                f'<path d="M-180 -40 L180 -40 L160 0 L-160 0 Z" fill="#a82a22" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-150 0 v18 M150 0 v18" stroke="{K}" stroke-width="10"/>{leaves}{nuts}'
+                f'<path d="M30 -150 Q100 -170 170 -150" stroke="#3a7a2a" stroke-width="6" fill="none"/>'
+                f'<path d="M-180 -40 Q-150 -90 -90 -60 L-120 -40 Z" fill="#d8342a" stroke="{K}" stroke-width="4"/>'
+                f'<path d="M-130 -40 Q-60 -110 0 -40 M-60 -40 Q30 -100 100 -40" stroke="#e8483a" stroke-width="6" fill="none"/></g>')
+    if k == 'khung_cui':   # 12/12: KHUNG CỬI gỗ – 2 cột, xà trên/dưới, sợi dọc căng, tấm vải dệt dài dần, con thoi chạy qua lại
+        w = 40 + 90 * ((ts * 0.25) % 1)
+        tx = 120 * math.sin(ts * 3)
+        warp = ''.join(f'<path d="M{-140 + i * 20} -300 V-60" stroke="#e8dcc0" stroke-width="3"/>' for i in range(15))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="10" rx="200" ry="16" fill="#00000030"/>'
+                f'<path d="M-170 0 V-340 M170 0 V-340" stroke="#7a5230" stroke-width="20" stroke-linecap="round"/>'
+                f'<path d="M-180 -310 H180 M-180 -60 H180" stroke="#8a6238" stroke-width="16" stroke-linecap="round"/>{warp}'
+                f'<rect x="-145" y="{_f(-60 - w)}" width="290" height="{_f(w)}" fill="#3a5a8a" stroke="{K}" stroke-width="4"/>'
+                + ''.join(f'<path d="M-145 {_f(-66 - j * 12)} H145" stroke="#5a7aaa" stroke-width="3"/>' for j in range(int(w // 12)))
+                + f'<g transform="translate({_f(tx)} {_f(-66 - w)})"><path d="M-36 0 Q0 -14 36 0 Q0 14 -36 0 Z" fill="#c8944a" stroke="{K}" stroke-width="4"/></g>'
+                f'<path d="M-200 -20 H200" stroke="#6a4a2a" stroke-width="12"/></g>')
+    if k == 'chum':   # 12/12: CHUM NƯỚC sành nâu, miệng loe, nước gợn, gáo dừa vắt miệng chum
+        g = 4 * math.sin(ts * 2.4)
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="8" rx="130" ry="14" fill="#00000030"/>'
+                f'<path d="M-80 -250 Q-150 -170 -120 -60 Q-100 0 0 4 Q100 0 120 -60 Q150 -170 80 -250 Z" fill="#8a5a3a" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-110 -150 Q0 -130 110 -150" stroke="#6a4028" stroke-width="5" fill="none"/>'
+                f'<ellipse cx="0" cy="-252" rx="92" ry="20" fill="#5a3a24" stroke="{K}" stroke-width="6"/>'
+                f'<ellipse cx="0" cy="-250" rx="78" ry="13" fill="#6aaad0"/><path d="M-50 {_f(-250 + g / 2)} q25 -6 50 0 q25 6 50 0" stroke="#d8f0ff" stroke-width="3" fill="none"/>'
+                f'<path d="M40 -262 L130 -300" stroke="#6a4a2a" stroke-width="8" stroke-linecap="round"/><path d="M20 -262 a26 18 0 0 0 52 0 Z" fill="#7a5030" stroke="{K}" stroke-width="4"/></g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
