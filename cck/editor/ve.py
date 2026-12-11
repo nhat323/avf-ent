@@ -1769,3 +1769,212 @@ BGS.update({'doi_thong': bg_doi_thong, 'vuon_che': bg_vuon_che, 'nha_tro_ngoai':
 ALIAS.update({'doi_thong_dem': ('doi_thong', {'tod': 'dem'}), 'vuon_che_dem': ('vuon_che', {'tod': 'dem'})})
 LIGHT_BG.update({'doi_thong': (860, 520, 'sun'), 'vuon_che': (180, 470, 'sun'), 'nha_tro_ngoai': (900, 200, 'sun')})
 INSERTS.update({'so_do': ins_so_do, 'bien_ban': ins_bien_ban, 'o_to': ins_o_to, 'gieng': ins_gieng})
+
+
+# ---- 12/12/2026: vụ "Hai thùng xốp trước nghĩa trang" (Lái Thiêu, Bình Dương 12/2008) – nghĩa trang người Hoa, xe tải nhỏ,
+#      thùng xốp dán băng keo, camera trạm thu phí, giấy vay nợ
+def thung_xop(ctx, x, y, s=1.0, tilt=0.0):
+    """Thùng xốp trắng lớn, nắp dán kín băng keo nâu – không thấy bên trong."""
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s)
+    poly(ctx, [(-120, 0), (-120, -150), (-90, -180), (130, -180), (130, -30), (100, 0)], (236, 236, 230), OUT, 4)
+    poly(ctx, [(-120, -150), (-90, -180), (130, -180), (100, -150)], (246, 246, 242), OUT, 3)
+    poly(ctx, [(100, -150), (130, -180), (130, -30), (100, 0)], (206, 206, 200), OUT, 3)
+    rnd = random.Random(int(x) + 3)
+    for _ in range(26):
+        circ(ctx, rnd.uniform(-110, 90), rnd.uniform(-140, -10), 2.2, (214, 214, 206), None)
+    for xx in (-20,):
+        box(ctx, xx - 16, -182, 32, 184, (176, 132, 70), None)
+    box(ctx, -122, -158, 224, 20, (176, 132, 70), None)
+    ctx.restore()
+
+
+def xe_tai(ctx, x, y, s=1.0, face=1, col=(226, 228, 226), load=0):
+    """Xe tải nhỏ (nửa tấn) màu trắng, cabin kính tối – không thấy người; thùng lửng, load = số thùng xốp trên thùng."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s)
+    # thùng hàng lửng
+    box(ctx, -330, -150, 400, 110, (180, 184, 186))
+    for q in range(5):
+        line(ctx, -330 + q * 80, -150, -330 + q * 80, -40, (140, 144, 148), 3)
+    for i in range(load):
+        thung_xop(ctx, -250 + i * 170, -150, 0.62)
+    # cabin
+    poly(ctx, [(80, -40), (80, -250), (200, -250), (280, -150), (300, -150), (300, -40)], col)
+    poly(ctx, [(104, -228), (190, -228), (256, -152), (104, -152)], (30, 36, 46), OUT, 3)
+    line(ctx, 80, -120, 300, -120, (170, 170, 170), 3)
+    box(ctx, 286, -120, 18, 24, (255, 236, 170), None)
+    box(ctx, -340, -100, 14, 30, (200, 50, 40), None)
+    box(ctx, -60, -40, 140, 14, (60, 60, 64), None)
+    for wx in (-230, 200):
+        circ(ctx, wx, -36, 42, (26, 26, 28)); circ(ctx, wx, -36, 16, (140, 140, 144))
+    ctx.restore()
+
+
+def bg_nghia_trang(ctx, t, o):
+    """Lề đường tỉnh lộ trước cổng nghĩa trang người Hoa ở Lái Thiêu: cổng tam quan mái ngói xanh, mộ đá tròn bậc thang,
+    cây dầu/me tây, quán nước nhỏ mái bạt bên lề. opts tod chieu|dusk|dem|sang; boxes (2 thùng xốp bên lề), bx;
+    truck (xe tải nhỏ), tx, tface; tape (dây phong tỏa); stall (quán nước, mặc định True)."""
+    tod = o.get('tod', 'chieu')
+    sky = {'chieu': (172, 136, 112), 'dusk': (120, 92, 96), 'dem': (22, 28, 40), 'sang': (160, 162, 156)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1400, tuple(v * 0.6 for v in sky), sky)
+    if tod in ('chieu', 'dusk'):
+        circ(ctx, 880, 470, 60, (244, 190, 140) if tod == 'chieu' else (210, 120, 100), None)
+    dim = 0.5 if tod == 'dem' else 1.0
+    # đồi mộ phía sau: các ngôi mộ đá hình móng ngựa xếp bậc
+    ctx.move_to(-400, 760); ctx.curve_to(200, 640, 700, 660, 1480, 720); ctx.line_to(1480, 980); ctx.line_to(-400, 980); ctx.close_path()
+    setc(ctx, tuple(c * dim for c in (92, 104, 84))); ctx.fill()
+    rnd = random.Random(21)
+    for row in range(3):
+        for k in range(8):
+            mx = -320 + k * 210 + (row % 2) * 100 + rnd.uniform(-20, 20)
+            my = 740 + row * 70
+            sc = 0.55 + row * 0.12
+            ctx.save(); ctx.translate(mx, my); ctx.scale(sc, sc)
+            ctx.new_sub_path(); ctx.arc(0, 0, 90, math.pi, 2 * math.pi); ctx.close_path()
+            fs(ctx, tuple(c * dim for c in (170, 168, 158)), OUT, 3)
+            box(ctx, -26, -70, 52, 70, tuple(c * dim for c in (120, 120, 116)), OUT, 2)
+            ctx.restore()
+    for (px, ph) in ((-120, 560), (1060, 620)):
+        box(ctx, px - 14, 980 - ph, 28, ph, (70, 56, 44))
+        for q in range(4):
+            circ(ctx, px + (q - 1.5) * 70, 980 - ph + 30 - (q % 2) * 50, 110, tuple(c * dim for c in (50, 76, 58)), OUT, 3)
+    # cổng tam quan
+    gx = o.get('gx', 560)
+    for cx_, w_, h_ in ((gx - 230, 110, 230), (gx + 230, 110, 230)):
+        box(ctx, cx_ - w_ / 2, 960 - h_, w_, h_, tuple(c * dim for c in (196, 186, 160)))
+        poly(ctx, [(cx_ - 80, 960 - h_), (cx_, 960 - h_ - 50), (cx_ + 80, 960 - h_)], tuple(c * dim for c in (52, 110, 100)))
+    for px in (gx - 150, gx + 150):
+        box(ctx, px - 20, 600, 40, 360, tuple(c * dim for c in (168, 46, 40)), OUT, 4)
+    box(ctx, gx - 200, 570, 400, 70, tuple(c * dim for c in (196, 186, 160)))
+    box(ctx, gx - 120, 584, 240, 42, tuple(c * dim for c in (150, 36, 34)), OUT, 3)
+    for q in range(3):
+        circ(ctx, gx - 70 + q * 70, 605, 9, tuple(c * dim for c in (226, 190, 90)), None)
+    poly(ctx, [(gx - 270, 575), (gx - 200, 500), (gx + 200, 500), (gx + 270, 575)], tuple(c * dim for c in (52, 110, 100)))
+    for q in range(10):
+        line(ctx, gx - 250 + q * 50, 570, gx - 190 + q * 42, 505, tuple(c * dim for c in (36, 84, 76)), 3)
+    poly(ctx, [(gx - 290, 520), (gx - 250, 500), (gx - 250, 515)], tuple(c * dim for c in (52, 110, 100)))
+    poly(ctx, [(gx + 290, 520), (gx + 250, 500), (gx + 250, 515)], tuple(c * dim for c in (52, 110, 100)))
+    # quán nước nhỏ bên lề
+    if o.get('stall', True):
+        sx = o.get('sx', -60)
+        poly(ctx, [(sx - 150, 780), (sx + 170, 760), (sx + 190, 820), (sx - 160, 840)], (176, 60, 50))
+        for q in range(2):
+            line(ctx, sx - 130 + q * 290, 830, sx - 130 + q * 290, 1000, (60, 60, 64), 6)
+        box(ctx, sx - 110, 900, 230, 90, (130, 100, 70))
+        for q in range(5):
+            box(ctx, sx - 96 + q * 42, 860, 26, 40, ((220, 190, 90), (90, 150, 90), (200, 80, 60))[q % 3], OUT, 2)
+    # đường nhựa
+    vgrad(ctx, -400, 980, 1880, 960, tuple(c * dim for c in (88, 86, 84)), (22, 22, 24))
+    box(ctx, -400, 980, 1880, 26, tuple(c * dim for c in (150, 140, 120)), OUT, 3)
+    for k in range(-2, 9):
+        box(ctx, k * 240, 1320, 120, 12, (210, 200, 160), None)
+    if o.get('boxes'):
+        bx = o.get('bx', 820)
+        thung_xop(ctx, bx - 110, 1110, 0.9, -0.03)
+        thung_xop(ctx, bx + 110, 1116, 0.9, 0.04)
+    if o.get('truck'):
+        xe_tai(ctx, o.get('tx', 300), 1250, 0.95, o.get('tface', 1), load=o.get('load', 0))
+    if o.get('tape'):
+        for k in range(3):
+            line(ctx, -100, 1020 + k * 6, 1180, 1060 + k * 6, (220, 190, 40), 10)
+            line(ctx, -100, 1020 + k * 6, 1180, 1060 + k * 6, OUT, 2, 0.5)
+    if tod == 'dem':
+        circ(ctx, 980, 380, 16, (255, 220, 150), None)
+        setc(ctx, (10, 14, 24), 0.32); ctx.rectangle(-400, -400, 1880, 2700); ctx.fill()
+
+
+def bg_tram_thu_phi(ctx, t, o):
+    """Trạm thu phí trên quốc lộ lúc chiều tối: mái trạm dài, các cabin thu phí, barie sọc, cột camera, biển số làn.
+    opts truck (xe tải nhỏ đi qua làn), tx, move (xe chạy), tod chieu|dem."""
+    tod = o.get('tod', 'chieu')
+    sky = {'chieu': (160, 126, 108), 'dem': (24, 30, 44)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1400, tuple(v * 0.6 for v in sky), sky)
+    for k in range(10):
+        tree(ctx, -300 + k * 190, 880, 0.7, (46, 70, 56))
+    # mái trạm
+    box(ctx, -300, 420, 1680, 120, (210, 206, 196))
+    box(ctx, -300, 420, 1680, 34, (30, 90, 150), None)
+    for q in range(4):
+        box(ctx, -120 + q * 380, 480, 220, 46, (30, 30, 34), OUT, 3)
+        box(ctx, -40 + q * 380, 490, 60, 26, (90, 220, 120) if q != 1 else (230, 60, 50), None)
+    for q in range(5):
+        box(ctx, -210 + q * 380, 540, 40, 420, (150, 150, 148), OUT, 3)
+    for q in range(4):
+        cx_ = -100 + q * 380
+        box(ctx, cx_, 720, 150, 240, (196, 200, 204), OUT, 4)
+        box(ctx, cx_ + 20, 750, 110, 90, (40, 50, 60), OUT, 3)
+        box(ctx, cx_ + 150, 860, 200, 18, (240, 240, 236), OUT, 2)
+        for z in range(4):
+            box(ctx, cx_ + 160 + z * 48, 860, 24, 18, (210, 40, 36), None)
+    # cột camera
+    line(ctx, 1000, 960, 1000, 600, (50, 50, 54), 10)
+    line(ctx, 1000, 610, 900, 600, (50, 50, 54), 8)
+    box(ctx, 840, 584, 80, 40, (40, 40, 44), OUT, 3)
+    circ(ctx, 845, 604, 10, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    vgrad(ctx, -400, 960, 1880, 960, (88, 88, 90), (22, 22, 24))
+    for k in range(-2, 9):
+        box(ctx, k * 240, 1320, 120, 12, (210, 200, 160), None)
+    if o.get('truck'):
+        tx = o.get('tx', 560)
+        if o.get('move'):
+            tx = 1300 - (1300 - tx) * ease(min(1.0, t / 2.5))
+        xe_tai(ctx, tx, 1240, 0.95, -1, load=o.get('load', 2))
+    if tod == 'dem':
+        setc(ctx, (10, 14, 24), 0.3); ctx.rectangle(-400, -400, 1880, 2700); ctx.fill()
+
+
+def ins_thung_xop(ctx, t, o):
+    """Cận hai thùng xốp trắng dán kín băng keo đặt sát lề đường (không thấy bên trong)."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, 900, 1880, 700, (80, 78, 74), (26, 26, 28))
+    box(ctx, -400, 900, 1880, 22, (150, 140, 120), OUT, 3)
+    n = o.get('n', 2)
+    if n == 1:
+        thung_xop(ctx, 540, 1040, 1.9, 0.0)
+    else:
+        thung_xop(ctx, 330, 1040, 1.5, -0.04)
+        thung_xop(ctx, 760, 1050, 1.5, 0.05)
+
+
+def ins_cam_thu_phi(ctx, t, o):
+    """Màn hình camera trạm thu phí: khung hình xám, đuôi xe tải nhỏ trong làn, khung nhận dạng biển số."""
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    rr(ctx, -440, -380, 880, 640, 26); fs(ctx, (26, 28, 32), OUT, 7)
+    rr(ctx, -410, -350, 820, 520, 10); fs(ctx, (52, 56, 58), None)
+    vgrad(ctx, -410, -350, 820, 240, (70, 74, 76), (52, 56, 58))
+    poly(ctx, [(-410, 170), (-120, -110), (120, -110), (410, 170)], (82, 84, 86), None)
+    for q in range(3):
+        line(ctx, 0, -100 + q * 80, 0, -60 + q * 80, (200, 200, 190), 6)
+    # đuôi xe tải nhìn từ sau
+    box(ctx, -150, -150, 300, 230, (190, 192, 190), OUT, 5)
+    for q in range(4):
+        line(ctx, -150, -110 + q * 48, 150, -110 + q * 48, (150, 152, 152), 3)
+    box(ctx, -150, 80, 300, 40, (60, 60, 64), OUT, 3)
+    box(ctx, -170, 60, 30, 24, (200, 50, 40), None); box(ctx, 140, 60, 30, 24, (200, 50, 40), None)
+    box(ctx, -70, 36, 140, 42, (236, 236, 228), OUT, 3)
+    if o.get('frame', True) and t > 0.5:
+        k = min(1.0, (t - 0.5) / 0.4)
+        setc(ctx, (90, 230, 120), k); ctx.set_line_width(5); ctx.rectangle(-90, 22, 180, 70); ctx.stroke()
+    # scanline
+    yy = -350 + (t * 260) % 520
+    line(ctx, -410, yy, 410, yy, (150, 220, 200), 3, 0.3)
+    circ(ctx, 380, -324, 10, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    ctx.restore()
+
+
+def ins_giay_no(ctx, t, o):
+    """Tờ giấy nhận nợ viết tay trên bàn, có chữ ký và con dấu công chứng mờ – chữ do lớp chữ vẽ."""
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 790); ctx.rotate(-0.05)
+    box(ctx, -300, -400, 600, 800, (236, 230, 214), OUT, 4)
+    for q in range(9):
+        line(ctx, -240, -170 + q * 52, 240 - (q % 3) * 50, -170 + q * 52, (110, 110, 140), 4)
+    ctx.move_to(60, 300); ctx.curve_to(100, 250, 140, 330, 200, 280); setc(ctx, (30, 40, 120)); ctx.set_line_width(4); ctx.stroke()
+    ctx.new_sub_path(); ctx.arc(-160, 300, 66, 0, 6.3); setc(ctx, (190, 50, 50), 0.6); ctx.set_line_width(6); ctx.stroke()
+    ctx.restore()
+
+
+BGS.update({'nghia_trang': bg_nghia_trang, 'tram_thu_phi': bg_tram_thu_phi})
+ALIAS.update({'nghia_trang_dem': ('nghia_trang', {'tod': 'dem'})})
+LIGHT_BG.update({'nghia_trang': (880, 470, 'sun'), 'tram_thu_phi': (845, 604, 'lamp')})
+INSERTS.update({'thung_xop': ins_thung_xop, 'cam_thu_phi': ins_cam_thu_phi, 'giay_no': ins_giay_no})
