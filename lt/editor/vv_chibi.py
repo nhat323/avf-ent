@@ -126,8 +126,13 @@ DO = {
     'noi': f'<g transform="translate(78 -160)"><path d="M-40 -20 Q-46 30 0 34 Q46 30 40 -20 Z" fill="#6a4a3a" stroke="{K}" stroke-width="5"/>'
            f'<ellipse cx="0" cy="-20" rx="42" ry="11" fill="#efe4c8" stroke="{K}" stroke-width="4"/>'
            f'<path d="M-16 -34 q-8 -16 0 -30 M14 -34 q8 -16 0 -30" stroke="#bbb" stroke-width="4" fill="none" opacity=".8"/></g>',
-    'thung': f'<g transform="translate(76 -160)"><ellipse rx="30" ry="22" fill="none" stroke="#c8a060" stroke-width="9"/>'
-             f'<ellipse rx="18" ry="13" fill="none" stroke="#b08848" stroke-width="7"/><path d="M26 10 q20 30 6 60" stroke="#c8a060" stroke-width="7" fill="none"/></g>',
+    # 12/12 (lượt 10:23): vẽ lại THÚNG TRE (bản cũ trông như cuộn dây) – lòng thúng nông, nan đan chéo, vành tre to, gạo/cám trắng ngà trong lòng
+    'thung': f'<g transform="translate(78 -164)"><path d="M-44 -8 Q-40 30 0 34 Q40 30 44 -8 Z" fill="#c8a060" stroke="{K}" stroke-width="5"/>'
+             + ''.join(f'<path d="M{-36 + i * 12} -6 L{-28 + i * 12} 28" stroke="#9a7a3a" stroke-width="3"/>' for i in range(6))
+             + ''.join(f'<path d="M{36 - i * 12} -6 L{28 - i * 12} 28" stroke="#a8884a" stroke-width="3"/>' for i in range(6))
+             + f'<ellipse cx="0" cy="-8" rx="44" ry="11" fill="#f0e6c8" stroke="{K}" stroke-width="5"/>'
+             f'<path d="M-30 -10 q8 -6 16 0 M2 -12 q8 -5 16 0" stroke="#d8c8a0" stroke-width="3" fill="none"/>'
+             f'<ellipse cx="0" cy="-8" rx="46" ry="12" fill="none" stroke="#8a6a2a" stroke-width="5"/></g>',
     # 05/12 (Liên Thiên XK T6): lá thư (phong bì có tem + dấu bưu điện) và ống tre tiết kiệm có khe bỏ tiền
     'thu': f'<g transform="translate(80 -178) rotate(-8)"><rect x="-38" y="-26" width="76" height="52" rx="3" fill="#f4ecd6" stroke="{K}" stroke-width="5"/>'
            f'<path d="M-38 -26 L0 4 L38 -26" fill="none" stroke="{K}" stroke-width="4"/><rect x="18" y="-20" width="14" height="16" fill="#c8503a" stroke="{K}" stroke-width="2"/>'
@@ -312,8 +317,25 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh'):
         o.append(sky(ts, night))
+    if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
+        o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
+                 f'<rect x="250" y="190" width="520" height="{H0 - 190}" fill="#e8dcc4" stroke="{K}" stroke-width="6"/>'
+                 f'<path d="M220 200 L510 110 L800 200 Z" fill="#a8503a" stroke="{K}" stroke-width="6"/>'
+                 + ''.join(f'<path d="M{260 + i * 36} {200 - (i if i < 8 else 15 - i) * 10} L{250 + i * 36} 200" stroke="#8a3a2a" stroke-width="3"/>' for i in range(15))
+                 + f'<rect x="420" y="290" width="180" height="{H0 - 290}" fill="#7a5232" stroke="{K}" stroke-width="6"/>'
+                 f'<path d="M510 290 V{H0} M430 330 H590 M430 400 H590" stroke="#5a3a22" stroke-width="5"/>'
+                 f'<rect x="410" y="220" width="200" height="46" fill="#f4e2b8" stroke="{K}" stroke-width="4"/>'
+                 f'<text x="510" y="254" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="32" fill="#6a1e14">KHO THÓC</text>'
+                 f'<path d="M270 {H0 - 10} H400 M620 {H0 - 10} H750" stroke="#b8a888" stroke-width="8"/>')
+        for x0 in (-30, 830):   # lều chợ mái rạ hai bên
+            o.append(f'<path d="M{x0} 300 L{x0 + 110} 250 L{x0 + 220} 300 Z" fill="#c9a25a" stroke="{K}" stroke-width="5"/>'
+                     f'<path d="M{x0 + 20} 300 V{H0} M{x0 + 200} 300 V{H0}" stroke="#7a5a2a" stroke-width="10"/>'
+                     f'<rect x="{x0 + 10}" y="{H0 - 70}" width="200" height="16" fill="#8a6238" stroke="{K}" stroke-width="4"/>'
+                     f'<ellipse cx="{x0 + 70}" cy="{H0 - 78}" rx="34" ry="12" fill="#6ab04a" stroke="{K}" stroke-width="3"/>'
+                     f'<ellipse cx="{x0 + 150}" cy="{H0 - 78}" rx="34" ry="12" fill="#e8d8a8" stroke="{K}" stroke-width="3"/>')
+        for i in range(5): o.append(f'<path d="M{100 + i * 200} {H0 + 60 + (i % 2) * 90} q30 -8 60 0" stroke="#b89a6a" stroke-width="5" fill="none"/>')
     if base == 'lang':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#e2c898" stroke="{K}" stroke-width="3"/>')
         o.append(thatch_house(80, H0 + 10)); o.append(fence(440, PW, H0 + 10)); o.append(bamboo(930, H0, 1.0, ts))
@@ -502,7 +524,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh')
 
 
 def _bird(x, y, ts, i):
@@ -538,7 +560,8 @@ def life(base, night, ts):
     if base in OUTDOOR:
         for i in range(6):
             q = (ts * .12 + i / 6) % 1
-            o.append(_leaf((i * 173 + 60) % PW + 40 * math.sin(ts * 1.6 + i), 40 + q * (PH - 40), ts * 90 + i * 40, '#c8a23a' if i % 2 else '#7aa84a'))
+            o.append(_leaf((i * 173 + 60) % PW + 40 * math.sin(ts * 1.6 + i), 40 + q * (PH - 110),   # 12/12: lá dừng trên y PH-70 – lá rơi chạm dải mép dưới bị kéo dãn thành VỆT CỌC DỌC (lỗi 'leu' cũ)
+                               ts * 90 + i * 40, '#c8a23a' if i % 2 else '#7aa84a'))
         for x in range(30, PW, 110):
             if base == 'leu' and x < 390: continue   # 10/12: không vẽ cỏ lay đè lên túp lều rạ (x≈30–350)
             o.append(_tuft(x + (x * 37) % 40, 500 + (x * 13) % 60, ts, .9))

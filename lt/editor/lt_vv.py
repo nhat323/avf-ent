@@ -286,6 +286,26 @@ def icon(k, x, y, s, ts):
                 f'<ellipse cx="0" cy="-252" rx="92" ry="20" fill="#5a3a24" stroke="{K}" stroke-width="6"/>'
                 f'<ellipse cx="0" cy="-250" rx="78" ry="13" fill="#6aaad0"/><path d="M-50 {_f(-250 + g / 2)} q25 -6 50 0 q25 6 50 0" stroke="#d8f0ff" stroke-width="3" fill="none"/>'
                 f'<path d="M40 -262 L130 -300" stroke="#6a4a2a" stroke-width="8" stroke-linecap="round"/><path d="M20 -262 a26 18 0 0 0 52 0 Z" fill="#7a5030" stroke="{K}" stroke-width="4"/></g>')
+    if k == 'xe_thoc':   # 12/12 (lượt 10:23, Vợ nhặt): XE BÒ chở BAO THÓC – sàn gỗ, 2 bánh gỗ to có nan quay, 4 bao tải buộc miệng, càng xe chĩa trái
+        r = 4 * math.sin(ts * 1.2)
+        spokes = ''.join(f'<path d="M0 0 L{_f(62 * math.cos(math.radians(r + i * 45)))} {_f(62 * math.sin(math.radians(r + i * 45)))}" stroke="#6a4a2a" stroke-width="6"/>' for i in range(8))
+        bags = ''.join(f'<path d="M{-150 + i * 76} -110 Q{-156 + i * 76} -190 {-118 + i * 76} -196 Q{-80 + i * 76} -190 {-86 + i * 76} -110 Z" fill="#d8c08a" stroke="{K}" stroke-width="5"/>'
+                       f'<path d="M{-128 + i * 76} -196 l10 -16 l10 16" fill="#c8ac6a" stroke="{K}" stroke-width="4"/>' for i in range(4))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="6" rx="210" ry="14" fill="#00000030"/>'
+                f'<path d="M-170 -110 H170 V-80 H-170 Z" fill="#9a6a3a" stroke="{K}" stroke-width="6"/>{bags}'
+                f'<path d="M-170 -96 L-330 -70" stroke="#7a5230" stroke-width="12" stroke-linecap="round"/>'
+                f'<path d="M-170 -84 L-330 -56" stroke="#7a5230" stroke-width="10" stroke-linecap="round"/>'
+                f'<g transform="translate(0 -62)"><circle r="64" fill="none" stroke="#5a3a1e" stroke-width="12"/>{spokes}<circle r="12" fill="#5a3a1e" stroke="{K}" stroke-width="3"/></g></g>')
+    if k == 'banh_duc':   # 12/12 (lượt 10:23, Vợ nhặt): BỐN BÁT BÁNH ĐÚC trên mẹt tre – bánh trắng ngà, nước mắm, hơi nóng bốc lên
+        st = ''.join(f'<path d="M{-120 + i * 80} -40 q{_f(-8 + 4 * math.sin(ts * 2 + i))} -20 0 -40 q{_f(8 + 4 * math.sin(ts * 2 + i))} -18 0 -36" stroke="#e8e4dc" stroke-width="5" fill="none" opacity=".8"/>' for i in range(4))
+        bowls = ''.join(f'<g transform="translate({-120 + i * 80} 0)"><path d="M-34 -24 H34 Q30 10 0 12 Q-30 10 -34 -24 Z" fill="#f1ece0" stroke="{K}" stroke-width="4"/>'
+                        f'<ellipse cx="0" cy="-24" rx="34" ry="9" fill="#e6dcc0" stroke="{K}" stroke-width="3"/><path d="M-14 -26 h10 M4 -24 h12" stroke="#b8a070" stroke-width="3"/></g>' for i in range(4))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="22" rx="200" ry="26" fill="#b8944a" stroke="{K}" stroke-width="5"/>'
+                f'<ellipse cx="0" cy="18" rx="180" ry="18" fill="none" stroke="#9a7838" stroke-width="3"/>{st}{bowls}</g>')
+    if k == 'thung_con':   # 12/12 (lượt 10:23): THÚNG CON đặt dưới đất (dùng chung hình đồ cầm tay 'thung' đã vẽ lại), có hai hào dầu đựng trong chai
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s * 2.2)}) translate(-78 164)">{V.DO["thung"]}</g>'
+                f'<g transform="translate({_f(x + 120 * s)} {_f(y)}) scale({_f(s)})"><path d="M-16 0 V-60 Q-16 -76 -6 -82 V-100 H6 V-82 Q16 -76 16 -60 V0 Z" fill="#c8a85a" opacity=".85" stroke="{K}" stroke-width="4"/>'
+                f'<rect x="-8" y="-112" width="16" height="12" fill="#8a5a2a" stroke="{K}" stroke-width="3"/></g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
