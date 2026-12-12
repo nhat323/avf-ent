@@ -1978,3 +1978,187 @@ BGS.update({'nghia_trang': bg_nghia_trang, 'tram_thu_phi': bg_tram_thu_phi})
 ALIAS.update({'nghia_trang_dem': ('nghia_trang', {'tod': 'dem'})})
 LIGHT_BG.update({'nghia_trang': (880, 470, 'sun'), 'tram_thu_phi': (845, 604, 'lamp')})
 INSERTS.update({'thung_xop': ins_thung_xop, 'cam_thu_phi': ins_cam_thu_phi, 'giay_no': ins_giay_no})
+
+
+# ---- 13/12/2026: vụ "Lái đò sông Phó Đáy" (Vĩnh Phúc 2007–2010) – sông miền Bắc, bến đò làng, đò gỗ, tàu hút cát, bãi cát,
+#      đầu ống hút, bát hương ở bến
+def do_go(ctx, x, y, s=1.0, face=1, pole=True, t=0.0, bike=False):
+    """Đò gỗ dài chở người + xe máy qua sông (người do cast vẽ); sàn đò ở y."""
+    ctx.save(); ctx.translate(x, y + 4 * math.sin(t * 1.3)); ctx.scale(s * face, s)
+    poly(ctx, [(-340, 0), (340, 0), (400, -40), (310, 60), (-310, 60), (-400, -40)], (92, 66, 46))
+    poly(ctx, [(-340, 0), (340, 0), (318, 22), (-318, 22)], (128, 96, 64), OUT, 3)
+    for q in range(7):
+        line(ctx, -300 + q * 100, 2, -300 + q * 100, 20, (84, 60, 40), 3)
+    line(ctx, -330, 40, 330, 40, (70, 50, 34), 3)
+    if bike:
+        motorbike(ctx, -120, 0, 0.8, (170, 40, 46))
+    if pole:
+        line(ctx, 300, 0, 470, -360, (126, 100, 62), 7)
+    ctx.restore()
+    for q in range(3):  # gợn nước quanh mạn
+        ctx.new_sub_path(); ctx.save(); ctx.translate(x, y + 66); ctx.scale(1, 0.12)
+        ctx.arc(0, 0, 420 * s + q * 50 + (t * 40) % 50, 0, 2 * math.pi); ctx.restore()
+        setc(ctx, (170, 180, 186), 0.22); ctx.set_line_width(3); ctx.stroke()
+
+
+def tau_hut_cat(ctx, x, y, s=1.0, t=0.0, clog=False):
+    """Tàu hút cát vỏ sắt: thân sà lan, cabin, cần cẩu, ống hút đen thả xuống nước; clog=True: máy dừng, ống nhấc lên."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    poly(ctx, [(-360, -60), (360, -60), (330, 30), (-330, 30)], (70, 74, 78))
+    box(ctx, -360, -80, 720, 22, (150, 60, 40), OUT, 3)
+    box(ctx, 120, -240, 190, 160, (186, 186, 178))
+    box(ctx, 146, -214, 60, 50, (40, 50, 60), OUT, 3); box(ctx, 226, -214, 60, 50, (40, 50, 60), OUT, 3)
+    poly(ctx, [(100, -240), (330, -240), (310, -270), (120, -270)], (60, 90, 120))
+    box(ctx, -200, -170, 120, 90, (90, 96, 100))  # máy bơm
+    if not clog:
+        for q in range(3):
+            circ(ctx, -150 + 18 * q, -200 - ((t * 60 + q * 30) % 90), 14 + q * 3, (120, 120, 124), None)
+    line(ctx, -140, -170, -330, -400, (60, 60, 64), 10)  # cần
+    end = (-430, 40) if not clog else (-470, -120)
+    ctx.move_to(-330, -400); ctx.curve_to(-420, -360, -440, -200, end[0], end[1])
+    setc(ctx, (24, 24, 26)); ctx.set_line_width(22); ctx.stroke()
+    ctx.move_to(-80, -110); ctx.curve_to(-60, -40, 40, -30, 80, -70)
+    setc(ctx, (24, 24, 26)); ctx.set_line_width(18); ctx.stroke()
+    ctx.restore()
+
+
+def bg_song_bac(ctx, t, o):
+    """Sông Phó Đáy (trung du miền Bắc): núi xa, lũy tre và mái ngói làng bên kia, mặt sông rộng, bờ đất gần.
+    opts tod ngay|chieu|dusk|dem; ben (bến đò: dốc đất, cọc buộc, quán lá, bụi tre – bên trái); ferry (đò gỗ), fx, ffrom, fbike,
+    fpole; sandbar (bãi cát vàng ven sông bên phải), dredger (tàu hút cát), dx, clog; tape (dây phong tỏa trên bãi cát);
+    incense (bát hương nhỏ ở bến, khói); village (mặc định True)."""
+    tod = o.get('tod', 'ngay')
+    sky = {'ngay': (150, 164, 170), 'chieu': (172, 140, 116), 'dusk': (112, 88, 98), 'dem': (22, 28, 42)}[tod]
+    dim = 0.45 if tod == 'dem' else (0.8 if tod == 'dusk' else 1.0)
+    vgrad(ctx, -400, -400, 1880, 1100, tuple(v * 0.6 for v in sky), sky)
+    if tod in ('chieu', 'dusk'):
+        circ(ctx, 820, 520, 56, (240, 186, 136) if tod == 'chieu' else (206, 118, 100), None)
+    # dãy núi xa
+    ctx.move_to(-400, 640)
+    for x in range(-400, 1520, 40):
+        ctx.line_to(x, 560 - 70 * math.sin(x / 260.0) - 30 * math.sin(x / 90.0))
+    ctx.line_to(1480, 700); ctx.line_to(-400, 700); ctx.close_path()
+    setc(ctx, tuple(c * dim for c in (88, 100, 108))); ctx.fill()
+    # bờ bên kia: lũy tre + mái ngói
+    ctx.move_to(-400, 700); ctx.line_to(1480, 690); ctx.line_to(1480, 740); ctx.line_to(-400, 745); ctx.close_path()
+    setc(ctx, tuple(c * dim for c in (70, 84, 60))); ctx.fill()
+    rnd = random.Random(31)
+    if o.get('village', True):
+        for k in range(7):
+            hx = -300 + k * 240 + rnd.uniform(-30, 30)
+            box(ctx, hx - 50, 668, 100, 50, tuple(c * dim for c in (186, 176, 150)), OUT, 2)
+            poly(ctx, [(hx - 66, 670), (hx, 636), (hx + 66, 670)], tuple(c * dim for c in (150, 70, 52)), OUT, 2)
+    for k in range(22):
+        bx = -380 + k * 90 + rnd.uniform(-20, 20)
+        for a in (-0.35, -0.1, 0.15, 0.4):
+            ctx.move_to(bx, 720); ctx.curve_to(bx + 60 * a, 660, bx + 120 * a, 620, bx + 180 * a, 600 + rnd.uniform(-20, 20))
+            setc(ctx, tuple(c * dim for c in (52, 74, 50))); ctx.set_line_width(7); ctx.stroke()
+    # mặt sông
+    wc = tuple(c * dim for c in (104, 112, 106)) if tod != 'dem' else (30, 40, 52)
+    vgrad(ctx, -400, 740, 1880, 700, wc, tuple(v * 0.62 for v in wc))
+    for k in range(24):
+        yy = 760 + k * 26
+        off = (t * 26 + k * 41) % 220
+        for q in range(-2, 9):
+            line(ctx, q * 220 - off, yy, q * 220 - off + 80 + k * 2, yy, (190, 196, 196) if tod != 'dem' else (140, 160, 180), 2, 0.22)
+    if tod in ('chieu', 'dusk'):
+        for k in range(9):
+            line(ctx, 780 - k * 6, 760 + k * 40, 860 + k * 6, 760 + k * 40, (240, 190, 140), 4, 0.3)
+    # bãi cát bên phải
+    if o.get('sandbar'):
+        ctx.move_to(360, 1460); ctx.curve_to(560, 1140, 860, 1040, 1480, 1010); ctx.line_to(1480, 1500); ctx.close_path()
+        setc(ctx, tuple(c * dim for c in (196, 178, 136))); ctx.fill()
+        for q in range(8):
+            line(ctx, 640 + q * 90, 1120 + (q % 3) * 60, 700 + q * 90, 1116 + (q % 3) * 60, tuple(c * dim for c in (170, 150, 110)), 3)
+    if o.get('dredger'):
+        tau_hut_cat(ctx, o.get('dx', 760), 900, 0.8, t, clog=o.get('clog', False))
+    # bến đò bên trái
+    if o.get('ben'):
+        poly(ctx, [(-400, 1030), (180, 1040), (360, 1180), (470, 1500), (-400, 1500)], tuple(c * dim for c in (112, 90, 62)))
+        for q in range(6):
+            line(ctx, 170 + q * 30, 1060 + q * 26, 270 + q * 30, 1060 + q * 26, tuple(c * dim for c in (80, 64, 46)), 5)
+        line(ctx, 400, 1150, 400, 1330, (80, 62, 40), 10)
+        circ(ctx, 400, 1150, 8, (80, 62, 40), None)
+        poly(ctx, [(-60, 860), (240, 840), (270, 900), (-80, 920)], tuple(c * dim for c in (156, 134, 82)))
+        for q in range(2):
+            line(ctx, -30 + q * 260, 905, -30 + q * 260, 1040, (70, 56, 40), 6)
+        box(ctx, 10, 960, 180, 70, tuple(c * dim for c in (120, 96, 66)))
+        bamboo(ctx, 40, 1040, 680, 1.0, tuple(c * dim for c in (64, 92, 60)))
+        bamboo(ctx, 120, 1044, 600, 0.9, tuple(c * dim for c in (60, 86, 56)))
+        if o.get('incense'):
+            ix = 300
+            box(ctx, ix, 1120, 50, 34, (150, 120, 70), OUT, 3)
+            for q in range(3):
+                line(ctx, ix + 14 + q * 12, 1120, ix + 14 + q * 12, 1070, (170, 60, 40), 3)
+                ctx.move_to(ix + 14 + q * 12, 1070)
+                ctx.curve_to(ix + q * 12 + 10 * math.sin(t * 2 + q), 1020, ix + 30 + q * 12, 980, ix + 10 + q * 14, 930 - (t * 20) % 40)
+                setc(ctx, (220, 220, 220), 0.35); ctx.set_line_width(4); ctx.stroke()
+    if o.get('ferry'):
+        fx = o.get('fx', 540)
+        if o.get('ffrom') is not None:
+            fx = o['ffrom'] + (fx - o['ffrom']) * ease(min(1.0, t / 3.0))
+        do_go(ctx, fx, FEET + 6, 0.9, o.get('fface', 1), o.get('fpole', True), t, bike=o.get('fbike', False))
+    # bờ gần
+    if o.get('bank', True):
+        ctx.move_to(-400, 1520)
+        for x in range(-400, 1500, 60):
+            ctx.line_to(x, 1440 + 24 * math.sin(x / 80.0))
+        ctx.line_to(1480, 2400); ctx.line_to(-400, 2400); ctx.close_path(); setc(ctx, tuple(c * dim for c in (64, 56, 42))); ctx.fill()
+        grass(ctx, 1420, 1500, seed=23, col=tuple(c * dim for c in (60, 78, 50)))
+    if o.get('tape'):
+        for k in range(3):
+            line(ctx, 520, 1140 + k * 6, 1480, 1060 + k * 6, (220, 190, 40), 10)
+            line(ctx, 520, 1140 + k * 6, 1480, 1060 + k * 6, OUT, 2, 0.5)
+    if tod == 'dem':
+        circ(ctx, 160, 880, 9, (255, 220, 150), None)
+        setc(ctx, (10, 14, 24), 0.3); ctx.rectangle(-400, -400, 1880, 2700); ctx.fill()
+
+
+def ins_ong_hut(ctx, t, o):
+    """Cận đầu ống hút cát đen nhấc khỏi mặt nước đục; mắc ở miệng ống là một chiếc quần vải sẫm màu (không thấy gì khác)."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, 980, 1880, 900, (110, 106, 90), (40, 38, 34))
+    for k in range(10):
+        line(ctx, -400, 1000 + k * 30, 1480, 1000 + k * 30 + 4, (150, 146, 126), 3, 0.3)
+    ctx.move_to(-200, 300); ctx.curve_to(100, 380, 300, 560, 470, 760)
+    setc(ctx, (24, 24, 26)); ctx.set_line_width(120); ctx.stroke()
+    ctx.save(); ctx.translate(500, 800); ctx.rotate(0.75)
+    ctx.new_sub_path(); ctx.save(); ctx.scale(0.45, 1); ctx.arc(0, 0, 80, 0, 2 * math.pi); ctx.restore()
+    fs(ctx, (60, 60, 64), OUT, 5)
+    ctx.restore()
+    sw = 6 * math.sin(t * 1.5)
+    poly(ctx, [(500, 820), (600, 830), (640 + sw, 1050), (590 + sw, 1060), (560, 920), (540, 1070), (490 + sw, 1066), (470, 860)],
+         (56, 54, 74), OUT, 4)
+    for q in range(4):
+        circ(ctx, 560 + q * 18, 1110 + ((t * 50 + q * 20) % 60), 5, (150, 146, 126), None)
+
+
+def ins_bat_huong(ctx, t, o):
+    """Bát hương sứ nhỏ cắm ba nén nhang trên bến đất ven sông, đĩa hoa quả, khói bay – lúc chạng vạng."""
+    ins_backdrop(ctx, 'dark')
+    vgrad(ctx, -400, -400, 1880, 1200, (60, 52, 60), (26, 26, 34))
+    vgrad(ctx, -400, 760, 1880, 400, (70, 80, 86), (34, 40, 46))
+    for k in range(8):
+        line(ctx, -400, 780 + k * 40, 1480, 784 + k * 40, (150, 160, 170), 2, 0.25)
+    vgrad(ctx, -400, 1060, 1880, 900, (92, 74, 54), (36, 30, 24))
+    ctx.save(); ctx.translate(540, 1080)
+    poly(ctx, [(-110, -150), (110, -150), (90, 0), (-90, 0)], (214, 206, 186), OUT, 5)
+    box(ctx, -120, -170, 240, 26, (196, 186, 160), OUT, 4)
+    for q in range(3):
+        xq = -40 + q * 40
+        line(ctx, xq, -170, xq + (q - 1) * 8, -420, (170, 60, 40), 6)
+        circ(ctx, xq + (q - 1) * 8, -422, 6, (255, 140, 60), None)
+        ctx.move_to(xq + (q - 1) * 8, -430)
+        ctx.curve_to(xq - 30 + 20 * math.sin(t * 1.6 + q), -540, xq + 40, -620, xq - 10 + q * 10, -720 - (t * 25) % 60)
+        setc(ctx, (220, 220, 222), 0.4); ctx.set_line_width(6); ctx.stroke()
+    ctx.new_sub_path(); ctx.save(); ctx.translate(280, -20); ctx.scale(1, 0.3); ctx.arc(0, 0, 120, 0, 2 * math.pi); ctx.restore()
+    fs(ctx, (200, 196, 186), OUT, 4)
+    for q, c in enumerate(((220, 170, 60), (90, 140, 70), (200, 80, 60))):
+        circ(ctx, 230 + q * 50, -50, 34, c, OUT, 3)
+    ctx.restore()
+
+
+BGS.update({'song_bac': bg_song_bac})
+ALIAS.update({'song_bac_dem': ('song_bac', {'tod': 'dem'}), 'ben_do': ('song_bac', {'ben': True})})
+LIGHT_BG.update({'song_bac': (820, 520, 'sun')})
+INSERTS.update({'ong_hut': ins_ong_hut, 'bat_huong': ins_bat_huong})
