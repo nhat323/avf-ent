@@ -317,7 +317,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom'):
         o.append(sky(ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
@@ -339,6 +339,25 @@ def bg(name, ts=0.0):
     if base == 'lang':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#e2c898" stroke="{K}" stroke-width="3"/>')
         o.append(thatch_house(80, H0 + 10)); o.append(fence(440, PW, H0 + 10)); o.append(bamboo(930, H0, 1.0, ts))
+    if base == 'xom':   # 13/12 (lượt 00:23, Vợ nhặt): XÓM NGỤ CƯ nghèo – nhà tranh xiêu vẹo (mái rạ thủng, vách đất vá), rào tre đổ nghiêng, cỏ dại lổn nhổn, cây ổi + ang nước sành
+        sw = 6 * math.sin(ts * 1.3)
+        o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#c8b07a" stroke="{K}" stroke-width="3"/>'
+                 f'<path d="M60 {H0 + 10} L70 {H0 - 160} L420 {H0 - 175} L430 {H0 + 10} Z" fill="#d9c49a" stroke="{K}" stroke-width="5"/>'
+                 f'<path d="M110 {H0 - 120} h70 v50 h-70 Z M300 {H0 - 140} h60 v40 h-60 Z" fill="#b89a6a" stroke="#8a6a3a" stroke-width="3"/>'
+                 f'<rect x="210" y="{H0 - 105}" width="70" height="115" fill="#3a2a1a" stroke="{K}" stroke-width="5"/>'
+                 f'<path d="M20 {H0 - 150} L230 {H0 - 300} L470 {H0 - 168} Z" fill="#b8954e" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>'
+                 f'<path d="M150 {H0 - 240} l24 30 l-30 6 Z M330 {H0 - 220} l30 20 l-34 8 Z" fill="#5a4026" stroke="{K}" stroke-width="3"/>'
+                 + ''.join(f'<path d="M{30 + i * 30} {H0 - 152 + (i % 3) * 2} l{-4 + (i % 2) * 8} 18" stroke="#8a6a30" stroke-width="3"/>' for i in range(15))
+                 + f'<path d="M470 {H0 + 20} L480 {H0 - 60} M520 {H0 + 20} L545 {H0 - 55} M570 {H0 + 20} L610 {H0 - 40} M455 {H0 - 40} L640 {H0 - 20}" stroke="#a88a4a" stroke-width="8" stroke-linecap="round"/>'
+                 f'<path d="M820 {H0 + 30} Q810 {H0 - 80} 840 {H0 - 160} M835 {H0 - 120} Q790 {H0 - 160} 760 {H0 - 180} M840 {H0 - 150} Q880 {H0 - 200} 910 {H0 - 210}" stroke="#7a5a3a" stroke-width="16" fill="none" stroke-linecap="round"/>'
+                 + ''.join(f'<ellipse cx="{f(cx + sw * (1 if i % 2 else -1))}" cy="{cy}" rx="{rx}" ry="{int(rx * .7)}" fill="{c}" stroke="{K}" stroke-width="4"/>'
+                           for i, (cx, cy, rx, c) in enumerate(((760, H0 - 230, 70, '#5a8a3a'), (850, H0 - 270, 90, '#6a9a44'), (930, H0 - 220, 66, '#5a8a3a'), (820, H0 - 200, 60, '#78a84e'))))
+                 + ''.join(f'<circle cx="{f(cx + sw)}" cy="{cy}" r="9" fill="#c8d860" stroke="{K}" stroke-width="2"/>' for cx, cy in ((790, H0 - 210), (880, H0 - 250), (920, H0 - 205)))
+                 + f'<g transform="translate(900 {H0 + 30})"><path d="M-50 0 Q-70 -50 -40 -86 L40 -86 Q70 -50 50 0 Z" fill="#8a5a3a" stroke="{K}" stroke-width="5"/>'
+                 f'<ellipse cx="0" cy="-86" rx="40" ry="10" fill="#5a3a24" stroke="{K}" stroke-width="4"/></g>')
+        for i in range(9):
+            x = (i * 131 + 40) % PW; y = H0 + 40 + (i * 53) % 200
+            o.append(f'<path d="M{x - 18} {y} q6 -40 10 -6 q4 -46 10 -2 q6 -34 12 4" fill="#6a8a3a" stroke="{K}" stroke-width="3"/>')
     if base == 'san':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#dcc08a" stroke="{K}" stroke-width="3"/>'
                  f'<path d="M0 {H0} L0 150 L700 150 L700 {H0} Z" fill="#efe0bc" stroke="{K}" stroke-width="5"/>'
@@ -524,7 +543,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom')
 
 
 def _bird(x, y, ts, i):

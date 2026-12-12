@@ -278,6 +278,25 @@ def icon(k, x, y, s, ts):
                 + ''.join(f'<path d="M-145 {_f(-66 - j * 12)} H145" stroke="#5a7aaa" stroke-width="3"/>' for j in range(int(w // 12)))
                 + f'<g transform="translate({_f(tx)} {_f(-66 - w)})"><path d="M-36 0 Q0 -14 36 0 Q0 14 -36 0 Z" fill="#c8944a" stroke="{K}" stroke-width="4"/></g>'
                 f'<path d="M-200 -20 H200" stroke="#6a4a2a" stroke-width="12"/></g>')
+    if k == 'noi_chao':   # 13/12 (lượt 00:23, Vợ nhặt): NỒI ĐẤT trên ba hòn đầu rau, lửa rơm bập bùng, hơi nóng bốc, đôi đũa cả gác miệng nồi
+        fl = 8 * math.sin(ts * 11); st = (ts * 30) % 60
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="8" rx="150" ry="14" fill="#00000030"/>'
+                f'<path d="M-60 0 q30 {_f(-60 - fl)} 60 -20 q20 {_f(-50 + fl)} 50 -6 q14 -30 30 6 Z" fill="#ff9a2a" stroke="#c85a10" stroke-width="3"/>'
+                f'<path d="M-30 0 q20 {_f(-34 + fl)} 34 -4 q14 -26 26 4 Z" fill="#ffe04a"/>'
+                + ''.join(f'<path d="M{a - 26} 4 L{a - 18} -46 L{a + 18} -46 L{a + 26} 4 Z" fill="#8a7a6a" stroke="{K}" stroke-width="5"/>' for a in (-110, 0, 110))
+                + f'<path d="M-120 -46 Q-140 -150 -80 -190 L80 -190 Q140 -150 120 -46 Z" fill="#6a4a32" stroke="{K}" stroke-width="6"/>'
+                f'<ellipse cx="0" cy="-190" rx="84" ry="18" fill="#3a2a1c" stroke="{K}" stroke-width="5"/><ellipse cx="0" cy="-188" rx="70" ry="11" fill="#e8dcc0"/>'
+                f'<path d="M-90 -210 L100 -170" stroke="#c8a060" stroke-width="7" stroke-linecap="round"/>'
+                + ''.join(f'<path d="M{dx} {_f(-210 - st - i * 20)} q12 -14 0 -28 q-12 -14 0 -28" stroke="#ffffff" stroke-width="5" fill="none" opacity="{_f(max(0, .7 - (st + i * 20) / 90))}"/>' for i, dx in enumerate((-40, 0, 40)))
+                + '</g>')
+    if k == 'chia_gao':   # 13/12 (lượt 00:23, Vợ nhặt): MẸT TRE, gạo chia thành 7 nắm nhỏ (mỗi nắm một ngày), nắm thứ n sáng nhấp nháy, bơ (lon) gạo cạnh mẹt
+        hi = int(ts * 1.5) % 7
+        heaps = ''.join(f'<ellipse cx="{-150 + i * 50}" cy="{-18 - (8 if i == hi else 0)}" rx="22" ry="12" fill="{"#fff8e0" if i == hi else "#efe6cc"}" stroke="{K}" stroke-width="3"/>'
+                        f'<text x="{-150 + i * 50}" y="30" text-anchor="middle" font-family="Fira Sans" font-weight="800" font-size="20" fill="#6a1e14">{i + 1}</text>' for i in range(7))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="-0" cy="10" rx="210" ry="20" fill="#00000030"/>'
+                f'<ellipse cx="0" cy="0" rx="200" ry="50" fill="#c8a060" stroke="{K}" stroke-width="6"/><ellipse cx="0" cy="-4" rx="180" ry="40" fill="#d8b878" stroke="#a88040" stroke-width="3"/>'
+                + heaps + f'<g transform="translate(240 -10)"><rect x="-26" y="-60" width="52" height="66" rx="6" fill="#b8b8b0" stroke="{K}" stroke-width="5"/>'
+                f'<ellipse cx="0" cy="-60" rx="26" ry="8" fill="#efe6cc" stroke="{K}" stroke-width="4"/><path d="M-26 -36 h52" stroke="#8a8a80" stroke-width="3"/></g></g>')
     if k == 'chum':   # 12/12: CHUM NƯỚC sành nâu, miệng loe, nước gợn, gáo dừa vắt miệng chum
         g = 4 * math.sin(ts * 2.4)
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="8" rx="130" ry="14" fill="#00000030"/>'
