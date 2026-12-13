@@ -59,7 +59,7 @@ NHNN = (21.0262, 105.8556)      # Ngân hàng Nhà nước, 49 Lý Thái Tổ, H
 BOJ = (35.6862, 139.7714)       # Ngân hàng Trung ương Nhật, Nihonbashi Tokyo
 S = []
 # --- MỞ (B): lưới xanh + đồng hồ bấm giờ
-S.append(G(0, [cut('c01_dong_ho_bam_gio', None, y=.47, wd=700, anim='pop'),
+S.append(G(0, [cut('c01_dong_ho_bam_gio', None, y=.47, wd=700, anim='pop', dt=-0.3),
                big('4 SỰ KIỆN', None, y=.11, size=170, dt=0.2),
                w('1 TUẦN · 14 – 18/12', 0, size=110, y=.78, dt=1.2, hl=['14', '–', '18/12'])], BLUE))
 S.append(P(1, 'p01_tokyo', [w('NHẬT BẢN TĂNG LÃI SUẤT', 1, size=100, y=.3, hl=['NHẬT', 'BẢN']),
