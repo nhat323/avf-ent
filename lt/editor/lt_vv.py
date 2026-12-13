@@ -325,6 +325,31 @@ def icon(k, x, y, s, ts):
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s * 2.2)}) translate(-78 164)">{V.DO["thung"]}</g>'
                 f'<g transform="translate({_f(x + 120 * s)} {_f(y)}) scale({_f(s)})"><path d="M-16 0 V-60 Q-16 -76 -6 -82 V-100 H6 V-82 Q16 -76 16 -60 V0 Z" fill="#c8a85a" opacity=".85" stroke="{K}" stroke-width="4"/>'
                 f'<rect x="-8" y="-112" width="16" height="12" fill="#8a5a2a" stroke="{K}" stroke-width="3"/></g>')
+    if k == 'hu_giong':   # 13/12 (lượt 10:23, Vợ nhặt): HŨ SÀNH nhỏ đựng HẠT GIỐNG – miệng bịt lá chuối buộc lạt (lá hé dần), lớp tro xám trên miệng, mẹt con có thóc giống vàng, hạt bí trắng dẹt, hạt đỗ đen
+        op = min(1.0, ts / 1.2); sh = 0.5 + 0.5 * math.sin(ts * 3)
+        seeds = ''.join(f'<ellipse cx="{150 + (i % 6) * 22 - 55}" cy="{-14 - (i // 6) * 10}" rx="{9 if i % 3 == 1 else 7}" ry="{5 if i % 3 == 1 else 4}" '
+                        f'fill="{("#e8c860", "#f4f0e0", "#2a2420")[i % 3]}" stroke="{K}" stroke-width="2" transform="rotate({(i * 37) % 60 - 30} {150 + (i % 6) * 22 - 55} {-14 - (i // 6) * 10})"/>' for i in range(18))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="40" cy="8" rx="230" ry="18" fill="#00000030"/>'
+                f'<path d="M-70 -170 Q-120 -110 -100 -40 Q-84 4 -40 6 Q0 8 0 8 Q40 8 40 6 Q84 4 100 -40 Q120 -110 70 -170 Z" transform="translate(-60 0)" fill="#6a4a36" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-160 -100 Q-60 -86 40 -100" stroke="#4a3022" stroke-width="5" fill="none"/>'
+                f'<ellipse cx="-60" cy="-172" rx="74" ry="16" fill="#9a9a92" stroke="{K}" stroke-width="5"/>'
+                f'<g transform="translate({_f(-60 - 130 * op)} {_f(-176 + 178 * op)}) rotate({_f(-12 * op)})"><path d="M-84 0 Q0 -30 84 0 Q0 18 -84 0 Z" fill="#5a9a3a" stroke="{K}" stroke-width="4"/>'
+                f'<path d="M-80 0 H80" stroke="#3a7a2a" stroke-width="3"/></g>'
+                f'<path d="M-134 -150 Q-60 -134 14 -150" stroke="#c8a060" stroke-width="7" fill="none"/>'
+                f'<g opacity="{_f(op)}"><ellipse cx="150" cy="-10" rx="110" ry="26" fill="#c8a060" stroke="{K}" stroke-width="5"/>{seeds}'
+                f'<circle cx="120" cy="-34" r="{_f(6 + 4 * sh)}" fill="#fff6c0" opacity="{_f(.5 + .5 * sh)}"/></g></g>')
+    if k == 'u_mam':   # 13/12 (lượt 10:23): THỬ NẢY MẦM – giẻ ướt trải trên đĩa sành, 10 hạt bí, 7 hạt nhú mầm trắng dài dần (3 hạt lép không nhú)
+        gr = min(1.0, ts / 2.0)
+        seeds = ''
+        for i in range(10):
+            cx = -120 + (i % 5) * 60; cy = -34 + (i // 5) * 36
+            seeds += f'<ellipse cx="{cx}" cy="{cy}" rx="16" ry="9" fill="#f4eed8" stroke="{K}" stroke-width="3"/>'
+            if i not in (3, 6, 9):
+                seeds += f'<path d="M{cx + 14} {cy} q{_f(14 * gr)} {_f(-6 * gr)} {_f(22 * gr)} {_f(-22 * gr)}" stroke="#fffdf0" stroke-width="6" fill="none" stroke-linecap="round"/>'
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="14" rx="200" ry="20" fill="#00000030"/>'
+                f'<ellipse cx="0" cy="0" rx="190" ry="56" fill="#8a6a4a" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-160 -14 Q-150 -60 -100 -66 L120 -66 Q170 -50 162 -6 Q150 28 100 30 L-120 30 Q-162 22 -160 -14 Z" fill="#b8c4c8" stroke="#6a7a80" stroke-width="4"/>'
+                f'<path d="M-140 -40 q40 8 80 0 q40 -8 80 0 q40 8 80 0" stroke="#d8e4ea" stroke-width="3" fill="none"/>{seeds}</g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'

@@ -539,7 +539,15 @@ def bg(name, ts=0.0):
         o.append(f'<rect width="{PW}" height="{PH}" fill="#1a2350" opacity=".25"/>')
     o.append(life(base, night, ts))
     if night and base == 'nha':
-        o.append(f'<rect width="{PW}" height="{PH}" fill="#1a2350" opacity=".38"/><circle cx="900" cy="{H0 - 100}" r="150" fill="#ffcf4a" opacity=".18"/>')
+        # 13/12 (lượt 10:23): 'nha_dem' TỐI HẲN + quầng ĐÈN DẦU lập lòe (đèn đặt trên chõng/góc phải), trước chỉ phủ .38 nên gần như không khác ban ngày
+        fl = 1 + .06 * math.sin(ts * 9) + .04 * math.sin(ts * 23)
+        o.append(f'<defs><radialGradient id="qd_nha"><stop offset="0" stop-color="#ffd870" stop-opacity=".55"/><stop offset=".45" stop-color="#ffb84a" stop-opacity=".22"/>'
+                 f'<stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>'
+                 f'<rect width="{PW}" height="{PH}" fill="#0e1636" opacity=".58"/>'
+                 f'<circle cx="880" cy="{H0 - 140}" r="{f(420 * fl)}" fill="url(#qd_nha)"/>'
+                 f'<g transform="translate(880 {H0 - 120})"><path d="M-22 0 Q-30 -30 -14 -44 H14 Q30 -30 22 0 Z" fill="#7a8a6a" stroke="{K}" stroke-width="4"/>'
+                 f'<rect x="-6" y="-56" width="12" height="12" fill="#5a4a3a" stroke="{K}" stroke-width="3"/>'
+                 f'<path d="M0 -58 q{f(-9 * fl)} -16 0 {f(-34 * fl)} q{f(9 * fl)} 18 0 {f(34 * fl)} Z" fill="#ffd040" stroke="#e07a10" stroke-width="2"/></g>')
     return ''.join(o)
 
 
