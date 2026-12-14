@@ -611,7 +611,7 @@ def draw_insert_text(d, sc, lt, xf):
         wtext(d, xf, 540, 430, o.get('head', 'BẢN PHOTO • GIẤY TỜ ĐẤT'), 30, (60, 30, 30), 'XB', maxw=440)
     elif prop == 'bien_ban':
         wtext(d, xf, 540, 790, o.get('word', 'BÁN NHÀ'), 92, (40, 24, 18), 'XB', maxw=560)
-    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong'):
+    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong', 'vong_tay', 'atm'):
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
     elif prop == 'cam_thu_phi':
