@@ -425,6 +425,40 @@ def icon(k, x, y, s, ts):
                 homs += f'<path d="M{lx} {ly} l14 -8" stroke="#5a8a3a" stroke-width="3"/><path d="M{_f(lx + 14)} {ly - 8} q{_f(14 + sw)} -18 0 -30 q{_f(-14 + sw)} 12 0 30 Z" fill="#4a9a3a" stroke="{K}" stroke-width="2"/>'
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-220 0 Q-200 -30 0 -32 Q200 -30 220 0 Z" fill="#6a4a2e" stroke="{K}" stroke-width="5"/>{homs}'
                 f'<g transform="translate(200 -10)"><ellipse cx="0" cy="0" rx="60" ry="22" fill="#3a7a2a" stroke="{K}" stroke-width="4"/><path d="M-40 -4 q40 -16 80 0 M-30 6 q30 -12 60 0" stroke="#7a3a5a" stroke-width="4" fill="none"/></g></g>')
+    if k == 'dan_ro':   # 15/12 (lượt 00:23, Vợ nhặt tập 6): RỔ ĐANG ĐAN – lòng rổ tròn nan dọc toả ra, nan ngang đan vòng dần lên trong 2,4 s, hai bàn tay tròn luồn nan qua lại, nan thừa chĩa ra mép
+        gr = min(1.0, ts / 2.4); n = 2 + int(gr * 6)
+        doc = ''.join(f'<path d="M0 -40 L{_f(150 * math.cos(math.radians(a)))} {_f(-40 + 60 * math.sin(math.radians(a)) - 30)}" stroke="#d8b878" stroke-width="7" stroke-linecap="round"/>'
+                      for a in range(0, 360, 24))
+        vong = ''.join(f'<ellipse cx="0" cy="-40" rx="{30 + i * 15}" ry="{12 + i * 6}" fill="none" stroke="{"#c8a060" if i % 2 else "#e8cc8a"}" stroke-width="8" stroke-dasharray="18 10" stroke-dashoffset="{i * 14}"/>' for i in range(n))
+        hx = 40 * math.sin(ts * 5); hy = 6 * math.cos(ts * 5)
+        tay = (f'<circle cx="{_f(-60 - hx)}" cy="{_f(-60 + hy)}" r="20" fill="#d8a878" stroke="{K}" stroke-width="5"/>'
+               f'<circle cx="{_f(60 + hx)}" cy="{_f(-60 - hy)}" r="20" fill="#d8a878" stroke="{K}" stroke-width="5"/>'
+               f'<path d="M{_f(60 + hx)} {_f(-60 - hy)} q40 -30 90 -20" stroke="#e8cc8a" stroke-width="6" fill="none"/>')
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="10" rx="190" ry="20" fill="#00000030"/>'
+                f'<ellipse cx="0" cy="-40" rx="156" ry="64" fill="#b89058" stroke="{K}" stroke-width="5" opacity=".55"/>{doc}{vong}{tay}</g>')
+    if k == 'bo_nan':   # 15/12 (lượt 00:23, Vợ nhặt tập 6): CHẺ NAN – đoạn tre già nằm ngang, dao chẻ nhịp xuống, bó nan tre vàng buộc lạt chữ thập dựng nghiêng bên phải, nan vụn trên đất
+        cut = abs(math.sin(ts * 3));
+        nan = ''.join(f'<path d="M{110 + i * 9} 0 L{150 + i * 11} -230" stroke="{"#e8cc8a" if i % 2 else "#d0b070"}" stroke-width="8" stroke-linecap="round"/>' for i in range(8))
+        vun = ''.join(f'<path d="M{-200 + i * 37} {6 - (i * 13) % 10} l{20 + (i * 7) % 14} {-4 + (i % 3) * 3}" stroke="#d8b878" stroke-width="4"/>' for i in range(8))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="10" rx="240" ry="20" fill="#00000030"/>{vun}'
+                f'<rect x="-230" y="-56" width="300" height="40" rx="18" fill="#9aa84a" stroke="{K}" stroke-width="5"/>'
+                f'<path d="M-170 -56 V-16 M-60 -56 V-16 M40 -56 V-16" stroke="#6a7a2a" stroke-width="5"/>'
+                f'<path d="M70 -36 L{_f(-40 + 30 * cut)} -36" stroke="#f0e0a8" stroke-width="5"/>'
+                f'<g transform="translate(70 {_f(-70 - 30 * cut)})"><path d="M0 0 L40 -10 L46 14 L0 20 Z" fill="#b8c0c8" stroke="{K}" stroke-width="4"/><path d="M40 2 L90 -4" stroke="#6a4a2a" stroke-width="12" stroke-linecap="round"/></g>'
+                f'{nan}<path d="M118 -80 L196 -96 M126 -170 L208 -186" stroke="#7a5a2a" stroke-width="6"/><path d="M130 -70 L190 -110 M130 -110 L190 -70" stroke="#7a5a2a" stroke-width="4"/></g>')
+    if k == 'sap_ro':   # 15/12 (lượt 00:23, Vợ nhặt tập 6): GIAN RỔ Ở CHỢ – tấm phên trải đất, chồng 3 rổ, 1 thúng, 1 mẹt dựng, rổ mẫu treo cọc đung đưa, nắm khoai đổi hàng
+        sw = 5 * math.sin(ts * 2)
+        def ro(cx, cy, r, c): return (f'<path d="M{cx - r} {cy} Q{cx} {cy + r * .9} {cx + r} {cy} Z" fill="{c}" stroke="{K}" stroke-width="4"/>'
+                                     f'<ellipse cx="{cx}" cy="{cy}" rx="{r}" ry="{_f(r * .26)}" fill="#e8cc8a" stroke="{K}" stroke-width="4"/>'
+                                     + ''.join(f'<path d="M{_f(cx - r * .8 + i * r * .4)} {cy + 4} l{_f(r * .06)} {_f(r * .5)}" stroke="#a88040" stroke-width="3"/>' for i in range(5)))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="12" rx="260" ry="22" fill="#00000030"/>'
+                f'<path d="M-250 0 L250 0 L230 24 L-230 24 Z" fill="#c8a868" stroke="{K}" stroke-width="5"/>'
+                f'<path d="M-200 0 V24 M-120 0 V24 M-40 0 V24 M40 0 V24 M120 0 V24 M200 0 V24" stroke="#a08040" stroke-width="3"/>'
+                + ro(-150, -20, 80, '#c8a060') + ro(-150, -50, 76, '#d0aa66') + ro(-150, -80, 72, '#c8a060')
+                + f'<path d="M-40 -6 Q-40 -110 30 -110 Q100 -110 100 -6 Z" fill="#b89050" stroke="{K}" stroke-width="5"/><path d="M-30 -60 H90 M-20 -90 H80" stroke="#8a6a30" stroke-width="4"/>'
+                f'<ellipse cx="190" cy="-90" rx="22" ry="86" fill="#d8b878" stroke="{K}" stroke-width="5"/>'
+                f'<path d="M240 0 V-260" stroke="#6a4a2a" stroke-width="8"/><g transform="rotate({_f(sw)} 240 -250)"><path d="M240 -250 V-220" stroke="#6a4a2a" stroke-width="3"/>{ro(240, -200, 46, "#d8b070")}</g>'
+                f'<ellipse cx="30" cy="-6" rx="20" ry="12" fill="#a0506a" stroke="{K}" stroke-width="3"/><ellipse cx="60" cy="-4" rx="18" ry="11" fill="#b0607a" stroke="{K}" stroke-width="3"/></g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
