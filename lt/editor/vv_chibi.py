@@ -321,7 +321,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de'):
         o.append(sky(ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
@@ -362,6 +362,34 @@ def bg(name, ts=0.0):
         for i in range(9):
             x = (i * 131 + 40) % PW; y = H0 + 40 + (i * 53) % 200
             o.append(f'<path d="M{x - 18} {y} q6 -40 10 -6 q4 -46 10 -2 q6 -34 12 4" fill="#6a8a3a" stroke="{K}" stroke-width="3"/>')
+    if base == 'de':   # 16/12 (lượt 00:23, Vợ nhặt tập 8): ĐÊ SỘP – sông xa phía sau, thân đê cỏ xanh chạy ngang, mặt đê đất nện, cánh đồng lúa dưới chân đê, hàng tre
+        o.append(f'<path d="M0 {H0 - 110} H{PW} V{H0 - 40} H0 Z" fill="#7ab0c8" stroke="{K}" stroke-width="3"/>')
+        for i in range(6):
+            x = (i * 190 + ts * 22) % (PW + 120) - 60
+            o.append(f'<path d="M{f(x)} {H0 - 80 + (i % 3) * 12} q16 -6 32 0 q16 6 32 0" stroke="#d8ecf4" stroke-width="3.5" fill="none" opacity=".8"/>')
+        for x in (70, 930): o.append(bamboo(x, H0 - 30, .8, ts))
+        o.append(f'<path d="M0 {H0 - 46} H{PW} V{H0 + 4} H0 Z" fill="#c8a06a" stroke="{K}" stroke-width="4"/>'
+                 f'<path d="M0 {H0 + 2} H{PW} V{H0 + 110} H0 Z" fill="#7fa84e" stroke="{K}" stroke-width="4"/>'
+                 f'<path d="M0 {H0 + 108} H{PW} V{PH} H0 Z" fill="#d2b078" stroke="{K}" stroke-width="4"/>')
+        for i in range(16):
+            x = (i * 67 + 20) % PW; y = H0 + 26 + (i * 31) % 70
+            o.append(f'<path d="M{x} {y} l8 16 M{x + 8} {y - 2} l2 18" stroke="#5c8a36" stroke-width="4" stroke-linecap="round"/>')
+        for i in range(7): o.append(f'<path d="M{30 + i * 150} {H0 + 150 + (i % 3) * 44} q30 -8 60 0" stroke="#b8945c" stroke-width="5" fill="none"/>')
+    if base == 'kho':   # 16/12 (lượt 00:23, Vợ nhặt tập 8): TRONG KHO THÓC – tường vôi ố, xà gỗ, các dãy BAO THÓC xếp 5 lớp cao tới nóc, tia nắng rọi qua khe mái, bụi trấu bay
+        o.append(f'<rect width="{PW}" height="{PH}" fill="#8a7a62"/><rect x="0" y="{H0 + 30}" width="{PW}" height="{PH - H0 - 30}" fill="#a88a5e" stroke="{K}" stroke-width="4"/>')
+        for lop in range(6):
+            yb = H0 + 50 - lop * 74
+            for i in range(-1, 10):
+                x = i * 112 + (lop % 2) * 56
+                c = ('#d8c08a', '#ccb27a', '#e0ca98')[(i + lop) % 3]
+                o.append(f'<rect x="{x}" y="{yb - 76}" width="110" height="74" rx="26" fill="{c}" stroke="{K}" stroke-width="5"/>'
+                         f'<path d="M{x + 18} {yb - 50} h30 M{x + 60} {yb - 26} h28" stroke="#a88c54" stroke-width="4" stroke-linecap="round"/>')
+        o.append(f'<path d="M-10 26 H{PW + 10}" stroke="#4a3220" stroke-width="34"/><path d="M180 0 V{H0 + 60} M840 0 V{H0 + 60}" stroke="{K}" stroke-width="38"/><path d="M180 0 V{H0 + 60} M840 0 V{H0 + 60}" stroke="#5e4028" stroke-width="28"/>')
+        a = .16 + .04 * math.sin(ts * 1.3)
+        o.append(f'<path d="M420 0 L500 0 L760 {PH} L540 {PH} Z" fill="#fff0b0" opacity="{a:.2f}"/>')
+        for i in range(22):
+            q = (ts * .07 + i / 22) % 1
+            o.append(f'<circle cx="{f(430 + (i * 53) % 300 + 18 * math.sin(ts + i))}" cy="{f(60 + q * 640)}" r="{2 + i % 3}" fill="#fff6c8" opacity="{f(.85 * math.sin(q * math.pi))}"/>')
     if base == 'san':
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#dcc08a" stroke="{K}" stroke-width="3"/>'
                  f'<path d="M0 {H0} L0 150 L700 150 L700 {H0} Z" fill="#efe0bc" stroke="{K}" stroke-width="5"/>'
@@ -555,7 +583,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de')
 
 
 def _bird(x, y, ts, i):
@@ -621,6 +649,11 @@ def life_ext(name, ts, yt, yb):
             for i in range(18): o.append(f'<circle cx="{(i * 157) % PW}" cy="{f(yt + 40 + (i * 71) % 480)}" r="3" fill="#fff" opacity="{.3 + .7 * abs(math.sin(ts * 2 + i)):.2f}"/>')
         for x in range(10, PW, 90): o.append(_tuft(x + (x * 29) % 50, PH + 60 + (x * 17) % 300, ts, 1.1, '#4f8a3a'))
         for i in range(5): o.append(f'<ellipse cx="{(i * 233 + 90) % PW}" cy="{f(PH + 120 + (i * 83) % 280)}" rx="22" ry="12" fill="#b0a48a" stroke="{K}" stroke-width="3"/>')
+    if base == 'kho':   # mái kho phía trên + nền đất rải trấu phía dưới
+        o.append(f'<rect x="0" y="{f(yt)}" width="{PW}" height="{f(20 - yt)}" fill="#5a4632"/>')
+        for x in range(-40, PW + 60, 130): o.append(f'<path d="M{x} {f(yt)} L{x + 40} 10" stroke="#463424" stroke-width="18"/>')
+        for i in range(3): o.append(f'<path d="M-10 {f(yt + 70 + i * 120)} H{PW + 10}" stroke="#3a2a1c" stroke-width="16"/>')
+        for i in range(60): o.append(f'<ellipse cx="{(i * 97) % PW}" cy="{f(PH + 20 + (i * 61) % 420)}" rx="7" ry="3.5" fill="#e0c472" transform="rotate({(i * 37) % 60 - 30} {(i * 97) % PW} {f(PH + 20 + (i * 61) % 420)})"/>')
     if base == 'nha':
         o.append(f'<path d="M0 {f(yt + 40)} H{PW} M0 {f(yt + 160)} H{PW}" stroke="#4a2e1a" stroke-width="22"/>'
                  f'<path d="M140 {f(yt)} V0 M500 {f(yt)} V0 M860 {f(yt)} V0" stroke="#5a3a22" stroke-width="18"/>')

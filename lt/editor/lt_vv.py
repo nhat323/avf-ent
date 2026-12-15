@@ -490,6 +490,32 @@ def icon(k, x, y, s, ts):
                 f'<ellipse cx="140" cy="-16" rx="140" ry="36" fill="#8a6a30" stroke="{K}" stroke-width="5"/>{phai}'
                 f'<path d="M0 -16 Q20 62 140 64 Q260 62 280 -16 Q210 24 140 22 Q60 22 0 -16 Z" fill="#c8a060" stroke="{K}" stroke-width="5"/>'
                 + ''.join(f'<path d="M{24 + i * 33} {_f(10 + 14 * math.sin(math.pi * i / 7))} l{10 - i * 3} 34" stroke="#9a7a3a" stroke-width="4"/>' for i in range(8)) + f'{trai}</g>')
+    if k in ('co_do', 'doan_de'):   # 16/12 (lượt 00:23, Vợ nhặt tập 8): LÁ CỜ ĐỎ sao vàng bay phần phật trên cán tre; 'doan_de' = ĐOÀN NGƯỜI dắt díu nhau đi, người đi đầu giương cờ
+        def co(px, py, sc):
+            n = 12; top = [(i * 24, -300 + 12 * math.sin(i * .75 - ts * 6) * i / n) for i in range(n + 1)]
+            bot = [(a, b + 178) for a, b in top]
+            d = 'M' + ' L'.join(f'{_f(a)} {_f(b)}' for a, b in top + bot[::-1]) + ' Z'
+            cx, cy = 144, -211 + 6 * math.sin(4.5 - ts * 6); st = ' '.join(f'{_f(cx + r * math.sin(math.radians(i * 36)))},{_f(cy - r * math.cos(math.radians(i * 36)))}' for i, r in enumerate([54, 21] * 5))
+            return (f'<g transform="translate({_f(px)} {_f(py)}) scale({_f(sc)})"><path d="M0 0 V-318" stroke="{K}" stroke-width="15" stroke-linecap="round"/><path d="M0 0 V-318" stroke="#c8a860" stroke-width="8" stroke-linecap="round"/>'
+                    f'<path d="{d}" fill="#d0281e" stroke="{K}" stroke-width="6" stroke-linejoin="round"/><polygon points="{st}" fill="#ffd21f"/></g>')
+        if k == 'co_do': return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{co(-130, 0, 1.0)}</g>'
+        ng = [(250, .78, dict(ao='#6a4a3a', quan='#4a443c', toc='khan', tay='gio')), (110, .74, dict(ao='#7a6658', quan='#5a5448', toc='non', mau_toc='#c8a060', va=1)), (-10, .72, dict(ao='#5a6468', quan='#5a5448', toc='bac', va=1, do='gay')),
+              (-130, .50, dict(ao='#8a7a5a', quan='#5a5448', toc='tem', va=1)), (-230, .74, dict(ao='#6a6068', quan='#4a443c', toc='khan', mau_toc='#4a4238', va=1, dai=True)), (-350, .74, dict(ao='#6a6a4a', quan='#5a5448', toc='ngan', va=1))]
+        o = ''
+        for i, (dx, sc, cf) in reversed(list(enumerate(ng))):
+            st = (ts * 1.5 + i * .23) % 1; b = -abs(math.sin(st * 2 * math.pi)) * 9
+            if i == 0: o += co(dx + 52, -150 + b, .95)
+            o += f'<g transform="translate({dx} {_f(b)}) scale({sc})">{V.figure(cf, "normal", ((ts + i) % 3.1) < .12, False, st, "dung", ts + i)}</g>'
+        return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="-50" cy="8" rx="380" ry="18" fill="#00000030"/>{o}</g>'
+    if k == 'thoc_mam':   # 16/12 (lượt 00:23): BAO THÓC BỊ DỘT – nước mái nhỏ giọt, bao ố xanh, mầm thóc chọc ra dài dần, hơi chua lượn lên
+        q = min(1.0, ts / 2.2); dr = (ts * 1.3) % 1
+        mam = ''.join(f'<path d="M{-150 + i * 34} {-176 + (i * 17) % 22 + (34 if i in (0, 9) else 0)} q{_f(-5 + (i % 3) * 5)} {_f(-22 * q)} {_f(-4 + (i % 4) * 4 + 3 * math.sin(ts * 2 + i))} {_f(-(34 + (i * 11) % 20) * q)}" stroke="#7ab84a" stroke-width="7" fill="none" stroke-linecap="round"/>' for i in range(10))
+        hoi = ''.join(f'<path d="M{-70 + i * 80} {_f(-250 - ((ts * 26 + i * 20) % 60))} q14 -14 0 -28 q-14 -14 0 -28" stroke="#a8b86a" stroke-width="6" fill="none" opacity=".6"/>' for i in range(3))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="6" rx="250" ry="20" fill="#5a6a7a" opacity=".55"/>{mam}'
+                f'<path d="M-210 0 Q-226 -70 -190 -84 H-10 Q16 -70 6 0 Z M10 0 Q0 -70 30 -84 H196 Q224 -70 210 0 Z" fill="#c4b078" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-170 -84 Q-186 -150 -150 -168 H150 Q186 -150 170 -84 Z" fill="#b4a66c" stroke="{K}" stroke-width="6"/>'
+                f'<path d="M-130 -140 q40 -20 70 4 q30 30 -20 40 q-60 4 -50 -44 Z M50 -120 q40 -16 66 10 q10 22 -30 20 q-40 0 -36 -30 Z M-150 -50 q30 -16 50 6 q4 24 -26 22 q-30 -4 -24 -28 Z" fill="#6a8a4a" opacity=".75"/>'
+                f'<path d="M0 {_f(-420 + 240 * dr)} q-9 16 0 22 q9 -6 0 -22 Z" fill="#9fd0e8" stroke="{K}" stroke-width="3"/>{hoi}</g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
@@ -634,7 +660,7 @@ def panel(M, sh, ts, dk, spc, k):
             m0 = sent_t(M, sh, ic.get('mv_at', 0)); mv = ic.get('mv', .5) * dk
             qq = max(0.0, min(1.0, (ts - m0) / max(.4, mv)))
             ix = ic['x'] + (ic['to'] - ic['x']) * (qq if ic.get('run') else ease(qq))
-            if 0 < qq < 1: iy = iy - abs(math.sin(ts * 16)) * 14
+            if 0 < qq < 1 and ic.get('k') != 'doan_de': iy = iy - abs(math.sin(ts * 16)) * 14
             fl = -1 if ic['to'] < ic['x'] else 1
         elif ic.get('run') and ic.get('k') in ('cho', 'o_cho'):   # chó vẫy/nhún tại chỗ
             iy = iy - abs(math.sin(ts * 9)) * 8
