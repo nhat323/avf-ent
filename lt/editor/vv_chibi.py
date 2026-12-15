@@ -179,6 +179,10 @@ def figure(c, expr='normal', blink=False, talk=False, step=0.0, pose='dung', t=0
                   '<path d="M-14 -256 q10 8 2 18 q-10 10 2 22 q8 8 0 16" fill="none" stroke="#2e4a8a" stroke-width="4" stroke-linecap="round"/>'
                   '<path d="M4 -250 q12 -4 12 8 q0 10 -10 10 M8 -226 l8 -6 l-2 10" fill="none" stroke="#2e4a8a" stroke-width="3.5" stroke-linecap="round"/>'
                   '<circle cx="-6" cy="-244" r="2.5" fill="#b8442e"/>')
+    if c.get('va'):   # 15/12 (lượt 10:23, Vợ nhặt tập 7): ÁO VÁ – 2 miếng vá khác màu có mũi khâu, gấu áo sờn rách
+        up.append(f'<path d="M-40 -216 L-12 -220 L-10 -190 L-38 -186 Z" fill="{c.get("mau_va", "#a89878")}" stroke="{K}" stroke-width="3" stroke-dasharray="6 4"/>'
+                  f'<path d="M14 -256 L36 -252 L34 -230 L12 -234 Z" fill="{c.get("mau_va2", "#6a7a82")}" stroke="{K}" stroke-width="3" stroke-dasharray="6 4"/>'
+                  f'<path d="M-54 -160 l8 12 l8 -12 l9 10 l8 -10 M18 -160 l8 13 l9 -13 l8 10 l8 -10" fill="{a}" stroke="{K}" stroke-width="4" stroke-linejoin="round"/>')
     if c.get('vet'): up.append('<path d="M-30 -236 l14 10 M-24 -244 l14 10" stroke="#8a2a20" stroke-width="5"/>')
     tay = 'sau' if pose == 'troi' else c.get('tay', 'xuoi')
     w = 20 * math.sin(wave * 2 * math.pi)

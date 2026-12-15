@@ -459,6 +459,37 @@ def icon(k, x, y, s, ts):
                 f'<ellipse cx="190" cy="-90" rx="22" ry="86" fill="#d8b878" stroke="{K}" stroke-width="5"/>'
                 f'<path d="M240 0 V-260" stroke="#6a4a2a" stroke-width="8"/><g transform="rotate({_f(sw)} 240 -250)"><path d="M240 -250 V-220" stroke="#6a4a2a" stroke-width="3"/>{ro(240, -200, 46, "#d8b070")}</g>'
                 f'<ellipse cx="30" cy="-6" rx="20" ry="12" fill="#a0506a" stroke="{K}" stroke-width="3"/><ellipse cx="60" cy="-4" rx="18" ry="11" fill="#b0607a" stroke="{K}" stroke-width="3"/></g>')
+    if k == 'nguoi_doi':   # 15/12 (lượt 10:23, Vợ nhặt tập 7): NHÓM NGƯỜI ĐI XIN ĂN ngồi nghỉ vệ đường (kiểu nhẹ) – 3 người áo vá ngồi sát nhau, thở chậm, chiếu cuộn + tay nải
+        ng = [(-170, .80, dict(ao='#6a6a5a', quan='#5a5448', toc='khan', mau_toc='#4a4238', va=1), 'sleepy'), (10, .74, dict(ao='#7a6658', quan='#5a5448', toc='bac', va=1), 'sad'), (170, .80, dict(ao='#5a6468', quan='#5a5448', toc='ngan', va=1), 'normal')]
+        o = ''.join(f'<g transform="translate({dx} {_f(2.5 * math.sin(ts * 1.6 + i))}) scale({-sc if i == 2 else sc} {sc})">{V.figure(cf, ex, ((ts + i) % 3.1) < .12 and ex != "sleepy", False, 0.0, "ngoi", ts + i, 4 * math.sin(ts * 1.1 + i))}</g>' for i, (dx, sc, cf, ex) in enumerate(ng))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="6" rx="280" ry="22" fill="#00000030"/>{o}'
+                f'<g transform="translate(-270 -18) rotate(-8)"><rect x="-70" y="-20" width="130" height="38" rx="18" fill="#d8bc78" stroke="{K}" stroke-width="5"/><ellipse cx="60" cy="-1" rx="12" ry="19" fill="#b89850" stroke="{K}" stroke-width="4"/><path d="M-40 -20 V18 M20 -20 V18" stroke="#7a5a2a" stroke-width="5"/></g>'
+                f'<path d="M66 6 Q56 -44 92 -50 Q130 -44 120 6 Z" fill="#8a6a5a" stroke="{K}" stroke-width="5"/><path d="M82 -50 l-12 -14 M100 -50 l14 -14" stroke="{K}" stroke-width="7" stroke-linecap="round"/></g>')
+    if k == 'chao_chia':   # 15/12 (lượt 10:23, Vợ nhặt tập 7): NỒI CHÁO CHIA PHẦN – nồi đất bốc hơi, gáo dừa đưa qua lại rót vào 4 bát sành, mỗi bát đầy dần tới NỬA bát
+        n = 4; cyc = ts * 1.1; gi = min(n - 1, int(cyc)); gx = 40 + gi * 84; up = abs(math.sin(cyc * math.pi)); st = (ts * 28) % 60
+        bat = ''
+        for i in range(n):
+            lv = max(0.0, min(1.0, (cyc - i) / .8)); bx = 40 + i * 84
+            bat += (f'<path d="M{bx - 38} -44 H{bx + 38} Q{bx + 34} 0 {bx} 4 Q{bx - 34} 0 {bx - 38} -44 Z" fill="#d8ccb0" stroke="{K}" stroke-width="4"/>'
+                    f'<ellipse cx="{bx}" cy="-44" rx="38" ry="11" fill="#8a7a5e" stroke="{K}" stroke-width="3"/>'
+                    + (f'<ellipse cx="{bx}" cy="-40" rx="{_f(30 * lv)}" ry="{_f(7 * lv)}" fill="#f6ecd0"/><circle cx="{bx - 8}" cy="-41" r="{_f(3.5 * lv)}" fill="#e09a4a"/><circle cx="{bx + 10}" cy="-39" r="{_f(3.5 * lv)}" fill="#e09a4a"/>' if lv > 0 else ''))
+        rot = (f'<path d="M{gx} {_f(-104 - 30 * up)} V-46" stroke="#f6ecd0" stroke-width="8" stroke-linecap="round"/>' if cyc < n else '')
+        gao = (f'<g transform="translate({gx} {_f(-120 - 30 * up)})"><path d="M-26 -8 H26 Q22 22 0 22 Q-22 22 -26 -8 Z" fill="#6a4a2a" stroke="{K}" stroke-width="4"/><path d="M-22 -4 L-92 -52" stroke="#a8804a" stroke-width="9" stroke-linecap="round"/></g>')
+        hoi = ''.join(f'<path d="M{-150 + dx} {_f(-190 - st - i * 20)} q12 -14 0 -28 q-12 -14 0 -28" stroke="#fff" stroke-width="5" fill="none" opacity="{_f(max(0, .7 - (st + i * 20) / 90))}"/>' for i, dx in enumerate((-40, 0, 40)))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="60" cy="8" rx="310" ry="18" fill="#00000030"/>'
+                f'<path d="M-240 -160 Q-270 -40 -210 0 H-90 Q-30 -40 -60 -160 Z" fill="#7a5236" stroke="{K}" stroke-width="6"/><path d="M-246 -90 Q-150 -70 -54 -90" stroke="#5a3a24" stroke-width="4" fill="none"/>'
+                f'<ellipse cx="-150" cy="-162" rx="94" ry="20" fill="#3a2a1c" stroke="{K}" stroke-width="5"/><ellipse cx="-150" cy="-160" rx="80" ry="13" fill="#f0e4c4"/>'
+                f'<circle cx="-180" cy="-160" r="5" fill="#e09a4a"/><circle cx="-140" cy="-164" r="5" fill="#e09a4a"/><circle cx="-112" cy="-158" r="5" fill="#e09a4a"/>{hoi}{bat}{rot}{gao}</g>')
+    if k == 'khoai_chia':   # 15/12 (lượt 10:23, Vợ nhặt tập 7): 7 CỦ KHOAI LANG trên mẹt, 3 củ tách dần sang trái (phần cho), 4 củ ở lại thúng bên phải (phần nhà)
+        q = ease(ts / 1.8)
+        def kh(cx, cy, r): return (f'<g transform="translate({_f(cx)} {_f(cy)}) rotate({r})"><path d="M-42 2 Q-26 -24 4 -20 Q34 -18 44 2 Q26 22 -2 20 Q-30 20 -42 2 Z" fill="#b0506c" stroke="{K}" stroke-width="4"/><path d="M-18 -8 q8 4 16 0 M8 6 q8 4 14 -1" stroke="#7a2e48" stroke-width="3" fill="none"/></g>')
+        trai = ''.join(kh(60 + i * 40 - q * (250 - i * 10), -52 - (i % 2) * 18 + q * 22, -12 + i * 14) for i in range(3))
+        phai = ''.join(kh(60 + i * 54, -34 - (i % 2) * 22, 10 - i * 9) for i in range(4))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="0" cy="12" rx="290" ry="20" fill="#00000030"/>'
+                f'<path d="M-260 6 Q-150 -26 -40 4 Q-150 30 -260 6 Z" fill="#5c9a46" stroke="{K}" stroke-width="5"/><path d="M-250 6 H-50" stroke="#3e7a32" stroke-width="4"/>'
+                f'<ellipse cx="140" cy="-16" rx="140" ry="36" fill="#8a6a30" stroke="{K}" stroke-width="5"/>{phai}'
+                f'<path d="M0 -16 Q20 62 140 64 Q260 62 280 -16 Q210 24 140 22 Q60 22 0 -16 Z" fill="#c8a060" stroke="{K}" stroke-width="5"/>'
+                + ''.join(f'<path d="M{24 + i * 33} {_f(10 + 14 * math.sin(math.pi * i / 7))} l{10 - i * 3} 34" stroke="#9a7a3a" stroke-width="4"/>' for i in range(8)) + f'{trai}</g>')
     if k == 'so_mo':   # 05/12: cuốn sổ mở trên chõng – 2 trang kẻ dòng, chữ viết tay, bút lông
         rows = ''.join(f'<path d="M{-150 + j * 170} {-84 + i * 26} h{110 - (i * 23 + j * 17) % 40}" stroke="#4a3a2a" stroke-width="5" stroke-linecap="round"/>' for i in range(5) for j in range(2))
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
