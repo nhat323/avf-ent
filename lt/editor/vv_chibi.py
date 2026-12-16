@@ -471,7 +471,9 @@ def bg(name, ts=0.0):
                  f'<rect x="400" y="260" width="212" height="{H0 - 260}" fill="#8a4a2a" stroke="{K}" stroke-width="5"/>')
     if base == 'nha':
         o.append(f'<rect width="{PW}" height="{PH}" fill="#e6d2a8"/><rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#b89a6a" stroke="{K}" stroke-width="4"/>'
-                 f'<rect x="640" y="110" width="150" height="130" fill="{"#2e3a6a" if night else "#9fc6d6"}" stroke="{K}" stroke-width="6"/><path d="M715 110 V240 M640 175 H790" stroke="{K}" stroke-width="5"/>'
+                 # 17/12: cửa sổ KÍNH -> cửa CHẤN SONG TRE + vách đất vá (nhà Tràng nghèo, Series Bible mục 4)
+                 f'<path d="M470 90 l90 -14 l20 70 l-84 22 Z M120 170 l70 10 l-8 60 l-76 -12 Z" fill="#d2b680" stroke="#b08e58" stroke-width="3"/><path d="M500 110 l30 8 M520 140 l34 -6 M136 196 l30 4" stroke="#b08e58" stroke-width="3"/>'
+                 f'<rect x="640" y="110" width="150" height="130" fill="{"#2e3a6a" if night else "#cfe3e0"}" stroke="#6a4a2a" stroke-width="12"/>' + ''.join(f'<path d="M{664 + i * 25} 112 V238" stroke="{K}" stroke-width="13"/><path d="M{664 + i * 25} 112 V238" stroke="#b8a458" stroke-width="7"/>' for i in range(5)) + f'<path d="M640 175 H790" stroke="{K}" stroke-width="12"/><path d="M640 175 H790" stroke="#a8924a" stroke-width="6"/>'
                  f'<path d="M60 {H0 - 70} L420 {H0 - 70} L420 {H0 - 20} L60 {H0 - 20} Z" fill="#d8b46a" stroke="{K}" stroke-width="5"/>'
                  f'<path d="M80 {H0 - 20} v70 M400 {H0 - 20} v70" stroke="{K}" stroke-width="8"/>'
                  f'<path d="M60 {H0 - 56} H420 M60 {H0 - 40} H420" stroke="#b08a40" stroke-width="3"/>'
@@ -621,11 +623,11 @@ def _tuft(x, y, ts, s=1.0, col='#5c9a46'):
             f'stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/></g>')
 
 
-def _smoke(x, y, ts):
+def _smoke(x, y, ts, cao=170):
     o = []
     for i in range(5):
         q = ((ts * .35 + i / 5) % 1)
-        o.append(f'<circle cx="{f(x + 30 * math.sin(q * 5 + i) + q * 40)}" cy="{f(y - q * 170)}" r="{f(10 + q * 26)}" fill="#e8e4dc" opacity="{f(.75 * (1 - q))}"/>')
+        o.append(f'<circle cx="{f(x + 30 * math.sin(q * 5 + i) + q * 40)}" cy="{f(y - q * cao)}" r="{f(10 + q * 26)}" fill="#e8e4dc" opacity="{f(.75 * (1 - q))}"/>')
     return ''.join(o)
 
 
@@ -645,7 +647,7 @@ def life(base, night, ts):
             if base == 'leu' and x < 390: continue   # 10/12: không vẽ cỏ lay đè lên túp lều rạ (x≈30–350)
             o.append(_tuft(x + (x * 37) % 40, 500 + (x * 13) % 60, ts, .9))
     if base == 'lang':
-        o.append(_smoke(250, 150, ts))
+        o.append(_smoke(250, 150, ts, 95))
     if base == 'nha':
         for i in range(9):
             q = (ts * .06 + i / 9) % 1

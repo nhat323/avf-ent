@@ -1,163 +1,98 @@
-"""LIÊN THIÊN – XUYÊN KHÔNG: Vợ nhặt, Tập 9/10 «Đêm mở cửa kho».
-PHÓNG TÁC: ông cai kho đưa chìa khóa, mở kho ban đêm, chia thóc theo xóm có sổ điểm chỉ, xe tải Nhật đi ngang, người thanh niên vác thêm bao, ông cai xếp cuối hàng, thóc giống để lại, giấu sổ, tiếng gọi ngoài ngõ – đều là sáng tác.
-Chi tiết truyện gốc (Kim Lân), ≥ 2 nguồn (kiểm 16/12 lượt 10:23):
-- truyện khép lại ở hình ảnh đám người đói và lá cờ đỏ bay phấp phới trong óc Tràng (hoatieu "phân tích Vợ nhặt đoạn cuối"; vietjack "tóm tắt Vợ nhặt"; luatduonggia "ý nghĩa đoạn kết"; toplist);
-- tiếng trống thúc thuế ngoài đình (hoatieu; toplist).
-Lịch sử: nạn đói kéo dài từ Quảng Trị trở ra Bắc, hơn hai triệu đồng bào (Tuyên ngôn Độc lập; vnexpress "Nạn đói lịch sử năm Ất Dậu"); Việt Minh phá hàng trăm kho thóc Nhật chia dân nghèo (2 bài vnexpress; nhandan.vn).
-Phép tính: 40 xóm × 20 bao = 800 bao; 8 dãy × 100 bao = 8 hàng × 5 xóm (khớp tập 8: 20 bao × 5 lớp × 8 dãy).
-An toàn: người đói lâu ăn loãng, ít một (tập 1, 7); thóc mốc bỏ (độc tố nấm mốc – tập 4).
-ĐÃ BỎ: "32 tỉnh" (mới 1 nguồn đọc được), tên kho thật, cách phá kho thật (không cần, không đủ nguồn); bạo lực, người chết (luật).
-python3 xk_vo_nhat_t09_vv.py <thu_muc_ra> -> spec.json + dry.json
-"""
-import json, os, re, sys
-OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
-CAST = {
-    'toi': dict(tag='TRÀNG (TÔI)', toc='ngan', mat='lun_phun', da='#b8865a', ao='#5a4a3a', quan='#3a3028'),
-    'thi': dict(tag='THỊ', va=1, toc='mai', ao='#7a6a62', dai=True, quan='#3e3a34'),
-    'me': dict(tag='BÀ CỤ TỨ', toc='bac', ao='#4a4a52', quan='#3e3a34', dai=True),
-    'hx': dict(tag='HÀNG XÓM', toc='khan', ao='#6a5a4a', quan='#cfc4ac'),
-    'ban': dict(tag='HÀNG BÁNH ĐÚC', toc='non', mau_toc='#c8a060', ao='#7a5a4a', quan='#3e3a34'),
-    'be': dict(tag='ĐỨA BÉ', toc='tem', ao='#8a7a5a', quan='#5a5448', va=1),
-    'bm': dict(tag='NGƯỜI MẸ', toc='khan', mau_toc='#4a4238', ao='#6a6068', quan='#4a443c', dai=True, va=1),
-    'cai': dict(tag='CAI KHO', toc='khan', mat='ria', ao='#3a4a4a', quan='#cfc4ac'),
-    'nau': dict(tag='ANH ÁO NÂU', toc='ngan', ao='#6a4228', quan='#3e3a34'),
-    'tn': dict(tag='THANH NIÊN', toc='ngan', ao='#4a5a5a', quan='#3a3430', va=1),
-    'thn': dict(tag='DÂN XÓM', toc='khan', mau_toc='#4a4238', ao='#6a6068', quan='#4a443c', dai=True, va=1),
-    'mo': dict(tag='ÔNG MÕ', toc='khan', mat='ria', ao='#3a3a4a', quan='#cfc4ac'),
-    'ong': dict(tag='ÔNG LÃO', toc='bac', mat='rau', ao='#6a5a42', quan='#cfc4ac'),
-}
-C = lambda c, x, **k: dict(c=c, x=x, **k)
-I = lambda k, x, y=700, s=1.0, **kw: dict(k=k, x=x, y=y, s=s, **kw)
-P2 = [[1.0, 506, 384]]
-Z1 = [[1.0, 506, 384], [1.25, 506, 430]]
-ZI = [[1.25, 506, 430]]
-R1 = [[1.0, 506, 384], [1.25, 620, 430]]
-DK = [[1.0, 506, 384], [1.6, 480, 420]]
-DG = [[1.0, 506, 384], [2.0, 480, 360]]
-CT = 'cho_tinh_dem'
-KHO = [1.0, 506, 384]
-S = [
- dict(bg=CT, cast=[C('toi', 506, s=1.15, expr='surprised', act=[[0, 'run']])], cams=[[1.0, 506, 384], [2.2, 506, 330]], nen=0,
-      say='Tôi là người xuyên không vào thân anh Tràng.'),
- dict(bg='nha_dem', cast=[C('nau', 300, expr='normal', tay='chi'), C('toi', 720, face=-1, expr='surprised')], cams=P2,
-      say='Tập trước, anh áo nâu tìm đến tận nhà, nhờ tôi mở cửa kho thóc.'),
- dict(bg='nha_dem', cast=[C('toi', 480, s=1.15, expr='scared')], cams=DK,
-      say='Tôi hỏi ngay, sao các anh không phá cửa cho nhanh?'),
- dict(bg='nha_dem', cast=[C('nau', 480, s=1.15, expr='normal', act=[[0.2, 'lac']])], cams=DG,
-      say='Anh lắc đầu, phá thì ồn, rồi người khỏe vác hết, người yếu lại về tay không.'),
- dict(bg='nha_dem', cast=[C('toi', 300, pose='ngoi', expr='normal')], icons=[I('chia_khoa', 660, 630, 1.0)], cams=ZI,
-      say='Tôi chợt nhớ tới chùm chìa khóa, ông cai kho vẫn đeo bên hông.'),
- dict(bg='kho', cast=[C('toi', 280, to=740, mv=.8, expr='normal', do='bao')], cams=P2,
-      say='Sáng hôm sau, tôi vẫn đi vác thóc, mà trong bụng thì đánh trống.'),
- dict(bg='kho', cast=[C('toi', 300, pose='ngoi', expr='normal', tay='chi'), C('cai', 720, face=-1, pose='ngoi', expr='surprised')], cams=P2,
-      say='Giờ nghỉ trưa, tôi bẻ củ khoai làm đôi, đưa ông cai một nửa.'),
- dict(bg='kho', cast=[C('cai', 480, s=1.15, pose='ngoi', expr='sad')], cams=DK,
-      say='Ông cầm mà không ăn, gói vào khăn, bảo để phần thằng cháu ở nhà.'),
- dict(bg='kho', cast=[C('toi', 270, pose='cui', expr='sad', tay='chi')], icons=[I('thoc_mam', 690, 740, 1.0)], cams=ZI,
-      say='Tôi nói nhỏ, thóc trong này đã mọc mầm, mà ngoài kia người ta đang đói.'),
- dict(bg='kho', cast=[C('cai', 480, s=1.15, expr='angry', tay='chi', act=[[0, 'nhay']])], cams=DG,
-      say='Ông quay phắt lại, nhìn tôi chằm chằm, mày là người của họ à?'),
- dict(bg='kho', cast=[C('toi', 480, s=1.15, expr='scared', act=[[0, 'run']])], cams=DK,
-      say='Tôi run lắm, nhưng vẫn đáp, cháu chỉ là thằng kéo xe, nhà cháu cũng đói.'),
- dict(bg='kho', cast=[C('toi', 300, expr='sad'), C('cai', 560, to=800, mv=.7, expr='normal')], cams=P2,
-      say='Ông im lặng hồi lâu, rồi đứng dậy bỏ đi, không nói một lời.'),
- dict(bg='cho_tinh', cast=[C('toi', 780, face=-1, s=1.15, expr='sad')], cams=R1, nen=1,
-      say='Cả buổi chiều, tôi cứ nghĩ, thế là hỏng, khéo ông đi báo lính.'),
- dict(bg='cho_tinh', cast=[C('cai', -300, to=320, mv=.55, expr='normal'), C('toi', 720, face=-1, expr='surprised')], cams=P2, nen=0,
-      say='Tối, lúc tan việc, ông đi sát qua tôi, dúi vào tay một vật lạnh ngắt.'),
- dict(bg='giay', lines=[dict(t='Chìa khóa kho', at=0, fs=66), dict(t='NỬA ĐÊM ĐỔI GÁC', at=0, fs=66, mark='v', col='#a83a2a')], icons=[I('chia_khoa', 506, 1125, 1.05)],
-      say='Đó là chìa khóa kho, ông bảo, nửa đêm lính đổi gác, tao không biết gì đâu nhé.'),
- dict(bg='nha_dem', cast=[C('thi', 270, pose='ngoi', expr='normal')], icons=[I('so_mo', 670, 690, 1.2)], cams=ZI,
-      say='Tôi chạy một mạch về nhà, thị đã ngồi chờ bên cuốn sổ giấy bản.'),
- dict(bg='nha_dem', cast=[C('toi', 480, s=1.15, pose='ngoi', expr='normal', tay='chi')], cams=DK,
-      say='Tôi bảo, mấy nghìn người mà cùng ùa vào, thì giẫm lên nhau mất.'),
- dict(bg='nha_dem', cast=[C('thi', 300, pose='ngoi', expr='happy', act=[[0.3, 'gat']]), C('toi', 720, face=-1, pose='ngoi', expr='normal')], cams=P2,
-      say='Thị nghĩ một lúc, rồi bảo, thế thì đừng chia theo người, chia theo xóm.'),
- dict(bg='giay', lines=[dict(t='40 xóm × 20 bao', at=0, fs=66), dict(t='= 800 BAO THÓC', at=0, fs=72, mark='v', col='#2e7a3a'), dict(t='vừa đúng cái kho', at=0, fs=56)], icons=[I('xe_thoc', 540, 1230, 1.4)],
-      say='Bốn mươi xóm quanh vùng, mỗi xóm hai mươi bao, vừa đúng tám trăm.'),
- dict(bg='nha_dem', cast=[C('toi', 480, s=1.1, pose='ngoi', expr='normal', do='so')], cams=DK,
-      say='Mỗi xóm cử mấy người khỏe đi gánh, nhà có trẻ con, người ốm thì chia trước.'),
- dict(bg='nha_dem', cast=[C('me', 300, expr='cry'), C('toi', 700, face=-1, expr='sad')], cams=P2,
-      say='Mẹ cài lại khuy áo cho tôi, tay run run, dặn đi rồi phải về đấy.'),
- dict(bg=CT, cast=[], icons=[], cams=[[1.0, 506, 384], [1.5, 506, 400]], nen=0,
-      say='Nửa đêm, chợ tỉnh tối om, chỉ còn tiếng gió lùa qua mái rạ.'),
- dict(bg=CT, cast=[C('toi', 270, pose='cui', expr='scared', act=[[0, 'run']])], cams=[[1.25, 420, 430]], nen=0,
-      say='Tôi nép bên góc lều, nín thở, chờ tốp lính gác đi khuất hẳn.'),
- dict(bg=CT, cast=[C('toi', 280, expr='scared', act=[[0, 'run']])], icons=[I('chia_khoa', 660, 630, 1.0)], cams=ZI, nen=0,
-      say='Tay run quá, tra đến lần thứ ba, chìa mới lọt vào ổ khóa.'),
- dict(bg=CT, cast=[], icons=[I('cua_kho', 510, 470, 1.43)], cams=[[1.3, 506, 300], [1.9, 506, 300]], nen=0,
-      say='Cạch một tiếng, hai cánh cửa gỗ nặng trịch, từ từ mở ra.'),
- dict(bg=CT, cast=[C('nau', 280, expr='happy', do='den')], icons=[I('cua_mo', 510, 470, 1.43)], cams=P2, nen=0,
-      say='Anh áo nâu giơ cao ngọn đèn dầu, vẫy ba cái vào bóng tối.'),
- dict(bg=CT, cast=[], icons=[I('cua_mo', 510, 470, 1.43), I('doan_de', 60, 700, 1.25, to=520, mv=.95)], cams=P2, nen=4,
-      say='Từ bốn phía, người ta bước ra, đông nghịt, mà im phăng phắc.'),
- dict(bg='giay', lines=[dict(t='Nạn đói Ất Dậu', at=0, fs=62), dict(t='TỪ QUẢNG TRỊ', at=0, fs=74, mark='v', col='#a83a2a'), dict(t='trở ra Bắc', at=0, fs=62)], icons=[I('nguoi_doi', 520, 1200, 1.2)],
-      say='Sử sách ghi, nạn đói năm ấy, kéo dài từ Quảng Trị trở ra Bắc.'),
- dict(bg='kho_dem', cast=[C('toi', 280, pose='ngoi', expr='normal', tay='chi')], icons=[I('so_mo', 670, 700, 1.2)], cams=ZI,
-      say='Tôi ngồi ngay cửa kho, mở sổ ra, gọi khẽ, xóm thứ nhất.'),
- dict(bg='giay', lines=[dict(t='Xóm nào nhận', at=0, fs=64), dict(t='XÓM ẤY ĐIỂM CHỈ', at=0, fs=66, mark='v', col='#2e7a3a')], icons=[I('so_diem_chi', 506, 1160, .95)],
-      say='Hai mươi bao được vác ra, trưởng xóm chấm mực, điểm chỉ vào sổ.'),
- dict(bg='kho_dem', cast=[], icons=[I('xep_hang', 200, 700, 1.25, to=540, mv=.98)], cams=P2,
-      say='Kho có tám dãy bao, tôi chia tám hàng người, hàng nào lấy dãy nấy.'),
- dict(bg=CT, cast=[C('be', 300, s=.78, expr='happy', act=[[0, 'vay']], tay='chia'), C('bm', 640, face=-1, expr='happy')], icons=[I('cua_mo', 510, 470, 1.43)], cams=P2, nen=0,
-      say='Trong hàng có cả mẹ con thằng Tí, nó nhìn thấy tôi, giơ tay vẫy.'),
- dict(bg='kho_dem', cast=[C('tn', 330, to=790, mv=.75, run=1, expr='scared', do='bao')], cams=P2,
-      say='Bỗng một anh thanh niên, vác thêm một bao nữa, định chạy đi.'),
- dict(bg='kho_dem', cast=[C('nau', 300, expr='normal', tay='chi'), C('tn', 720, face=-1, expr='surprised', do='bao')], cams=P2,
-      say='Anh áo nâu không đánh, chỉ giữ lại hỏi, bao này là phần của xóm nào?'),
- dict(bg='kho_dem', cast=[C('tn', 480, s=1.1, expr='sad', act=[[0.4, 'gat']])], cams=DK,
-      say='Anh ta nhìn mấy đứa bé đang chờ, cúi mặt, lẳng lặng đặt bao xuống.'),
- dict(bg=CT, cast=[], icons=[I('den_xe', 130, 700, 1.1, to=330, mv=.95, run=1)], cams=P2, nen=0,
-      say='Đang chia dở, ngoài phố bỗng có ánh đèn xe Nhật quét tới.'),
- dict(bg='kho_dem', cast=[C('toi', 280, pose='ngoi', expr='scared', act=[[0, 'run']]), C('thn', 720, face=-1, pose='ngoi', expr='scared')], cams=P2,
-      say='Tôi thổi phụt ngọn đèn, cả mấy trăm người cùng ngồi thụp xuống.'),
- dict(bg='kho_dem', cast=[C('toi', 480, s=1.15, pose='ngoi', expr='scared', act=[[0, 'run']])], cams=DG,
-      say='Không một đứa trẻ nào khóc, tôi chỉ nghe tim mình đập thình thịch.'),
- dict(bg=CT, cast=[], icons=[I('den_xe', 330, 700, 1.1, to=1150, mv=.98, run=1)], cams=P2, nen=0,
-      say='Chiếc xe đi chậm lại, rồi rẽ sang phía cầu, mất hút.'),
- dict(bg='kho_dem', cast=[C('toi', 480, s=1.15, expr='happy', do='den')], cams=DK,
-      say='Tôi thở phào, thắp lại đèn, gọi tiếp, xóm thứ hai mươi mốt.'),
- dict(bg='kho_dem', cast=[C('toi', 300, pose='ngoi', expr='surprised'), C('cai', 720, face=-1, expr='sad', do='thung')], cams=P2,
-      say='Gần sáng, tới cuối hàng, tôi ngẩng lên thì thấy ông cai kho.'),
- dict(bg='kho_dem', cast=[C('cai', 480, s=1.15, expr='sad', do='thung')], cams=DK,
-      say='Ông ôm cái thúng rách, lí nhí hỏi, nhà tao có được ghi vào sổ không?'),
- dict(bg='kho_dem', cast=[C('toi', 300, expr='happy', do='so'), C('cai', 720, face=-1, expr='cry')], cams=P2,
-      say='Tôi ghi ngay, nhà ông có cháu nhỏ, được chia trước, ông quay đi lau mắt.'),
- dict(bg='kho_dem', cast=[C('toi', 480, s=1.1, expr='normal', tay='chi')], cams=DK,
-      say='Tôi dặn từng xóm, nhớ nấu cháo loãng, ăn ít một, thóc mốc thì phải bỏ.'),
- dict(bg='giay', lines=[dict(t='Mỗi xóm giữ lại', at=0, fs=62), dict(t='THÓC GIỐNG', at=0, fs=80, mark='v', col='#2e7a3a'), dict(t='cho mùa sau', at=0, fs=62)], icons=[I('hu_giong', 470, 1210, 1.3)],
-      say='Và mỗi xóm giữ lại ít thóc mẩy làm giống, kẻo sang năm lại đói.'),
- dict(bg='cho_tinh', cast=[C('nau', 780, face=-1, s=1.15, expr='happy')], icons=[], cams=R1, nen=2,
-      say='Gà gáy, tám trăm bao thóc đã về đủ bốn mươi xóm, không ai bị thương.'),
- dict(bg='de', cast=[], icons=[I('co_do', 506, 690, 1.9)], cams=Z1, nen=0,
-      say='Truyện gốc khép lại, khi Tràng còn đang nghĩ tới đám người đói và lá cờ đỏ.'),
- dict(bg='de', cast=[C('toi', 300, expr='happy')], icons=[I('co_do', 700, 700, 1.5)], cams=ZI, nen=0,
-      say='Còn sáng nay, anh Tràng của tôi đã đứng ngay dưới lá cờ ấy.'),
- dict(bg='xom', cast=[C('thi', -200, to=370, mv=.45, run=1, expr='cry'), C('toi', 690, face=-1, expr='happy')], cams=P2, nen=1,
-      say='Về tới ngõ, thị chạy ào ra, miệng cười mà nước mắt cứ chảy.'),
- dict(bg='nha', cast=[C('me', 270, pose='cui', expr='normal')], icons=[I('hu_giong', 700, 740, 1.0)], cams=ZI,
-      say='Mẹ bới đất dưới chân giường, giấu cuốn sổ ngay cạnh hũ hạt giống.'),
- dict(bg='dinh_lang', cast=[C('mo', 280, expr='normal', tay='chi')], icons=[I('trong_dinh', 720, 760, 1.0)], cams=P2,
-      say='Đất vừa lấp xong, thì ngoài đình, trống lại nổi lên dồn dập.'),
- dict(bg='nha', cast=[C('toi', 300, expr='scared', act=[[0, 'nhay']]), C('thi', 720, face=-1, expr='scared')], cams=P2,
-      say='Rồi có tiếng gọi to ngoài ngõ, đây có phải nhà anh Tràng không?'),
+"""LIÊN THIÊN – XUYÊN KHÔNG: Vợ nhặt, Tập 9 «Mẻ đậu đầu tiên» (CHUẨN MỚI; 17/12/2026). Thay bản tập 9 cũ («Đêm mở cửa kho», đã gác).
+TOÀN PHÓNG TÁC theo ý 5 trong dàn ý của chủ; không có chi tiết nguyên tác mới.
+Kiến thức: giá đỗ cần tối, mát, ẩm nhưng ráo nước, tưới mỗi ngày 2–3 lần, 3–4 ngày; để nóng, úng nước thì thối. Đậu phụ: ngâm, xay, lọc, đun sôi kỹ (sữa đậu sống gây đau bụng), kết bằng chất chua (nước chua, giấm loãng), ép khuôn; bã đậu ăn được.
+Mỗi cú có 'kb' (hành động / nhân vật phụ / môi trường / âm thanh / điểm kết thúc) để sinh doc kịch bản sản xuất 18 trường.
+python3 xk_vo_nhat_t09_vv.py <thu_muc_ra> -> spec.json + dry.json"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _khung_tap import *
+L = lambda t, c=None, m=None, fs=58: dict(t=t, at=0, fs=fs, **({'col': c} if c else {}), **({'mark': m} if m else {}))
+XL, DO_ = '#2e7a3a', '#a83a2a'
+K = lambda hd, kt, nvp='không', mt='theo nền', am='': dict(hd=hd, kt=kt, nvp=nvp, mt=mt, am=am)
+TEN = ['Mở đầu (trong nhà, sáng ngày 1)', 'Ý tưởng giá đỗ (trong nhà, sáng)', 'Ủ mẻ đầu (trong nhà, trưa)', 'Trả nợ cái bếp (sân bà hàng xóm, ngày 1–3)', 'Mẻ đầu hỏng (trong nhà, ngày 4)',
+       'Tìm chỗ sai (trong nhà, đêm ngày 4)', 'Mẻ thứ hai (trong nhà, ngày 5–8)', 'Làm đậu phụ (nhà ông lão và sân nhà, ngày 8–9)', 'Phiên hàng trước ngõ (chiều ngày 9)', 'Móc câu (trong nhà và ngoài sân, tối ngày 9)']
+P = [
+ [
+  dict(bg='nha', cast=[C('toi', 420, s=1.15, expr='surprised', act=[[0, 'run']])], icons=[I('gia_do', 780, 745, .8)], cams=[[1.0, 506, 384], [1.8, 430, 360]], say='Tôi là người xuyên không vào thân anh Tràng.', kb=K('Tràng giật mình quay ra phía máy, tay còn ướt nước đỗ', 'Tràng đứng yên, băng chữ vàng tắt', am='gà gáy xa')),
+  dict(bg='nha', cast=[], icons=[I('gia_do', 506, 740, 1.6)], cams=[[1.3, 506, 440], [1.7, 506, 510]], say='Tập trước, tôi đắp được cái bếp ít khói, và nắm đỗ ngâm cạnh bếp bỗng nứt mầm.', kb=K('hạt đỗ nứt vỏ, mầm trắng nhú dần', 'cả rá lấm tấm mầm trắng', mt='giọt nước lấp lánh, bụi nắng', am='tiếng "tinh" nhẹ')),
+  dict(bg='nha', cast=[C('thi', 280, expr='sad', act=[[0.2, 'lac']]), C('toi', 720, face=-1, do='ro', expr='normal')], cams=WIDE, say='Thị tiếc rẻ hỏi, đỗ mọc mầm rồi thì còn nấu chè gì nữa hả anh.', kb=K('thị lắc đầu tiếc, hỏi; Tràng bưng rá đỗ', 'thị nhìn rá đỗ', 'Tràng đứng nghe, cúi nhìn rá')),
+  dict(bg='nha', cast=[C('toi', 560, face=-1, expr='happy', act=[[0.1, 'lac']]), OT('thi', 120)], cams=[[1.2, 560, 430]], say='Tôi bảo không nấu chè nữa, mình nuôi cho nó dài ra, thành giá đỗ.', kb=K('Tràng lắc đầu, cười, nói', 'Tràng nhìn thị chờ phản ứng', 'thị quay lưng ở tiền cảnh, đứng nghe')),
+ ],
+ [
+  dict(bg='cho_tinh', nen=4, cast=[], icons=[I('sap_gia', 506, 745, 1.3)], cams=[[1.0, 506, 384], [1.35, 506, 470]], say='Ở thời tôi, giá đỗ bán đầy chợ, rẻ mà nhà nào cũng ăn.', kb=K('máy đẩy vào mẹt giá và đậu (hình Tràng nhớ lại)', 'mẹt giá trắng giữa khung', 'người nền đi chợ', am='tiếng chợ')),
+  dict(bg='giay', lines=[L('1 nắm đỗ'), L('nấu chè, 1 bữa', DO_), L('ủ giá, 1 rổ rau', XL, 'v')], icons=[I('gia_do', 520, 1200, 1.25)], say='Một nắm đỗ nấu chè thì hết trong một bữa, đem ủ ba bốn ngày, nở ra cả rổ rau.', kb=K('ba dòng chữ hiện dần, dấu tích xanh', 'đủ ba dòng và hình rá đỗ', am='than sột soạt')),
+  dict(bg='nha', cast=[C('toi', 480, s=1.1, tay='chi', expr='happy', act=[[0.2, 'gat']])], cams=CU(500, 400, 1.9), say='Nó không cần ruộng, không cần nắng, chỉ cần nước sạch và bóng tối.', kb=K('Tràng chỉ tay vào góc nhà tối', 'tay Tràng vẫn chỉ')),
+  dict(bg='nha', cast=[C('me', 1080, to=700, mv=.5, face=-1, do='gay', expr='sad'), C('toi', 270, do='ro', expr='normal')], cams=WIDE, say='Mẹ tôi xót, bảo đỗ ngon thế này, lỡ hỏng thì phải tội với giời.', kb=K('bà cụ chống gậy bước vào, dừng lại trước rá đỗ', 'bà đứng nhìn rá đỗ', 'Tràng bưng rá nghe mẹ', am='gậy gõ đất')),
+  dict(bg='nha', cast=[C('me', 300, do='thung', expr='happy', act=[[0.4, 'gat']]), C('toi', 720, face=-1, expr='normal', tay='chia')], cams=[[1.3, 506, 430]], say='Tôi bèn chỉ lấy nửa bơ, còn nửa bơ, đưa mẹ cất đi phòng thân.', kb=K('Tràng đưa phần đỗ còn lại, bà cụ ôm thúng con, gật đầu', 'bà ôm chắc nửa bơ đỗ', am='đỗ lạo xạo')),
+ ],
+ [
+  dict(bg='nha', cast=[C('toi', 270, pose='ngoi', expr='normal', act=[[0, 'lam']])], icons=[I('hu_dong', 680, 750, 1.1)], cams=[[1.25, 490, 430]], say='Tôi lấy cái chum nhỏ sứt miệng, tráng nước sôi, lót một lớp lá tre.', kb=K('Tràng ngồi lót lá vào chum', 'chum đã lót xong', mt='bụi nắng', am='lá tre sột soạt')),
+  dict(bg='nha', cast=[C('thi', 760, face=-1, pose='cui', expr='normal', do='ro', act=[[0, 'lam']])], icons=[I('hu_dong', 400, 750, 1.1)], cams=WIDE, say='Thị rải đỗ vào, rưới nước, phủ thêm lá rồi đậy thật kín.', kb=K('thị cúi rải đỗ, phủ lá', 'miệng chum đậy kín', am='nước rưới')),
+  dict(bg='nha', cast=[], icons=[I('hu_gan_bep', 506, 750, 1.15)], cams=[[1.3, 506, 440], [1.6, 420, 480]], say='Tôi nghĩ ấm thì mầm lên nhanh, nên đặt luôn cái chum sát bếp than.', kb=K('máy lia từ bếp than sang chum, hơi nóng hắt sang', 'khung dừng ở chum', mt='quầng than lập lòe', am='than nổ lách tách')),
+  dict(bg='lang', nen=2, cast=[C('toi', 60, to=700, mv=.75, do='cuoc', expr='normal')], say='Trong lúc chờ giá lên, tôi vác cuốc sang trả món nợ công cho bà hàng xóm.', kb=K('Tràng vác cuốc đi dọc đường xóm', 'Tràng tới trước ngõ nhà bà hàng xóm', 'người nền gánh nước', am='tiếng bước chân')),
+ ],
+ [
+  dict(bg='lang', nen=1, cast=[C('toi', 240, pose='ngoi', expr='normal', act=[[0, 'lam']]), C('hx', 810, face=-1, pose='ngoi', expr='normal', act=[[0, 'lam']])], icons=[I('nhao_dat', 530, 755, .95)], cams=WIDE, say='Bà hàng xóm xắn tay nhào đất cùng tôi, miệng hỏi mãi, bếp này có nổ không đấy.', kb=K('Tràng và bà hàng xóm cùng nhào đất', 'khối đất đã đều màu', 'bà vừa nhào vừa hỏi', am='đất bèm bẹp')),
+  dict(bg='lang', nen=1, cast=[C('be', 480, s=1.0, pose='cui', expr='happy', do='ro', act=[[0, 'lam']])], cams=CU(500, 470, 1.8), say='Bé Tí cũng xúm vào, nhặt từng cọng rơm vụn thả xuống cho tôi.', kb=K('Tí cúi nhặt rơm bỏ vào rổ', 'Tí giơ rổ rơm', am='trẻ con cười')),
+  dict(bg='lang', nen=1, cast=[C('toi', 800, face=-1, do='la', expr='normal', act=[[0.3, 'gat']])], icons=[I('bep_che_moi', 420, 750, 1.15)], cams=[[1.15, 506, 400]], say='Lần này tôi không vội nữa, đắp xong là che lá chuối, để khô đủ hai ngày.', kb=K('Tràng phủ tàu lá chuối che bếp', 'bếp nằm trong bóng râm', mt='lá chuối phất phơ')),
+  dict(bg='lang_dem', nen=0, cast=[C('toi', 270, pose='ngoi', do='cui', expr='normal', act=[[0, 'thoi']])], icons=[I('bep_lua_moi', 670, 750, 1.15)], cams=[[1.3, 490, 440]], say='Tối đến nung lửa nhỏ, sáng ra bếp khô cứng, không một vết nứt.', kb=K('Tràng thổi lửa nhỏ trong cửa gió', 'lửa cháy đều, bếp không nứt', mt='quầng lửa cam, trăng sao', am='dế kêu, lửa tí tách')),
+  dict(bg='lang', nen=2, cast=[C('hx', 290, expr='happy', tay='gio', act=[[0, 'cuoi']])], icons=[I('bep_chay', 690, 750, 1.15)], cams=WIDE, say='Bà nhóm ba que củi, nồi nước sôi sùng sục, bà cười chảy cả nước mắt.', kb=K('bà hàng xóm giơ tay mừng, cười rung vai', 'bà đứng cạnh bếp chạy', am='nồi sôi lục bục')),
+ ],
+ [
+  dict(bg='nha', cast=[C('toi', -220, to=330, mv=.5, run=1, expr='surprised')], icons=[I('hu_dong', 700, 750, 1.1)], cams=WIDE, say='Trả xong nợ, tôi hớn hở chạy về xem giá, vừa hé nắp chum đã phải bịt mũi.', kb=K('Tràng chạy vào tới cạnh chum', 'Tràng khựng lại trước chum', am='bước chạy')),
+  dict(bg='nha', cast=[], icons=[I('gia_thoi', 506, 755, 1.6)], cams=[[1.4, 506, 450], [1.8, 506, 450]], say='Cả chum giá nhũn ra, nâu xỉn, bốc mùi chua loét.', kb=K('giá nâu nhũn rũ xuống miệng chum', 'khung dừng ở giá hỏng', mt='hơi chua bốc lên', am='nhạc trầm xuống')),
+  dict(bg='nha', cast=[C('thi', 280, pose='ngoi', expr='sad', act=[[0, 'lam']])], icons=[I('gia_thoi', 680, 750, 1.0)], cams=[[1.25, 490, 430]], say='Thị ngồi bới từng cọng, mong vớt lại được ít nào, nhưng hỏng hết rồi.', kb=K('thị bới từng cọng giá', 'thị buông tay')),
+  dict(bg='nha', cast=[C('me', 420, to=820, mv=.7, do='gay', expr='sad'), C('toi', 160, expr='sad', tag=False)], cams=WIDE, say='Mẹ tôi không mắng, chỉ lặng lẽ quay đi, tôi còn thấy đau hơn bị mắng.', kb=K('bà cụ chống gậy đi ra cửa', 'bà ra tới cửa', 'Tràng đứng cúi mặt phía sau', am='gậy gõ chậm')),
+  dict(bg='nha', cast=[C('toi', 480, s=1.1, expr='sad')], cams=[[1.8, 480, 400], [2.3, 480, 380]], say='Nửa bơ đỗ, bằng cả bữa ăn của ba người, thế là đổ đi.', kb=K('cận mặt Tràng, mắt nhìn xuống', 'Tràng nhắm mắt lại')),
+ ],
+ [
+  dict(bg='nha_dem', cast=[C('toi', 290, pose='ngoi', expr='sad', act=[[0.6, 'gat']])], icons=[I('hu_gan_bep', 680, 750, .85)], cams=WIDE, say='Đêm ấy, tôi ngồi bên cái chum, nghĩ lại từng việc mình đã làm.', kb=K('Tràng ngồi nhìn cái chum cạnh bếp than', 'Tràng ngẩng đầu', mt='đèn dầu lập lòe', am='dế kêu')),
+  dict(bg='nha_dem', cast=[C('toi', 480, s=1.1, pose='ngoi', expr='surprised', act=[[0, 'nhay']])], cams=CU(480, 470, 2.1), say='Chum để sát bếp thì nóng quá, nước lại đọng dưới đáy, đậy bí hơi suốt ba ngày.', kb=K('Tràng giật mình nhận ra chỗ sai', 'mắt Tràng sáng lên')),
+  dict(bg='giay', lines=[L('Để chỗ mát', None, 'v'), L('Ráo nước', None, 'v'), L('Ngày tưới 3 lần', None, 'v')], icons=[I('hu_gia', 520, 1215, 1.2)], say='Giá muốn sống thì phải để chỗ mát, phải ráo nước, và ngày nào cũng phải tưới.', kb=K('ba dòng chữ hiện dần, mỗi dòng một dấu tích', 'đủ ba dòng và hình chum giá', am='than sột soạt')),
+  dict(bg='nha_dem', cast=[C('thi', 480, face=-1, expr='normal', do='den', act=[[0.4, 'gat']]), C('toi', 180, pose='ngoi', expr='normal', tag=False)], cams=[[1.3, 400, 430]], say='Thị cầm đèn lại gần, bảo còn nửa bơ nữa mà, mình làm lại đi anh.', kb=K('thị cầm đèn bước tới bên Tràng, gật đầu', 'ánh đèn soi hai người', 'Tràng ngồi ngước lên')),
+ ],
+ [
+  dict(bg='nha', cast=[C('toi', 280, pose='ngoi', expr='normal', act=[[0, 'lam']])], icons=[I('hu_dong', 660, 750, 1.15)], cams=[[1.3, 490, 430]], say='Tôi lấy mũi dùi sắt, xoay từng tí một, khoét mấy lỗ nhỏ dưới đáy chum.', kb=K('Tràng xoay dùi khoét lỗ đáy chum', 'Tràng thổi bụi sành', am='dùi ken két')),
+  dict(bg='nha', cast=[C('thi', 800, face=-1, do='noi', expr='normal', act=[[0, 'lam']])], icons=[I('hu_dong', 420, 750, 1.1)], cams=WIDE, say='Ngày ba lần, thị tưới nước sôi để nguội, rồi đợi cho ráo kiệt.', kb=K('thị nghiêng nồi tưới nước vào chum', 'nước rút hết', am='nước nhỏ tong tong')),
+  dict(bg='nha_dem', cast=[C('me', 300, pose='cui', expr='normal', do='den', act=[[0.5, 'gat']])], icons=[I('hu_dong', 660, 750, 1.05)], cams=[[1.15, 500, 430]], say='Mẹ tôi ngoài miệng bảo kệ chúng mày, mà nửa đêm vẫn dậy sờ xem chum có nóng không.', kb=K('bà cụ cầm đèn, cúi sờ thành chum', 'bà gật gù', mt='đèn dầu lập lòe', am='dế kêu')),
+  dict(bg='nha', cast=[], icons=[I('gia_do', 506, 740, 1.5)], cams=CU(506, 500, 1.6), say='Ngày đầu, rễ nhú ra. Ngày thứ hai, mầm trắng đã dài bằng đốt tay.', kb=K('mầm trắng dài dần', 'mầm đã dài')),
+  dict(bg='nha', cast=[C('toi', 240, pose='ngoi', expr='scared'), C('thi', 790, face=-1, pose='ngoi', expr='scared')], icons=[I('hu_dong', 515, 750, 1.05)], cams=WIDE, say='Sáng ngày thứ tư, cả nhà ngồi quanh cái chum, không ai dám mở.', kb=K('hai vợ chồng ngồi hai bên chum, nín thở', 'tay Tràng chạm lớp lá', am='im lặng, gà gáy xa')),
+  dict(bg='nha', cast=[], icons=[I('hu_gia', 506, 760, 1.6)], cams=[[1.2, 506, 420], [1.6, 506, 420]], say='Tôi nhấc lớp lá tre lên, giá trắng muốt, mập mạp, chen nhau trồi lên tận miệng chum.', kb=K('giá trắng mọc trồi lên miệng chum', 'giá đầy miệng chum', mt='giá rung nhẹ', am='nhạc sáng lên')),
+  dict(bg='nha', cast=[C('me', 300, expr='happy', act=[[0.2, 'gat']]), C('thi', 720, face=-1, expr='happy', tay='gio', act=[[0, 'nhay']])], cams=[[1.25, 506, 430]], say='Thị reo lên, mẹ tôi bốc một cọng, cắn cái rốp, khen ngọt lịm.', kb=K('thị nhảy lên reo; bà cụ nếm thử, gật đầu', 'cả hai cùng cười', am='tiếng giá giòn')),
+ ],
+ [
+  dict(bg='xom', nen=2, cast=[C('thi', -220, to=280, mv=.55, do='ro', expr='happy'), C('ong', 740, face=-1, do='gay', expr='surprised')], cams=WIDE, say='Nhà ăn một ít, chỗ còn lại, thị bưng sang đổi cho ông lão đầu xóm.', kb=K('thị bưng rổ giá đi tới trước mặt ông lão', 'thị chìa rổ giá', 'ông lão chống gậy ngó vào rổ')),
+  dict(bg='xom', nen=1, cast=[C('ong', 290, tay='chi', expr='normal')], icons=[I('coi_da', 680, 750, 1.05)], cams=[[1.25, 500, 430]], say='Ông không có tiền, nhưng có hai bơ đỗ tương, với cái cối đá bỏ không đã lâu.', kb=K('ông lão chỉ tay vào cối đá', 'máy dừng ở cối đá')),
+  dict(bg='xom', nen=0, cast=[C('toi', 480, s=1.1, expr='surprised', act=[[0.1, 'nhay']])], cams=[[1.8, 480, 400], [2.3, 480, 380]], say='Tôi nhìn cái cối, trong đầu bật ra ngay hai chữ, đậu phụ.', kb=K('Tràng giật mình, mắt mở to', 'Tràng nhìn về phía cối', am='nhạc bật lên')),
+  dict(bg='xom', nen=1, cast=[C('toi', 230, expr='normal', act=[[0, 'lam']]), C('thi', 830, face=-1, do='bat', expr='happy', act=[[0, 'gat']])], icons=[I('coi_da', 510, 750, 1.0)], cams=WIDE, say='Đỗ tương ngâm qua đêm, tôi quay cối, thị múc từng thìa, sữa trắng chảy ròng ròng.', kb=K('Tràng quay cối, thị múc đỗ vào', 'chậu sữa đầy dần', mt='thớt cối quay, sữa chảy', am='cối ù ù')),
+  dict(bg='xom', nen=0, cast=[], icons=[I('vai_loc', 506, 760, 1.4)], cams=[[1.3, 506, 420]], say='Lọc qua vải thưa, rồi đun sôi thật kỹ, vì sữa đậu chưa chín uống vào là đau bụng.', kb=K('hai tay vắt túi vải, sữa nhỏ xuống nồi', 'túi vải kiệt nước', am='nước nhỏ giọt')),
+  dict(bg='xom', nen=0, cast=[C('toi', 260, do='bat', expr='normal', act=[[0.2, 'gat']])], icons=[I('noi_sua', 660, 755, 1.15)], cams=[[1.2, 500, 430]], say='Tôi hòa ít giấm thật loãng, rưới từng gáo, sữa kết lại từng đám như mây.', kb=K('Tràng rưới nước chua từ từ', 'váng trắng nổi đầy mặt nồi', mt='hơi nóng bốc, váng kết dần', am='nồi lục bục')),
+  dict(bg='xom', nen=0, cast=[C('toi', 480, s=1.1, do='bat', expr='scared', act=[[0.2, 'gat']])], cams=CU(480, 400, 2.0), say='Rưới vội là vón cục, hỏng cả nồi, nên tôi nín thở, rưới thật chậm.', kb=K('cận mặt Tràng nín thở, tay nghiêng bát', 'Tràng thở ra nhẹ nhõm')),
+  dict(bg='xom', nen=0, cast=[], icons=[I('khuon_dau', 506, 755, 1.5)], cams=[[1.5, 506, 500], [1.2, 506, 430]], say='Múc vào khuôn gỗ lót vải, đè hòn đá lên, nước trong chảy ra róc rách.', kb=K('hòn đá đè xuống, nước chảy ra khe', 'đá nằm yên trên nắp', am='nước róc rách')),
+  dict(bg='xom', nen=0, cast=[C('hx', 480, s=1.05, face=-1, expr='smug', act=[[0.1, 'lac']])], cams=CU(480, 400, 2.0), say='Bà hàng xóm lắc đầu, bảo nước đậu mà đòi đông thành miếng, có mà phép tiên.', kb=K('bà hàng xóm lắc đầu, nhếch miệng', 'bà khoanh tay chờ xem')),
+  dict(bg='xom', nen=0, cast=[], icons=[I('dau_phu', 506, 755, 1.5)], cams=[[1.3, 506, 430], [1.7, 506, 490]], say='Nửa buổi sau, tôi gỡ khuôn, miếng đậu trắng ngần, rung rung, còn bốc khói.', kb=K('máy đẩy vào chồng đậu trắng', 'đậu nằm trên lá chuối', mt='hơi nóng bốc', am='nhạc sáng')),
+  dict(bg='xom', nen=0, cast=[C('hx', 290, expr='surprised', tay='chi', act=[[0, 'nhay']]), C('toi', 820, face=-1, expr='happy')], icons=[I('dau_phu', 560, 750, .85)], cams=WIDE, say='Bà hàng xóm há hốc miệng, lấy ngón tay ấn thử, rồi lại ấn thử.', kb=K('bà giật mình, chỉ tay ấn vào miếng đậu', 'bà vẫn ấn thử', 'Tràng đứng cười')),
+  dict(bg='xom', nen=1, cast=[C('me', 290, pose='ngoi', expr='happy', act=[[0, 'lam']])], icons=[I('rang_cam', 690, 745, 1.0)], cams=[[1.25, 500, 430]], say='Bã đậu cũng không bỏ, mẹ tôi trộn với cám rang, ăn chắc dạ hơn hẳn.', kb=K('bà cụ đảo bã đậu với cám', 'cám vàng đều', am='cám rang lách tách')),
+ ],
+ [
+  dict(bg='lang', nen=3, cast=[C('thi', 280, pose='cui', expr='normal', act=[[0, 'lam']])], icons=[I('sap_gia', 670, 750, 1.15)], cams=WIDE, say='Chiều hôm ấy, thị trải tấm phên trước ngõ, bày rổ giá với mấy bìa đậu.', kb=K('thị cúi bày hàng lên phên', 'hàng bày ngay ngắn', 'người nền đi ngang, ngoái nhìn')),
+  dict(bg='lang', nen=2, cast=[C('thi', 480, s=1.1, tay='gio', expr='happy', act=[[0, 'vay']])], cams=CU(480, 400, 1.9), say='Tôi lo thị ngại, ai ngờ thị cất tiếng mời, lanh lảnh cả xóm nghe.', kb=K('thị vẫy tay mời khách', 'thị cười tươi', am='tiếng xóm chiều')),
+  dict(bg='lang', nen=1, cast=[C('ong', 270, do='tien', expr='happy', act=[[0.3, 'gat']]), C('thi', 840, face=-1, expr='happy')], icons=[I('sap_gia', 550, 750, .85)], cams=WIDE, say='Ông lão mua bìa đậu đầu tiên, bảo già rụng hết răng, may có cái này mềm.', kb=K('ông lão chìa xu, gật đầu', 'ông nhận bìa đậu', 'thị gói đậu')),
+  dict(bg='giay', lines=[L('Có xu, trả xu', None, 'v'), L('Không có thì đổi', XL), L('khoai, củi, rau', XL, 'v')], icons=[I('phen_trong', 520, 1200, 1.15)], say='Nhà nào có xu thì trả xu, không có thì đổi khoai, đổi củi, đổi rau.', kb=K('ba dòng chữ hiện dần', 'đủ ba dòng', am='than sột soạt')),
+  dict(bg='lang', nen=1, cast=[C('bm', 260, do='cui', expr='normal'), C('be', 540, s=.78, do='ro', expr='happy', act=[[0.3, 'nhay']]), C('thi', 830, face=-1, expr='happy', tay='chia')], cams=[[1.1, 520, 420]], say='Mẹ bé Tí đưa một ôm củi, thị nhận, rồi bốc thêm cho thằng bé nắm giá.', kb=K('mẹ Tí chìa ôm củi, thị chìa nắm giá', 'Tí ôm rổ giá, nhảy lên', 'Tí nhảy mừng')),
+  dict(bg='lang', nen=2, cast=[C('la', 1060, to=620, mv=.5, face=-1, do='so', expr='smug')], cams=WIDE, say='Chỉ có một người lạ, áo nâu sẫm, đứng xa xa nhìn phên hàng của chúng tôi.', kb=K('người lạ đi vào từ phải rồi dừng lại', 'người lạ đứng nhìn về phên hàng', mt='lá khô bay', am='nhạc trầm')),
+  dict(bg='lang', nen=0, cast=[C('la', 480, s=1.1, do='so', expr='smug', act=[[0.1, 'gat']])], cams=CU(480, 410, 2.0), say='Hắn hỏi giá, ghi mấy chữ vào cuốn sổ, rồi lẳng lặng bỏ đi, chẳng mua gì.', kb=K('người lạ cúi ghi sổ', 'hắn gập sổ', am='nhạc trầm')),
+  dict(bg='lang', nen=2, cast=[], icons=[I('phen_trong', 506, 750, 1.4)], cams=[[1.5, 506, 500], [1.1, 506, 420]], say='Trời chưa tối, tấm phên hàng đã sạch trơn.', kb=K('máy lùi ra khỏi phên trống', 'phên chỉ còn khoai và củi đổi được', mt='lá khô bay')),
+ ],
+ [
+  dict(bg='nha_dem', cast=[], icons=[I('tien_xu', 506, 745, 1.5)], cams=[[1.2, 506, 420], [1.6, 506, 490]], say='Tối đến, thị dốc ống tre ra chiếu, tiếng xu leng keng, cả nhà nín thở.', kb=K('xu lăn ra chiếu rồi nằm yên', 'mười hai xu nằm trên chiếu', mt='đèn dầu lập lòe', am='xu leng keng')),
+  dict(bg='nha_dem', cast=[C('me', 300, do='tien', expr='happy', act=[[0.3, 'gat']]), C('thi', 720, face=-1, expr='happy')], cams=WIDE, say='Mười hai xu, chín củ khoai với một ôm củi, mẹ tôi đếm đi đếm lại.', kb=K('bà cụ cầm xu soi lên đèn', 'bà nắm chặt đồng xu', 'thị đứng nhìn, cười')),
+  dict(bg='nha_dem', cast=[C('thi', 480, s=1.1, expr='happy')], cams=CU(500, 400, 1.9), say='Thị bảo, trước em ngồi chợ chờ người ta thuê, giờ em có hàng của mình để bán.', kb=K('cận mặt thị, mắt cười', 'thị nhìn xuống mấy đồng xu')),
+  dict(bg='nha_dem', cast=[C('thi', 560, expr='sad', act=[[0.2, 'gat']]), OT('toi', 120)], cams=[[1.2, 540, 430]], say='Thị nói nhỏ, đỗ hết rồi, mai lấy gì mà làm tiếp hả anh.', kb=K('thị nhìn Tràng, hỏi nhỏ', 'thị cúi xuống', 'Tràng quay lưng ở tiền cảnh')),
+  dict(bg='nha_dem', cast=[C('toi', 480, s=1.1, do='tien', expr='normal')], cams=[[1.7, 480, 400], [2.2, 480, 380]], say='Tôi nắm mấy đồng xu, tiền này chưa được tiêu, phải để nó đẻ ra tiền.', kb=K('Tràng cầm xu, mắt quyết tâm', 'Tràng nắm tay lại')),
+  dict(bg='xom_dem', nen=0, cast=[C('ban', -240, to=330, mv=.55, run=1, do='den', expr='scared'), C('toi', 760, face=-1, expr='surprised')], cams=WIDE, say='Đúng lúc ấy, ngoài ngõ có ánh đèn, bà hàng bánh đúc chợ tỉnh hớt hải chạy vào.', kb=K('bà hàng bánh đúc cầm đèn chạy vào sân', 'bà dừng lại trước mặt Tràng', 'Tràng đứng ở sân, ngạc nhiên', mt='trăng sao, gió', am='chó sủa xa')),
+  dict(bg='xom_dem', nen=0, cast=[C('ban', 480, s=1.05, do='den', expr='normal', act=[[0.1, 'gat']])], cams=CU(480, 410, 2.0), say='Bà bảo, phiên chợ tới, mang cho tôi hai mươi bìa đậu, bao nhiêu tôi cũng lấy.', kb=K('bà nói gấp, gật đầu liên tục', 'bà nhìn thẳng chờ trả lời')),
+  dict(bg='xom_dem', nen=0, cast=[C('toi', 480, s=1.1, expr='scared')], cams=[[1.7, 480, 400], [2.4, 480, 380]], say='Tôi nhẩm tính mà toát mồ hôi, tiền mua đỗ cho mẻ ấy, gấp năm lần số xu trong tay.', kb=K('cận mặt Tràng, mồ hôi', 'khung dừng trên mắt Tràng, sang màn CÒN TIẾP', am='nhạc dồn rồi ngắt')),
+ ],
 ]
-for s in S: s['type'] = 'vv'
-NAMES = ['Tràng', 'bà cụ Tứ', 'Chí Phèo', 'Kim Lân', 'Liên Thiên', 'Ất Dậu', 'Liên đoàn', 'Thái Bình', 'Nam Định', 'Thái Nguyên', 'Bắc Giang', 'Việt Minh', 'Sộp', 'Quảng Trị']
-def tts(x):
-    for n in sorted(NAMES, key=len, reverse=True):
-        x = re.sub(r'(?<!\[\[)(?<![\wÀ-ỹ])' + re.escape(n) + r'(?![\wÀ-ỹ])(?!\]\])', '[[' + n + ']]', x)
-    return x
-for s in S: s['tts'] = tts(s['say'])
-sp = dict(style='vv', full=True, dao_dien=False, grade='none', format='vertical', title='Vợ nhặt', part='(Tập 9)', series='LIÊN THIÊN – XUYÊN KHÔNG', badge='TẬP 9/10',
-          hook_text='Xuyên không thành anh Tràng', end_text='CÒN TIẾP', tts=True, speed=0.9, tag='lt-xkvn9', cast=CAST, shots=S,
-          thumb=dict(text='Đêm mở cửa kho', hl='mở cửa kho', sub='Xuyên không – Vợ nhặt', badge='TẬP 9/10'))
-json.dump(sp, open(os.path.join(OUT, 'spec.json'), 'w'), ensure_ascii=False)
-t = json.loads(json.dumps(sp)); t['tts'] = False
-for s in t['shots']:
-    n = [x for x in re.split(r'(?<=[.?!…])\s+', s['say']) if x]; d = 0.0; se = []
-    for x in n: se.append(round(d, 2)); d += .3 * len(x.split()) + .35
-    s['dur'] = d + .5; s['_sent'] = se
-t['durs'] = [s['dur'] for s in t['shots']]
-json.dump(t, open(os.path.join(OUT, 'dry.json'), 'w'), ensure_ascii=False)
-print(len(S), 'canh', sum(len(s['say'].split()) for s in S), 'tu', round(sum(t['durs'])), 's')
+if __name__ == '__main__': xuat(P, 9, 'Mẻ đậu đầu tiên', 'đầu tiên', sys.argv[1] if len(sys.argv) > 1 else '.')

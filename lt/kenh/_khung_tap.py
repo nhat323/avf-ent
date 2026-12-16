@@ -9,6 +9,7 @@ CAST = {
     'ban': dict(tag='HÀNG BÁNH ĐÚC', toc='non', mau_toc='#c8a060', ao='#7a5a4a', quan='#3e3a34'),
     'be': dict(tag='BÉ TÍ', toc='tem', ao='#8a7a5a', quan='#5a5448', va=1),
     'bm': dict(tag='MẸ BÉ TÍ', toc='khan', mau_toc='#4a4238', ao='#6a6068', quan='#4a443c', dai=True, va=1),
+    'la': dict(tag='NGƯỜI LẠ', toc='khan', mat='ria', ao='#3e2e26', quan='#cfc4ac'),   # 17/12: quản Tuất nhử trước tập 12 – áo nâu sẫm, cầm sổ, chưa lộ tên
     'ong': dict(tag='ÔNG LÃO', toc='bac', mat='rau', ao='#6a5a42', quan='#cfc4ac'),
 }
 C = lambda c, x, **k: dict(c=c, x=x, **k)
@@ -33,13 +34,13 @@ def xuat(P, n, ten, hl, out):
     for seg in P:
         seen = set()
         for s in seg:
-            s = dict(s); s['type'] = 'vv'
+            s = dict(s); s['type'] = 'vv'; s.pop('kb', None)   # 'kb' chỉ dùng cho doc kịch bản sản xuất
             z = (s.get('cams') or [[1.0]])[0][0]
             cs = []
             for c in s.get('cast', []):
                 c = dict(c)
                 if 'tag' not in c:
-                    if z >= 1.8 or c['c'] in seen: c['tag'] = False
+                    if z >= 1.6 or c['c'] in seen: c['tag'] = False
                     else: seen.add(c['c'])
                 cs.append(c)
             s['cast'] = cs; s['tts'] = tts(s['say']); S.append(s)
