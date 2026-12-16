@@ -758,10 +758,14 @@ def frame_full(M, sp, sh, k, ts, dk, spc, tt, tv, D, TAIL, subs):
         if k > 0 and ts < .1: flash = max(flash, (1 - ts / .1) * .45)
         o.append(inner)
     if flash > 0: o.append(f'<rect width="{W}" height="{H}" fill="#fff" opacity="{flash:.2f}"/>')
-    # nhãn kênh nhỏ trên cùng (trong vùng an toàn)
-    lab = esc(f"LIÊN THIÊN · {sp.get('title', '')} {sp.get('part', '')}".strip())
-    o.append(f'<rect x="80" y="272" width="{_f(len(lab) * 19 + 40)}" height="54" rx="27" fill="#10241d" opacity=".6"/>'
-             f'<text x="100" y="309" font-family="{F}" font-weight="800" font-size="32" fill="#fff">{lab}</text>')
+    # nhãn kênh + tên truyện/tập trên cùng (chủ 16/12: chữ "Vợ nhặt (Tập n)" to hơn)
+    ch = esc("LIÊN THIÊN · "); tp = esc(f"{sp.get('title', '')} {sp.get('part', '')}".strip())
+    fs2 = 58
+    while (len("LIÊN THIÊN · ") * 34 * .6 + len(tp) * fs2 * .58 + 60) > 900 and fs2 > 40: fs2 -= 2
+    wl = len("LIÊN THIÊN · ") * 34 * .6 + len(tp) * fs2 * .58 + 60
+    o.append(f'<rect x="70" y="244" width="{_f(wl)}" height="{_f(fs2 + 34)}" rx="{_f((fs2 + 34) / 2)}" fill="#10241d" opacity=".72"/>'
+             f'<text x="98" y="{_f(244 + (fs2 + 34) / 2 + fs2 * .36)}" font-family="{F}" font-weight="800">'
+             f'<tspan font-size="34" fill="#fff">{ch}</tspan><tspan font-size="{fs2}" font-weight="900" fill="#ffd21f">{tp}</tspan></text>')
     if k == 0 and sp.get('hook_text') and tv < 2.6:
         hq = 1.0 if tv < 2.3 else max(0.0, 1 - (tv - 2.3) / .3)
         ht = esc(sp['hook_text'].upper()); fs = 92
