@@ -101,6 +101,8 @@ MAT = {
     'seo': '<path d="M30 -30 l40 34" stroke="#b03a2e" stroke-width="7" stroke-linecap="round"/>',
     'ria': f'<path d="M-4 30 q-26 14 -48 -4 M4 30 q26 14 48 -4" fill="none" stroke="{K}" stroke-width="8" stroke-linecap="round"/>',
     'rau': f'<path d="M-24 50 Q0 96 24 50" fill="#efece4" stroke="{K}" stroke-width="5"/>',
+    # 16/12 (lượt 10:23): râu LÚN PHÚN (chấm nhỏ quanh cằm) cho Tràng – 'rau' trắng dưới miệng trông như đang cười cả khi sợ/buồn
+    'lun_phun': ''.join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="#3a2a20" opacity=".75"/>' for x, y in ((-34, 52), (-22, 60), (-9, 65), (5, 66), (19, 63), (32, 55), (-28, 64), (-15, 71), (0, 73), (14, 72), (27, 66))),
     'kinh': f'<circle cx="-30" cy="4" r="26" fill="none" stroke="{K}" stroke-width="5"/><circle cx="30" cy="4" r="26" fill="none" stroke="{K}" stroke-width="5"/><path d="M-4 4 h8" stroke="{K}" stroke-width="5"/>',
     'not_ruoi': f'<circle cx="-46" cy="40" r="5" fill="{K}"/>',
 }
@@ -137,6 +139,10 @@ DO = {
     'thu': f'<g transform="translate(80 -178) rotate(-8)"><rect x="-38" y="-26" width="76" height="52" rx="3" fill="#f4ecd6" stroke="{K}" stroke-width="5"/>'
            f'<path d="M-38 -26 L0 4 L38 -26" fill="none" stroke="{K}" stroke-width="4"/><rect x="18" y="-20" width="14" height="16" fill="#c8503a" stroke="{K}" stroke-width="2"/>'
            f'<circle cx="12" cy="-10" r="9" fill="none" stroke="#5a6a8a" stroke-width="2.5"/><path d="M-28 12 h30 M-28 18 h20" stroke="#8a7a5a" stroke-width="3"/></g>',
+    # 16/12 (lượt 10:23, Vợ nhặt tập 9): BAO THÓC vác trên vai – bao cói vắt ngang vai phải, có tay giữ
+    'bao': f'<g transform="translate(34 -296) rotate(-8)"><rect x="-64" y="-58" width="196" height="84" rx="34" fill="#d8c08a" stroke="{K}" stroke-width="6"/>'
+           f'<path d="M-36 -30 h40 M34 -8 h44 M-20 4 h30 M74 -36 h30" stroke="#a88c54" stroke-width="5" stroke-linecap="round"/><path d="M132 -30 l22 -12 l-4 22 l6 18 l-24 -10" fill="#c4a868" stroke="{K}" stroke-width="5" stroke-linejoin="round"/></g>'
+           f'<path d="M52 -240 Q92 -244 88 -272" fill="none" stroke="{K}" stroke-width="20" stroke-linecap="round"/><circle cx="88" cy="-276" r="15" fill="#f2c9a0" stroke="{K}" stroke-width="5"/>',
     'ong_tre': f'<g transform="translate(78 -170)"><rect x="-20" y="-46" width="40" height="92" rx="8" fill="#9ab04a" stroke="{K}" stroke-width="5"/>'
                f'<path d="M-20 -14 h40 M-20 22 h40" stroke="#5e7a2a" stroke-width="5"/><ellipse cx="0" cy="-46" rx="20" ry="6" fill="#c8d48a" stroke="{K}" stroke-width="4"/>'
                f'<rect x="-9" y="-49" width="18" height="5" rx="2" fill="#3a2a1a"/></g>',
@@ -385,7 +391,7 @@ def bg(name, ts=0.0):
                 o.append(f'<rect x="{x}" y="{yb - 76}" width="110" height="74" rx="26" fill="{c}" stroke="{K}" stroke-width="5"/>'
                          f'<path d="M{x + 18} {yb - 50} h30 M{x + 60} {yb - 26} h28" stroke="#a88c54" stroke-width="4" stroke-linecap="round"/>')
         o.append(f'<path d="M-10 26 H{PW + 10}" stroke="#4a3220" stroke-width="34"/><path d="M180 0 V{H0 + 60} M840 0 V{H0 + 60}" stroke="{K}" stroke-width="38"/><path d="M180 0 V{H0 + 60} M840 0 V{H0 + 60}" stroke="#5e4028" stroke-width="28"/>')
-        a = .16 + .04 * math.sin(ts * 1.3)
+        a = 0 if night else .16 + .04 * math.sin(ts * 1.3)
         o.append(f'<path d="M420 0 L500 0 L760 {PH} L540 {PH} Z" fill="#fff0b0" opacity="{a:.2f}"/>')
         for i in range(22):
             q = (ts * .07 + i / 22) % 1
@@ -568,7 +574,12 @@ def bg(name, ts=0.0):
         o.append(f'<rect x="760" y="{H0 - 150}" width="150" height="70" fill="#f4e2b8" stroke="{K}" stroke-width="4"/>'
                  f'<text x="835" y="{H0 - 104}" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="28" fill="#6a1e14">TENNIS</text>')
     if night and base != 'nha':
-        o.append(f'<rect width="{PW}" height="{PH}" fill="#1a2350" opacity=".25"/>')
+        # 16/12 (lượt 10:23): chợ tỉnh / trong kho ban đêm TỐI HẲN (.52), kho có quầng đèn dầu ấm ở giữa
+        o.append(f'<rect width="{PW}" height="{PH}" fill="#101a44" opacity="{".52" if base in ("cho_tinh", "kho") else ".25"}"/>')
+        if base == 'kho':
+            fl = 1 + .06 * math.sin(ts * 9) + .04 * math.sin(ts * 23)
+            o.append('<defs><radialGradient id="qd_kho"><stop offset="0" stop-color="#ffd870" stop-opacity=".6"/><stop offset=".5" stop-color="#ffb84a" stop-opacity=".22"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>'
+                     f'<circle cx="506" cy="{H0 - 110}" r="{f(460 * fl)}" fill="url(#qd_kho)"/>')
     o.append(life(base, night, ts))
     if night and base == 'nha':
         # 13/12 (lượt 10:23): 'nha_dem' TỐI HẲN + quầng ĐÈN DẦU lập lòe (đèn đặt trên chõng/góc phải), trước chỉ phủ .38 nên gần như không khác ban ngày

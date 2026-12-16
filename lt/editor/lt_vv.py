@@ -507,6 +507,41 @@ def icon(k, x, y, s, ts):
             if i == 0: o += co(dx + 52, -150 + b, .95)
             o += f'<g transform="translate({dx} {_f(b)}) scale({sc})">{V.figure(cf, "normal", ((ts + i) % 3.1) < .12, False, st, "dung", ts + i)}</g>'
         return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="-50" cy="8" rx="380" ry="18" fill="#00000030"/>{o}</g>'
+    if k in ('cua_kho', 'cua_mo'):   # 'cua_mo' = cửa đã mở sẵn;   # 16/12 (lượt 10:23, Vợ nhặt tập 9): CỬA KHO MỞ ban đêm – hai cánh gỗ xoay ra, ánh đèn vàng trong kho hắt ra, bao thóc xếp lớp (nền 'cho_tinh_dem', x 510 y 470 s 1.43 trùng khít cửa kho)
+        q = 1.0 if k == 'cua_mo' else ease((ts - .5) / 1.8); w = 90 * (1 - .78 * q)
+        bao = ''.join(f'<rect x="{-88 + i * 60 - (j % 2) * 26}" y="{-44 - j * 36}" width="58" height="34" rx="13" fill="{("#d8c08a", "#ccb27a", "#e0ca98")[(i + j) % 3]}" stroke="{K}" stroke-width="3"/>' for j in range(4) for i in range(4))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><clipPath id="ck"><rect x="-90" y="-180" width="180" height="180"/></clipPath>'
+                f'<rect x="-90" y="-180" width="180" height="180" fill="#f0b850"/><g clip-path="url(#ck)">{bao}</g>'
+                f'<path d="M-90 0 H90 L{_f(90 + 130 * q)} 120 H{_f(-90 - 130 * q)} Z" fill="#ffd870" opacity="{.42 * q:.2f}"/>'
+                f'<path d="M-90 -180 L{_f(-90 + w)} {_f(-180 + 16 * q)} V{_f(14 * q)} L-90 0 Z M90 -180 L{_f(90 - w)} {_f(-180 + 16 * q)} V{_f(14 * q)} L90 0 Z" fill="#7a5232" stroke="{K}" stroke-width="6" stroke-linejoin="round"/></g>')
+    if k == 'chia_khoa':   # 16/12 (lượt 10:23): CHÌA KHÓA KHO bằng sắt buộc dây vải đỏ, đung đưa, lóe sáng
+        a = 9 * math.sin(ts * 2.4); g = abs(math.sin(ts * 2.2))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)}) rotate({_f(a)} 0 -150)"><path d="M0 -62 Q-26 -110 0 -150 Q26 -110 0 -62" fill="none" stroke="{K}" stroke-width="13"/><path d="M0 -62 Q-26 -110 0 -150 Q26 -110 0 -62" fill="none" stroke="#c23a2a" stroke-width="7"/>'
+                f'<g fill="none" stroke="{K}" stroke-width="34"><circle cx="0" cy="-26" r="34"/><path d="M0 10 V150 M0 104 H42 M0 138 H52"/></g><g fill="none" stroke="#9aa0a6" stroke-width="21"><circle cx="0" cy="-26" r="34"/><path d="M0 8 V152 M0 104 H36 M0 138 H46"/></g>'
+                f'<path d="M-30 -60 l0 -26 M-43 -73 h26" stroke="#fff6c0" stroke-width="7" stroke-linecap="round" opacity="{g:.2f}"/></g>')
+    if k == 'so_diem_chi':   # 16/12 (lượt 10:23): SỔ CHIA THÓC – mỗi dòng một xóm, dấu ĐIỂM CHỈ đỏ hiện lần lượt
+        o = ''
+        for i in range(5):
+            yy = -120 + i * 52
+            o += f'<path d="M-170 {yy} h{120 - (i * 23) % 40} M-20 {yy} h50" stroke="#4a3a2a" stroke-width="8" stroke-linecap="round"/><path d="M-190 {yy + 24} H190" stroke="#c8b890" stroke-width="3"/>'
+            q = back((ts - .5 - i * .55) / .25) if ts > .5 + i * .55 else 0
+            if q: o += f'<g transform="translate(120 {yy - 4}) rotate({-14 + i * 7}) scale({_f(q)})"><ellipse rx="17" ry="22" fill="#c8301e"/><path d="M-9 8 Q0 -22 9 8 M-5 12 Q0 -8 5 12 M-13 2 Q0 -34 13 2" stroke="#f4ecd6" stroke-width="2.5" fill="none"/></g>'
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><rect x="-206" y="-166" width="412" height="300" rx="8" fill="#7a3a2a" stroke="{K}" stroke-width="7"/>'
+                f'<rect x="-196" y="-158" width="392" height="284" fill="#f4ecd6" stroke="{K}" stroke-width="4"/>{o}</g>')
+    if k == 'xep_hang':   # 16/12 (lượt 10:23): HÀNG NGƯỜI nhận thóc – 5 người vác bao / đội thúng bước từng bước, có trẻ con, người già
+        ng = [(250, .74, dict(ao='#6a5a4a', quan='#4a443c', toc='khan', do='bao', va=1)), (110, .72, dict(ao='#7a6658', quan='#5a5448', toc='ngan', do='bao')), (-20, .50, dict(ao='#8a7a5a', quan='#5a5448', toc='tem', va=1)),
+              (-130, .72, dict(ao='#5a6468', quan='#5a5448', toc='bac', va=1, do='gay')), (-270, .74, dict(ao='#6a6068', quan='#4a443c', toc='khan', mau_toc='#4a4238', va=1, dai=True, do='thung'))]
+        o = ''
+        for i, (dx, sc, cf) in reversed(list(enumerate(ng))):
+            st = (ts * 1.1 + i * .23) % 1; b = -abs(math.sin(st * 2 * math.pi)) * 7
+            o += f'<g transform="translate({dx} {_f(b)}) scale({sc})">{V.figure(cf, "normal", ((ts + i) % 3.1) < .12, False, st, "dung", ts + i)}</g>'
+        return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><ellipse cx="-10" cy="8" rx="360" ry="18" fill="#00000030"/>{o}</g>'
+    if k == 'den_xe':   # 16/12 (lượt 10:23): XE TẢI NHẬT bật đèn pha chạy ngang đầu phố, chùm sáng quét phía trước
+        n = _f(3 * math.sin(ts * 22))
+        return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M170 -70 L760 -190 V70 L170 -44 Z" fill="#fff2b0" opacity=".38"/><path d="M170 -66 L600 -120 V10 L170 -48 Z" fill="#fff6c8" opacity=".4"/>'
+                f'<g transform="translate(0 {n})"><path d="M-210 -150 H40 V-20 H-210 Z" fill="#5a6440" stroke="{K}" stroke-width="6"/><path d="M-170 -150 V-20 M-125 -150 V-20 M-80 -150 V-20 M-35 -150 V-20" stroke="#444c30" stroke-width="5"/>'
+                f'<path d="M40 -130 H104 L124 -84 H168 V-20 H40 Z" fill="#6a744c" stroke="{K}" stroke-width="6" stroke-linejoin="round"/><path d="M56 -116 H96 L110 -84 H56 Z" fill="#2a3440" stroke="{K}" stroke-width="4"/><circle cx="168" cy="-57" r="13" fill="#fff6c8" stroke="{K}" stroke-width="4"/></g>'
+                + ''.join(f'<circle cx="{cx}" cy="-14" r="30" fill="#2a2622" stroke="{K}" stroke-width="5"/><circle cx="{cx}" cy="-14" r="11" fill="#8a8a80"/><path d="M{cx} -14 l{_f(22 * math.cos(ts * 9))} {_f(22 * math.sin(ts * 9))}" stroke="#8a8a80" stroke-width="5"/>' for cx in (-150, -70, 112)) + '</g>')
     if k == 'thoc_mam':   # 16/12 (lượt 00:23): BAO THÓC BỊ DỘT – nước mái nhỏ giọt, bao ố xanh, mầm thóc chọc ra dài dần, hơi chua lượn lên
         q = min(1.0, ts / 2.2); dr = (ts * 1.3) % 1
         mam = ''.join(f'<path d="M{-150 + i * 34} {-176 + (i * 17) % 22 + (34 if i in (0, 9) else 0)} q{_f(-5 + (i % 3) * 5)} {_f(-22 * q)} {_f(-4 + (i % 4) * 4 + 3 * math.sin(ts * 2 + i))} {_f(-(34 + (i * 11) % 20) * q)}" stroke="#7ab84a" stroke-width="7" fill="none" stroke-linecap="round"/>' for i in range(10))
