@@ -761,8 +761,8 @@ def frame_full(M, sp, sh, k, ts, dk, spc, tt, tv, D, TAIL, subs):
     # nhãn kênh + tên truyện/tập trên cùng (chủ 16/12: chữ "Vợ nhặt (Tập n)" to hơn)
     ch = esc("LIÊN THIÊN · "); tp = esc(f"{sp.get('title', '')} {sp.get('part', '')}".strip())
     fs2 = 58
-    while (len("LIÊN THIÊN · ") * 34 * .6 + len(tp) * fs2 * .58 + 60) > 900 and fs2 > 40: fs2 -= 2
-    wl = len("LIÊN THIÊN · ") * 34 * .6 + len(tp) * fs2 * .58 + 60
+    while (len("LIÊN THIÊN · ") * 34 * .55 + len(tp) * fs2 * .5 + 50) > 900 and fs2 > 40: fs2 -= 2
+    wl = len("LIÊN THIÊN · ") * 34 * .55 + len(tp) * fs2 * .5 + 50
     o.append(f'<rect x="70" y="244" width="{_f(wl)}" height="{_f(fs2 + 34)}" rx="{_f((fs2 + 34) / 2)}" fill="#10241d" opacity=".72"/>'
              f'<text x="98" y="{_f(244 + (fs2 + 34) / 2 + fs2 * .36)}" font-family="{F}" font-weight="800">'
              f'<tspan font-size="34" fill="#fff">{ch}</tspan><tspan font-size="{fs2}" font-weight="900" fill="#ffd21f">{tp}</tspan></text>')
