@@ -1051,6 +1051,11 @@ def tts_shots(sp):
     with ThreadPool(4) as tp: return tp.map(one, range(len(sp['shots'])))
 
 
+def _mr(D, k=1):   # 16/12: tap dai 4-6 phut -> giu file <= ~40 MB (kho Supabase gioi han 50 MB)
+    kb = int(min(3000, max(900, 40 * 8192 / max(D, 1) - 160)))
+    return f'{kb * k}k'
+
+
 def main():
     inp = json.loads(os.environ['SPEC_JSON'])
     if inp.get('style') == 'drama2d':   # 04/12: Drama 2D ve bang code
@@ -1189,7 +1194,7 @@ def main():
             open(os.path.join(OUT, f'board_{k}.png'), 'wb').write(render_png(min(fi, nfr - 1)))
         print('board ok'); return
     raw = os.path.join(OUT, 'v_tmp.mp4')
-    pr = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-i', '-'] + (['-vf', fx.grade_vf(sp.get('grade', 'rn'))] if fx.grade_vf(sp.get('grade', 'rn')) else []) + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18'] + (['-maxrate', '3M', '-bufsize', '6M'] if STYLE_SP(sp) in ('ls', 'vv') else []) + ['-pix_fmt', 'yuv420p', raw], stdin=subprocess.PIPE)
+    pr = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-i', '-'] + (['-vf', fx.grade_vf(sp.get('grade', 'rn'))] if fx.grade_vf(sp.get('grade', 'rn')) else []) + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18'] + (['-maxrate', _mr(D), '-bufsize', _mr(D, 2)] if STYLE_SP(sp) in ('ls', 'vv') else []) + ['-pix_fmt', 'yuv420p', raw], stdin=subprocess.PIPE)
     import multiprocessing as _mp
     ctx = _mp.get_context('fork') if 'fork' in _mp.get_all_start_methods() else _mp   # Python 3.14 mac dinh forkserver -> mat ban va beat()
     with ctx.Pool(int(os.environ.get('NPROC', '2')), initializer=_init, initargs=(g,)) as pool:
