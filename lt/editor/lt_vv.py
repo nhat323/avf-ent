@@ -14,6 +14,7 @@ spec: title, part, hook_text, end_text='CÒN TIẾP', cast={key: cấu hình vv_
 import math
 
 import vv_chibi as V
+import icon_bep
 
 W, H = 1080, 1920
 TOP, TOP2, LOW = '#2c6a55', '#245848', '#d9a65a'
@@ -556,6 +557,8 @@ def icon(k, x, y, s, ts):
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
                 f'<path d="M0 -106 V34" stroke="#b8a888" stroke-width="5"/>{rows}'
                 f'<path d="M120 0 L230 -70" stroke="#6a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M120 0 l-14 12" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/></g>')
+    b = icon_bep.ve(k, ts)   # 17/12: bếp đất, giá đỗ, đậu phụ (Vợ nhặt tập 8–9)
+    if b is not None: return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{b}</g>'
     if k in V.DO:
         return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s * 1.8)}) translate(-74 170)">{V.DO[k]}</g>'
     return ''
@@ -578,7 +581,7 @@ def cast_svg(M, sh, ts, dk, spc):
         t_in = sent_t(M, sh, c.get('at', 0))
         if ts < t_in: continue
         if 'until' in c and ts >= sent_t(M, sh, c['until']): continue
-        cfg = dict(spc.get(c['c'], {})); cfg.update({k: c[k] for k in ('tay', 'do', 'dai') if k in c})
+        cfg = dict(spc.get(c['c'], {})); cfg.update({k: c[k] for k in ('tay', 'do', 'dai', 'lung') if k in c})
         x, s, face, step, ph, moving = cast_state(M, sh, c, ts, dk, j)
         expr = c.get('expr', 'normal'); pose = c.get('pose', 'dung')
         for i, ex in c.get('ex', []):
@@ -589,7 +592,7 @@ def cast_svg(M, sh, ts, dk, spc):
             if ts >= sent_t(M, sh, i): cfg['tay'] = tv_
         blink = ((ts + ph * 3) % 3.1) < .12 and expr not in ('happy', 'sleepy', 'cry')
         bob = (abs(math.sin(step * 2 * math.pi)) * -10) if moving else 3 * math.sin(2 * math.pi * (.7 * ts + ph))
-        dx = 0.0; nod = 0.0; look = c.get('look', 0.0); wave = 0.0
+        dx = 0.0; nod = 0.0; look = c.get('look', 0.0); wave = 0.0; rot = 0.0
         for i, a in c.get('act', []):
             ta = ts - sent_t(M, sh, i)
             if ta < 0: continue
@@ -598,10 +601,14 @@ def cast_svg(M, sh, ts, dk, spc):
             if a == 'gat' and ta < 1.0: nod = 12 * abs(math.sin(ta * 9))
             if a == 'run': dx += 3 * math.sin(ts * 55)
             if a == 'vay': wave = ts * 1.6
+            if a == 'cuoc': rot = -10 + 26 * abs(math.sin(ta * 3.2)) ** 2   # 17/12: vung cuốc lên, bổ xuống
+            if a == 'thoi': rot = 9 + 9 * math.sin(ta * 3.4)                # cúi thổi lửa, ngẩng lên
+            if a == 'lam': rot = 4 * math.sin(ta * 6.5); nod = 6 * abs(math.sin(ta * 6.5))   # tay làm việc đều nhịp
+            if a == 'cuoi': bob -= 9 * abs(math.sin(ta * 10)); rot = 3 * math.sin(ta * 5)    # cười rung vai
         pop = back((ts - t_in) / .28) if c.get('at') else 1.0
         y = c.get('y', V.GY) + bob
         g = V.figure(cfg, expr, blink, False, step, pose, ts + ph, nod, look, wave)
-        tr = f'translate({_f(x + dx)} {_f(y)}) scale({_f(s * face * pop)} {_f(s * pop)})'
+        tr = f'translate({_f(x + dx)} {_f(y)}) scale({_f(s * face * pop)} {_f(s * pop)})' + (f' rotate({_f(rot)})' if rot else '')
         if moving and c.get('run'):
             for k_, op in ((1, .22), (2, .1)):
                 o.append(f'<g opacity="{op}" transform="translate({_f(x - face * 46 * k_)} {_f(y)}) scale({_f(s * face)} {_f(s)})">{g}</g>')

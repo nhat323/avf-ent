@@ -108,6 +108,10 @@ MAT = {
 }
 
 DO = {
+    # 17/12: cuốc vác tay (cán gỗ, lưỡi sắt ở đầu trên), mấy que củi, tàu lá chuối
+    'cuoc': f'<g transform="translate(70 -168) rotate(14)"><path d="M0 60 V-250" stroke="{K}" stroke-width="18" stroke-linecap="round"/><path d="M0 60 V-250" stroke="#a0703e" stroke-width="10" stroke-linecap="round"/><path d="M-8 -262 L14 -262 L92 -214 L84 -186 L6 -232 Z" fill="#8a8e92" stroke="{K}" stroke-width="5" stroke-linejoin="round"/></g>',
+    'cui': f'<g transform="translate(70 -168) rotate(-16)">' + ''.join(f'<path d="M-70 {i * 15 - 14} H74" stroke="{K}" stroke-width="18" stroke-linecap="round"/><path d="M-70 {i * 15 - 14} H74" stroke="{c}" stroke-width="10" stroke-linecap="round"/>' for i, c in enumerate(('#8a5a30', '#a0703e', '#7a4c26'))) + '</g>',
+    'la': f'<g transform="translate(70 -176) rotate(-30)"><path d="M-20 10 Q60 -70 210 -30 Q110 50 -20 10 Z" fill="#62a044" stroke="{K}" stroke-width="5"/><path d="M-16 8 Q90 -20 196 -28" stroke="#3e7a32" stroke-width="4" fill="none"/></g>',
     'chai': f'<g transform="translate(76 -180) rotate(20)"><rect x="-14" y="-40" width="28" height="56" rx="10" fill="#d8e8dc" stroke="{K}" stroke-width="5"/><rect x="-7" y="-52" width="14" height="14" fill="#a06a3a" stroke="{K}" stroke-width="4"/></g>',
     'quat': f'<g transform="translate(74 -168)"><path d="M0 0 l-30 -60 l60 0 Z" fill="#e8c46a" stroke="{K}" stroke-width="5"/></g>',
     'ro': f'<g transform="translate(70 -160)"><ellipse cx="0" cy="0" rx="34" ry="14" fill="#c8a060" stroke="{K}" stroke-width="5"/><path d="M-34 0 q34 30 68 0" fill="#b08848" stroke="{K}" stroke-width="5"/></g>',
@@ -217,6 +221,11 @@ def figure(c, expr='normal', blink=False, talk=False, step=0.0, pose='dung', t=0
             f'<ellipse cx="0" cy="0" rx="86" ry="82" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="6"/>'
             f'<ellipse cx="-50" cy="30" rx="16" ry="9" fill="#f29a8e" opacity=".75"/><ellipse cx="50" cy="30" rx="16" ry="9" fill="#f29a8e" opacity=".75"/>'
             f'{eyes(expr, blink, look)}{mouth(expr, talk)}{hair(c.get("toc", "ngan"), col)}{mt}{ex}</g>')
+    if c.get('lung'):   # 17/12: nhìn từ SAU LƯNG (cú máy qua vai) – đầu phủ tóc, không mặt
+        bc = {'bac': '#d8d4cc', 'khan': col if col != '#1f1612' else '#1d1d24'}.get(c.get('toc'), col)
+        head = (f'<g transform="translate(0 {f(-364 + nod)})">{back_hair(c.get("toc", "ngan"), col)}<ellipse cx="-84" cy="8" rx="13" ry="18" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="5"/><ellipse cx="84" cy="8" rx="13" ry="18" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="5"/>'
+                f'<ellipse cx="0" cy="-4" rx="88" ry="88" fill="{bc}" stroke="{K}" stroke-width="6"/><path d="M-44 -50 Q-20 -72 14 -68" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".18"/>'
+                + (f'<circle cx="0" cy="-20" r="30" fill="{bc}" stroke="{K}" stroke-width="5"/>' if c.get('toc') == 'bac' else '') + '</g>')
     body = ''.join(up) + head
     if pose == 'cui': body = f'<g transform="translate(0 -170) rotate(18) translate(0 170)">{body}</g>'
     if dy: body = f'<g transform="translate(0 {dy})">{body}</g>'
