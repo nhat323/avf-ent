@@ -103,6 +103,7 @@ MAT = {
     'rau': f'<path d="M-24 50 Q0 96 24 50" fill="#efece4" stroke="{K}" stroke-width="5"/>',
     # 16/12 (lượt 10:23): râu LÚN PHÚN (chấm nhỏ quanh cằm) cho Tràng – 'rau' trắng dưới miệng trông như đang cười cả khi sợ/buồn
     'lun_phun': ''.join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="#3a2a20" opacity=".75"/>' for x, y in ((-34, 52), (-22, 60), (-9, 65), (5, 66), (19, 63), (32, 55), (-28, 64), (-15, 71), (0, 73), (14, 72), (27, 66))),
+    'rau_den': f'<path d="M-36 48 Q-30 110 0 138 Q30 110 36 48 Q16 62 0 58 Q-16 62 -36 48 Z" fill="#2a2624" stroke="{K}" stroke-width="5"/><path d="M-10 72 q2 26 8 44 M12 70 q0 24 -6 40" stroke="#5a5450" stroke-width="3" fill="none"/><path d="M-4 30 q-24 14 -44 2 M4 30 q24 14 44 2" fill="none" stroke="#2a2624" stroke-width="9" stroke-linecap="round"/>',   # 18/12: râu dài Chánh Hợi
     'kinh': f'<circle cx="-30" cy="4" r="26" fill="none" stroke="{K}" stroke-width="5"/><circle cx="30" cy="4" r="26" fill="none" stroke="{K}" stroke-width="5"/><path d="M-4 4 h8" stroke="{K}" stroke-width="5"/>',
     'not_ruoi': f'<circle cx="-46" cy="40" r="5" fill="{K}"/>',
 }
@@ -230,6 +231,8 @@ def figure(c, expr='normal', blink=False, talk=False, step=0.0, pose='dung', t=0
         head = (f'<g transform="translate(0 {f(-364 + nod)})">{back_hair(c.get("toc", "ngan"), col)}<ellipse cx="-84" cy="8" rx="13" ry="18" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="5"/><ellipse cx="84" cy="8" rx="13" ry="18" fill="{c.get("da", SK)}" stroke="{K}" stroke-width="5"/>'
                 f'<ellipse cx="0" cy="-4" rx="88" ry="88" fill="{bc}" stroke="{K}" stroke-width="6"/><path d="M-44 -50 Q-20 -72 14 -68" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".18"/>'
                 + (f'<circle cx="0" cy="-20" r="30" fill="{bc}" stroke="{K}" stroke-width="5"/>' if c.get('toc') == 'bac' else '') + '</g>')
+    if c.get('nhan') and tay in ('xuoi', 'chia'): up.append(f'<circle cx="66" cy="-158" r="8" fill="none" stroke="{K}" stroke-width="9"/><circle cx="66" cy="-158" r="8" fill="none" stroke="#f0c040" stroke-width="5"/>')   # nhẫn vàng
+    if c.get('beo'): o = ['<g transform="scale(1.34 1)">'] + o + ['</g>']; up = ['<g transform="scale(1.36 1)">'] + up + [f'<path d="M-40 -196 Q0 -176 40 -196" stroke="{K}" stroke-width="4" fill="none" opacity=".5"/></g>']   # 18/12: thân béo (Chánh Hợi)
     body = ''.join(up) + head
     if pose == 'cui': body = f'<g transform="translate(0 -170) rotate(18) translate(0 170)">{body}</g>'
     if dy: body = f'<g transform="translate(0 {dy})">{body}</g>'
@@ -340,7 +343,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh'):
         o.append(sky(ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
@@ -506,6 +509,29 @@ def bg(name, ts=0.0):
                  f'<rect x="180" y="154" width="34" height="46" fill="#e7b43a" stroke="{K}" stroke-width="4"/>'
                  f'<rect x="250" y="130" width="30" height="70" fill="#a03a2e" stroke="{K}" stroke-width="4"/>'
                  f'<path d="M800 {H0} v-130 h120 v130 M790 {H0 - 130} h140" stroke="{K}" stroke-width="10" fill="none"/>')
+    if base == 'cong_chanh':   # 18/12 (Vợ nhặt tập 12): CỔNG NHÀ CHÁNH HỢI – tường gạch cao, cổng gỗ lim hai cánh, mái ngói cong, đèn lồng đỏ, sân gạch
+        o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#b87858" stroke="{K}" stroke-width="3"/>' + ''.join(f'<path d="M0 {y} H{PW}" stroke="#96583c" stroke-width="4"/>' for y in range(H0 + 34, PH - 16, 46))
+                 + ''.join(f'<path d="M{(x * 92 + (r % 2) * 46)} {H0 + r * 46 - 12} v46" stroke="#96583c" stroke-width="4"/>' for r in range(1, 6) for x in range(12))
+                 + f'<rect x="-10" y="{H0 - 210}" width="{PW + 20}" height="210" fill="#b86a4c" stroke="{K}" stroke-width="6"/>')
+        for r in range(6):
+            for x in range(13): o.append(f'<rect x="{x * 84 - (r % 2) * 42}" y="{H0 - 206 + r * 34}" width="80" height="30" fill="none" stroke="#94492f" stroke-width="3"/>')
+        o.append(f'<path d="M-20 {H0 - 204} L-6 {H0 - 240} H{PW + 6} L{PW + 20} {H0 - 204} Z" fill="#4a4a54" stroke="{K}" stroke-width="5"/>' + ''.join(f'<path d="M{i * 46} {H0 - 238} v32" stroke="#33333c" stroke-width="4"/>' for i in range(23))
+                 + f'<rect x="318" y="{H0 - 270}" width="44" height="274" fill="#7e3a28" stroke="{K}" stroke-width="6"/><rect x="650" y="{H0 - 270}" width="44" height="274" fill="#7e3a28" stroke="{K}" stroke-width="6"/>'
+                 f'<rect x="362" y="{H0 - 240}" width="288" height="244" fill="#5a3220" stroke="{K}" stroke-width="7"/><path d="M506 {H0 - 240} V{H0}" stroke="{K}" stroke-width="7"/><path d="M410 {H0 - 236} V{H0} M458 {H0 - 236} V{H0} M554 {H0 - 236} V{H0} M602 {H0 - 236} V{H0}" stroke="#432314" stroke-width="5"/>'
+                 + ''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="#d8a838" stroke="{K}" stroke-width="3"/>' for x in (384, 434, 482, 530, 578, 628) for y in (H0 - 200, H0 - 40)) + f'<circle cx="480" cy="{H0 - 120}" r="18" fill="none" stroke="#d8a838" stroke-width="8"/><circle cx="532" cy="{H0 - 120}" r="18" fill="none" stroke="#d8a838" stroke-width="8"/>'
+                 f'<path d="M250 {H0 - 252} Q300 {H0 - 270} 340 {H0 - 340} H672 Q712 {H0 - 270} 762 {H0 - 252} Z" fill="#4a4a54" stroke="{K}" stroke-width="7" stroke-linejoin="round"/>' + ''.join(f'<path d="M{356 + i * 30} {H0 - 336} L{300 + i * 41} {H0 - 258}" stroke="#33333c" stroke-width="4"/>' for i in range(11)))
+        if not night:
+            for x in (276, 736): o.append(f'<path d="M{x} {H0 - 256} v22" stroke="{K}" stroke-width="4"/><ellipse cx="{x}" cy="{H0 - 196}" rx="30" ry="38" fill="#d0342c" stroke="{K}" stroke-width="5"/>')
+    if base == 'nha_chanh':   # 18/12: TRONG NHÀ CHÁNH HỢI – vách gỗ lim, hoành phi, câu đối, tủ chè + bình sứ, sập gụ (mặt sập y 610), đèn treo, nền gạch hoa
+        o.append(f'<rect width="{PW}" height="{PH}" fill="#8a5232"/>' + ''.join(f'<path d="M{x} 0 V{H0}" stroke="#6e3e24" stroke-width="5"/>' for x in range(20, PW, 62)) + f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#a84a34" stroke="{K}" stroke-width="5"/>'
+                 + ''.join(f'<path d="M{x} {H0} L{int((x - 506) * 1.9 + 506)} {PH}" stroke="#8a3624" stroke-width="4"/>' for x in range(-100, PW + 120, 76)) + ''.join(f'<path d="M0 {y} H{PW}" stroke="#8a3624" stroke-width="4"/>' for y in (H0 + 44, H0 + 110, H0 + 196))
+                 + ''.join(f'<rect x="{x}" y="0" width="46" height="{H0 + 6}" fill="#5c2c18" stroke="{K}" stroke-width="6"/><rect x="{x + 7}" y="120" width="32" height="230" fill="#b8281e" stroke="#e7b43a" stroke-width="4"/>' + ''.join(f'<path d="M{x + 15} {146 + i * 46} h16 M{x + 23} {138 + i * 46} v26 M{x + 15} {160 + i * 46} l16 6" stroke="#f0c850" stroke-width="4"/>' for i in range(4)) for x in (12, 954))
+                 + f'<rect x="336" y="176" width="340" height="96" fill="#a8241c" stroke="{K}" stroke-width="7"/><rect x="350" y="188" width="312" height="72" fill="none" stroke="#f0c040" stroke-width="5"/><text x="506" y="240" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="48" fill="#ffd84a">PHÚC LỘC</text>'
+                 f'<g transform="translate(790 {H0 + 20})"><rect x="-120" y="-190" width="260" height="190" fill="#6a3418" stroke="{K}" stroke-width="7"/><path d="M-120 -96 H140 M10 -190 V0" stroke="{K}" stroke-width="5"/><circle cx="-8" cy="-46" r="6" fill="#e7b43a"/><circle cx="28" cy="-46" r="6" fill="#e7b43a"/><path d="M-84 -190 Q-112 -240 -78 -266 V-284 H-42 V-266 Q-8 -240 -36 -190 Z" fill="#dce8f4" stroke="{K}" stroke-width="5"/><path d="M-88 -232 q14 -14 28 0 q14 14 28 0" stroke="#3a62a8" stroke-width="5" fill="none"/><path d="M60 -190 Q40 -226 66 -244 H96 Q122 -226 102 -190 Z" fill="#e7b43a" stroke="{K}" stroke-width="5"/></g>'
+                 f'<path d="M70 610 H490 L520 646 H40 Z" fill="#8e4a26" stroke="{K}" stroke-width="7" stroke-linejoin="round"/><path d="M40 646 H520 V676 H40 Z" fill="#6a3218" stroke="{K}" stroke-width="6"/><path d="M70 676 Q60 720 84 728 H120 Q104 700 130 676 M430 676 Q456 700 440 728 H476 Q500 720 490 676" fill="#6a3218" stroke="{K}" stroke-width="6"/><path d="M90 660 q30 -14 60 0 q30 14 60 0 q30 -14 60 0 q30 14 60 0 q30 -14 60 0 q30 14 60 0" stroke="#c88a3a" stroke-width="4" fill="none"/>')
+        fl = 1 + .05 * math.sin(ts * 9) + .03 * math.sin(ts * 23)
+        o.append(f'<defs><radialGradient id="qd_ch"><stop offset="0" stop-color="#ffd870" stop-opacity=".5"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs><rect width="{PW}" height="{PH}" fill="#1a0e1e" opacity=".26"/>')
+        for x in (196, 846): o.append(f'<path d="M{x} 0 V76" stroke="{K}" stroke-width="5"/><circle cx="{x}" cy="116" r="{f(230 * fl)}" fill="url(#qd_ch)"/><path d="M{x - 26} 78 H{x + 26} L{x + 34} 140 H{x - 34} Z" fill="#ffdf7a" stroke="{K}" stroke-width="5"/><path d="M{x - 40} 78 H{x + 40} M{x - 40} 142 H{x + 40}" stroke="#8a5a20" stroke-width="9"/>')
     if base == 'bao_hn':   # tờ Hà Nội báo (Số đỏ)
         o.append(f'<rect width="{PW}" height="{PH}" fill="#d8c8a8"/><rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#7a5a3a" stroke="{K}" stroke-width="4"/>'
                  f'<g transform="translate(600 120) rotate(4)"><rect width="300" height="380" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
@@ -608,6 +634,9 @@ def bg(name, ts=0.0):
             fl = 1 + .06 * math.sin(ts * 9) + .04 * math.sin(ts * 23)
             o.append('<defs><radialGradient id="qd_kho"><stop offset="0" stop-color="#ffd870" stop-opacity=".6"/><stop offset=".5" stop-color="#ffb84a" stop-opacity=".22"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient></defs>'
                      f'<circle cx="506" cy="{H0 - 110}" r="{f(460 * fl)}" fill="url(#qd_kho)"/>')
+    if night and base == 'cong_chanh':   # đèn lồng sáng vẽ sau lớp tối
+        o.append('<defs><radialGradient id="qd_cc"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a3a" stop-opacity="0"/></radialGradient></defs>')
+        for x in (276, 736): o.append(f'<circle cx="{x}" cy="{H0 - 196}" r="{f(170 * (1 + .05 * math.sin(ts * 8 + x)))}" fill="url(#qd_cc)"/><g transform="rotate({f(4 * math.sin(ts * 1.4 + x))} {x} {H0 - 256})"><path d="M{x} {H0 - 256} v22 M{x} {H0 - 158} v34" stroke="{K}" stroke-width="5"/><ellipse cx="{x}" cy="{H0 - 196}" rx="32" ry="40" fill="#ff5a3a" stroke="{K}" stroke-width="5"/><ellipse cx="{x}" cy="{H0 - 196}" rx="14" ry="38" fill="#ffc04a" opacity=".8"/></g>')
     o.append(life(base, night, ts))
     if night and base == 'nha':
         # 13/12 (lượt 10:23): 'nha_dem' TỐI HẲN + quầng ĐÈN DẦU lập lòe (đèn đặt trên chõng/góc phải), trước chỉ phủ .38 nên gần như không khác ban ngày
@@ -622,7 +651,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh')
 
 
 def _bird(x, y, ts, i):
