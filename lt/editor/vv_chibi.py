@@ -147,6 +147,10 @@ DO = {
     'bao': f'<g transform="translate(34 -296) rotate(-8)"><rect x="-64" y="-58" width="196" height="84" rx="34" fill="#d8c08a" stroke="{K}" stroke-width="6"/>'
            f'<path d="M-36 -30 h40 M34 -8 h44 M-20 4 h30 M74 -36 h30" stroke="#a88c54" stroke-width="5" stroke-linecap="round"/><path d="M132 -30 l22 -12 l-4 22 l6 18 l-24 -10" fill="#c4a868" stroke="{K}" stroke-width="5" stroke-linejoin="round"/></g>'
            f'<path d="M52 -240 Q92 -244 88 -272" fill="none" stroke="{K}" stroke-width="20" stroke-linecap="round"/><circle cx="88" cy="-276" r="15" fill="#f2c9a0" stroke="{K}" stroke-width="5"/>',
+    # 17/12 (Vợ nhặt tập 10): QUANG GÁNH – đòn tre ngang vai, hai thúng treo hai đầu
+    'ganh': f'<path d="M-168 -262 Q0 -300 168 -262" stroke="{K}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M-168 -262 Q0 -300 168 -262" stroke="#b8a050" stroke-width="9" fill="none" stroke-linecap="round"/>'
+            + ''.join(f'<g transform="translate({x} -262)"><path d="M0 0 L-46 142 M0 0 L46 142 M0 0 V142" stroke="#6a5028" stroke-width="5"/><path d="M-56 142 Q-50 190 0 194 Q50 190 56 142 Z" fill="#c8a060" stroke="{K}" stroke-width="6"/><path d="M-38 150 L-28 186 M-12 152 L-8 190 M14 152 L10 190 M38 150 L28 186" stroke="#9a7a3a" stroke-width="4"/><ellipse cx="0" cy="142" rx="57" ry="14" fill="#e6d8b0" stroke="{K}" stroke-width="5"/></g>' for x in (-164, 164))
+            + f'<path d="M52 -244 Q92 -250 84 -272" fill="none" stroke="{K}" stroke-width="18" stroke-linecap="round"/><circle cx="84" cy="-276" r="14" fill="#c8956a" stroke="{K}" stroke-width="5"/>',
     'ong_tre': f'<g transform="translate(78 -170)"><rect x="-20" y="-46" width="40" height="92" rx="8" fill="#9ab04a" stroke="{K}" stroke-width="5"/>'
                f'<path d="M-20 -14 h40 M-20 22 h40" stroke="#5e7a2a" stroke-width="5"/><ellipse cx="0" cy="-46" rx="20" ry="6" fill="#c8d48a" stroke="{K}" stroke-width="4"/>'
                f'<rect x="-9" y="-49" width="18" height="5" rx="2" fill="#3a2a1a"/></g>',

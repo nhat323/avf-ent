@@ -10,6 +10,8 @@ CAST = {
     'be': dict(tag='BÉ TÍ', toc='tem', ao='#8a7a5a', quan='#5a5448', va=1),
     'bm': dict(tag='MẸ BÉ TÍ', toc='khan', mau_toc='#4a4238', ao='#6a6068', quan='#4a443c', dai=True, va=1),
     'la': dict(tag='NGƯỜI LẠ', toc='khan', mat='ria', ao='#3e2e26', quan='#cfc4ac'),   # 17/12: quản Tuất nhử trước tập 12 – áo nâu sẫm, cầm sổ, chưa lộ tên
+    'hd': dict(tag='HÀNG ĐỖ', toc='khan', mau_toc='#5a3a4a', ao='#7a4a4e', quan='#3e3a34'),
+    'kh': dict(tag='KHÁCH CHỢ', toc='non', mau_toc='#c8a060', mat='ria', ao='#4a5e62', quan='#cfc4ac'),
     'ong': dict(tag='ÔNG LÃO', toc='bac', mat='rau', ao='#6a5a42', quan='#cfc4ac'),
 }
 C = lambda c, x, **k: dict(c=c, x=x, **k)
