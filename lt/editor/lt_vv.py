@@ -16,6 +16,7 @@ import math
 import vv_chibi as V
 import icon_bep
 import icon_cho
+import icon_duong
 
 W, H = 1080, 1920
 TOP, TOP2, LOW = '#2c6a55', '#245848', '#d9a65a'
@@ -558,7 +559,7 @@ def icon(k, x, y, s, ts):
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
                 f'<path d="M0 -106 V34" stroke="#b8a888" stroke-width="5"/>{rows}'
                 f'<path d="M120 0 L230 -70" stroke="#6a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M120 0 l-14 12" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/></g>')
-    b = icon_bep.ve(k, ts) or icon_cho.ve(k, ts)   # 17/12: bếp đất, giá đỗ, đậu phụ (Vợ nhặt tập 8–9); buôn bán ở chợ (tập 10)
+    b = icon_bep.ve(k, ts) or icon_cho.ve(k, ts) or icon_duong.ve(k, ts)   # 17/12: bếp đất, giá đỗ, đậu phụ (Vợ nhặt tập 8–9); buôn bán ở chợ (tập 10)
     if b is not None: return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{b}</g>'
     if k in V.DO:
         return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s * 1.8)}) translate(-74 170)">{V.DO[k]}</g>'
@@ -703,7 +704,7 @@ def panel(M, sh, ts, dk, spc, k):
             m0 = sent_t(M, sh, ic.get('mv_at', 0)); mv = ic.get('mv', .5) * dk
             qq = max(0.0, min(1.0, (ts - m0) / max(.4, mv)))
             ix = ic['x'] + (ic['to'] - ic['x']) * (qq if ic.get('run') else ease(qq))
-            if 0 < qq < 1 and ic.get('k') != 'doan_de': iy = iy - abs(math.sin(ts * 16)) * 14
+            if 0 < qq < 1 and ic.get('k') not in ('doan_de', 'do_ngang'): iy = iy - abs(math.sin(ts * 16)) * 14
             fl = -1 if ic['to'] < ic['x'] else 1
         elif ic.get('run') and ic.get('k') in ('cho', 'o_cho'):   # chó vẫy/nhún tại chỗ
             iy = iy - abs(math.sin(ts * 9)) * 8

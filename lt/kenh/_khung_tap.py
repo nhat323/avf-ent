@@ -12,6 +12,9 @@ CAST = {
     'la': dict(tag='NGƯỜI LẠ', toc='khan', mat='ria', ao='#3e2e26', quan='#cfc4ac'),   # 17/12: quản Tuất nhử trước tập 12 – áo nâu sẫm, cầm sổ, chưa lộ tên
     'hd': dict(tag='HÀNG ĐỖ', toc='khan', mau_toc='#5a3a4a', ao='#7a4a4e', quan='#3e3a34'),
     'kh': dict(tag='KHÁCH CHỢ', toc='non', mau_toc='#c8a060', mat='ria', ao='#4a5e62', quan='#cfc4ac'),
+    'ld': dict(tag='ÔNG LÁI ĐÒ', toc='non', mau_toc='#c8a060', mat='rau', ao='#4a5a52', quan='#3e3a34'),
+    'gd': dict(tag='ÔNG GIÀ XÓM ĐỒI', toc='khan', mau_toc='#2e3e5e', mat='rau', ao='#3a4a6e', quan='#2e3648'),
+    'bd': dict(tag='BÀ XÓM ĐỒI', toc='khan', mau_toc='#5e2e3e', ao='#34466a', quan='#2e3648', dai=True),
     'ong': dict(tag='ÔNG LÃO', toc='bac', mat='rau', ao='#6a5a42', quan='#cfc4ac'),
 }
 C = lambda c, x, **k: dict(c=c, x=x, **k)
@@ -22,7 +25,7 @@ MED = [[1.3, 506, 430]]
 def CU(x, y=430, z=2.2): return [[z, x, y]]            # cận mặt
 def PAN(a, b, z=1.35, y=430): return [[z, a, y], [z, b, y]]
 OT = lambda c, x=130, **k: dict(c=c, x=x, y=1090, s=2.5, lung=1, tag=False, **k)   # người nghe quay lưng, tiền cảnh (qua vai)
-NAMES = ['Tràng', 'bà cụ Tứ', 'Kim Lân', 'Liên Thiên', 'Ất Dậu', 'Thái Bình', 'Thái Nguyên', 'Bắc Giang', 'Tí']
+NAMES = ['Tràng', 'bà cụ Tứ', 'Kim Lân', 'Liên Thiên', 'Ất Dậu', 'Thái Bình', 'Thái Nguyên', 'Bắc Giang', 'Tí', 'Chánh Hợi']
 
 
 def tts(x):

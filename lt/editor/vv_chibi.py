@@ -340,7 +340,7 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc'):
         o.append(sky(ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
@@ -437,6 +437,19 @@ def bg(name, ts=0.0):
                  f'<text x="506" y="108" text-anchor="middle" font-family="Fira Sans" font-weight="900" font-size="34" fill="#6a1e14">{"SỔ SƯU" if base == "dinh_trong" else "ĐÌNH LÀNG"}</text>'
                  f'<rect x="300" y="{H0 - 10}" width="412" height="40" fill="#5a3422" stroke="{K}" stroke-width="5"/><path d="M330 {H0 + 30} v80 M682 {H0 + 30} v80" stroke="{K}" stroke-width="10"/>'
                  f'<g transform="translate(470 {H0 - 40}) rotate(-4)"><rect x="0" y="0" width="90" height="34" fill="#f4e2b8" stroke="{K}" stroke-width="4"/><path d="M12 12 h66 M12 22 h50" stroke="#8a7a5a" stroke-width="3"/></g>')
+    if base in ('doi', 'doc'):   # 'doc' = đường dốc lên đồi, KHÔNG có nhà; 17/12 (Vợ nhặt tập 11): XÓM ĐỒI bên kia sông – đồi lúp xúp, nương sắn, nhà tranh vách nứa, đường đất đỏ
+        o.append(f'<path d="M-20 {H0 + 10} Q120 {H0 - 230} 320 {H0 - 120} Q470 {H0 - 300} 680 {H0 - 130} Q850 {H0 - 260} {PW + 30} {H0 - 60} V{H0 + 20} H-20 Z" fill="#7aa85a" stroke="{K}" stroke-width="5"/>'
+                 f'<path d="M-20 {H0 + 10} Q260 {H0 - 120} 520 {H0 - 40} Q760 {H0 - 130} {PW + 30} {H0 - 10} V{H0 + 20} H-20 Z" fill="#94bc66" stroke="{K}" stroke-width="5"/>'
+                 f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#c98a5a" stroke="{K}" stroke-width="3"/>')
+        if base == 'doc':   # mặt dốc đỏ nghiêng lên phải
+            o.append(f'<path d="M-10 {H0 + 6} L420 {H0 - 70} L{PW + 10} {H0 - 190} V{H0 + 6} Z" fill="#b87a4c" stroke="{K}" stroke-width="5"/>' + ''.join(f'<path d="M{80 + i * 190} {H0 - 14 - i * 30} l60 -14" stroke="#94603a" stroke-width="6"/>' for i in range(5)))
+        for x0, s in ((90, 1.0), (640, .8)) if base == 'doi' else ():   # nhà tranh vách nứa kê thấp
+            o.append(f'<g transform="translate({x0} {H0 + 8}) scale({s})"><path d="M0 0 V-110 H230 V0 Z" fill="#d8c084" stroke="{K}" stroke-width="5"/>' + ''.join(f'<path d="M{14 + i * 18} -108 V-2" stroke="#a88a4a" stroke-width="3"/>' for i in range(12))
+                     + f'<rect x="90" y="-84" width="52" height="84" fill="#3a2a1a" stroke="{K}" stroke-width="5"/><path d="M-36 -98 L60 -206 H176 L266 -98 Z" fill="#b8954e" stroke="{K}" stroke-width="6" stroke-linejoin="round"/>' + ''.join(f'<path d="M{-26 + i * 24} -98 l{-5 + (i % 2) * 9} 20" stroke="#8a6a30" stroke-width="3"/>' for i in range(12)) + '</g>')
+        for i, (x, y) in enumerate(((400, H0 + 4), (466, H0 - 6), (534, H0 + 2), (900, H0 + 4), (962, H0 - 4), (24, H0 + 6))):   # cây sắn: thân thẳng, lá xòe ngón
+            sw = 5 * math.sin(ts * 1.6 + i)
+            o.append(f'<path d="M{x} {y} Q{x + 4} {y - 50} {f(x + sw)} {y - 104}" stroke="#8a5a3a" stroke-width="9" fill="none"/>' + ''.join(f'<path d="M{f(x + sw)} {y - 100} q{f(26 * math.cos(a * .9 - .3))} {f(-30 * math.sin(a * .9 - .3))} {f(56 * math.cos(a * .9 - .3))} {f(-48 * math.sin(a * .9 - .3))}" stroke="{("#3e7a32", "#5a9a44")[a % 2]}" stroke-width="13" fill="none" stroke-linecap="round"/>' for a in range(5)))
+        for i in range(6): o.append(f'<path d="M{60 + i * 170} {H0 + 70 + (i % 2) * 90} q34 -9 68 0" stroke="#a86a3e" stroke-width="5" fill="none"/>')
     if base == 'dong':
         o.append(f'<rect x="0" y="{H0 - 40}" width="{PW}" height="{PH - H0 + 40}" fill="#8cc06a" stroke="{K}" stroke-width="3"/>')
         for y in range(H0 - 20, PH, 36): o.append(f'<path d="M0 {y} H{PW}" stroke="#6ea24e" stroke-width="4" stroke-dasharray="18 14" stroke-dashoffset="{(y * 7) % 32}"/>')
@@ -609,7 +622,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc')
 
 
 def _bird(x, y, ts, i):
