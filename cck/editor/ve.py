@@ -2721,3 +2721,363 @@ BGS.update({'deo': bg_deo, 'vuc': bg_vuc, 'bai_rac': bg_bai_rac, 'ngan_hang': bg
 LIGHT_BG.update({'deo': (220, 460, 'sun'), 'vuc': (540, 300, 'sun'), 'bai_rac': (800, 560, 'sun'), 'ngan_hang': (540, 120, 'lamp'),
                  'toa_luu_dong': (300, 200, 'sun')})
 INSERTS.update({'gang_tay': ins_gang_tay, 'vi_nhan': ins_vi_nhan, 'so_do_vuc': ins_so_do_vuc})
+
+
+# ================================================================== 18/12: vụ "Sợi dây ngoài ban công" (nhà phố ba tầng ở Tân An)
+def _day_thung(ctx, x0, y0, x1, y1, n=6, col=(92, 124, 84), lw=7, sway=0.0, r=11):
+    """Sợi dây dù gập đôi, n nút thắt cách đều, từ (x0,y0) xuống (x1,y1)."""
+    for off in (-5, 5):
+        ctx.move_to(x0 + off, y0)
+        ctx.curve_to(x0 + off + sway, y0 + (y1 - y0) * 0.35, x1 + off + sway, y0 + (y1 - y0) * 0.7, x1 + off, y1)
+        setc(ctx, OUT); ctx.set_line_width(lw + 4); ctx.stroke_preserve(); setc(ctx, col); ctx.set_line_width(lw); ctx.stroke()
+    for q in range(n):
+        k = (q + 0.7) / n
+        a = 1 - k
+        sx = a ** 3 * x0 + 3 * a * a * k * (x0 + sway) + 3 * a * k * k * (x1 + sway) + k ** 3 * x1
+        sy = a ** 3 * y0 + 3 * a * a * k * (y0 + (y1 - y0) * 0.35) + 3 * a * k * k * (y0 + (y1 - y0) * 0.7) + k ** 3 * y1
+        rr(ctx, sx - r - 3, sy - r, 2 * r + 6, 2 * r, r * 0.8); fs(ctx, tuple(min(255, v + 26) for v in col), OUT, 4)
+        line(ctx, sx - r, sy - r * 0.4, sx + r, sy + r * 0.4, tuple(v * 0.6 for v in col), 3)
+
+
+def _tape(ctx, y, x0=-400, x1=1480):
+    poly(ctx, [(x0, y), (x1, y + 24), (x1, y + 52), (x0, y + 28)], (214, 176, 50), OUT, 3)
+    x = x0
+    while x < x1:
+        yy = y + (x - x0) / (x1 - x0) * 24
+        poly(ctx, [(x, yy + 2), (x + 26, yy + 2), (x + 12, yy + 27), (x - 14, yy + 27)], (40, 38, 34), None); x += 62
+
+
+def bg_nha_pho(ctx, t, o):
+    """Mặt tiền nhà ba tầng liền vách nhà bên, lan can lầu một cùng độ cao. opts tod, rope, glow (ánh lửa sau cửa – không chi tiết), smoke, tape, lit."""
+    tod = o.get('tod', 'dem'); lt = o.get('_lt', t)
+    sky = {'dem': (22, 28, 44), 'sang': (150, 140, 140), 'ngay': (150, 170, 180), 'chieu': (178, 140, 110)}[tod]
+    d = {'dem': 0.52, 'sang': 0.85, 'ngay': 1.0, 'chieu': 0.9}[tod]
+    vgrad(ctx, -400, -400, 1880, 1400, tuple(v * 0.6 for v in sky), sky)
+    c = lambda q: tuple(v * d for v in q)
+    if tod == 'dem':
+        circ(ctx, 150, 90, 34, (220, 220, 200), None)
+        for q in range(12):
+            circ(ctx, (q * 137) % 1080, (q * 71) % 200, 2.4, (220, 220, 210), None)
+    tree(ctx, 60, WALL, 1.5, c((54, 88, 70)))
+    for hx, wall, mine in ((760, (170, 150, 120), False), (250, (196, 190, 170), True)):
+        w = 510
+        box(ctx, hx, 150, w, WALL - 150, c(wall), OUT, 5)
+        for ly in (150, 400, 660):
+            box(ctx, hx - 14, ly - 14, w + 28, 26, c((220, 214, 196)), OUT, 4)
+        # lầu 2
+        for q in range(2):
+            lit = o.get('lit') and mine
+            box(ctx, hx + 60 + q * 230, 200, 160, 130, (236, 200, 120) if lit else c((70, 86, 100)), OUT, 4)
+            line(ctx, hx + 140 + q * 230, 200, hx + 140 + q * 230, 330, OUT, 4)
+        # cửa đi + cửa sổ lầu 1
+        glow = o.get('glow') and mine
+        g = 0.5 + 0.5 * math.sin(t * 9) * math.sin(t * 5.3)
+        col = (255, 150 + 40 * g, 60) if glow else ((236, 200, 120) if o.get('lit') and mine else c((58, 66, 76)))
+        box(ctx, hx + 60, 440, 150, 206, col, OUT, 4); line(ctx, hx + 135, 440, hx + 135, 646, OUT, 4)
+        box(ctx, hx + 270, 450, 180, 130, col, OUT, 4); line(ctx, hx + 360, 450, hx + 360, 580, OUT, 4)
+        if glow:
+            rg = cairo.RadialGradient(hx + 200, 540, 20, hx + 200, 540, 420)
+            rg.add_color_stop_rgba(0, 1, 0.6, 0.2, 0.42 + 0.14 * g); rg.add_color_stop_rgba(1, 1, 0.5, 0.2, 0)
+            ctx.rectangle(hx - 260, 120, 1000, 900); ctx.set_source(rg); ctx.fill()
+        if o.get('smoke') and mine:
+            for q in range(9):
+                k = ((t * 0.16 + q / 9.0) % 1.0)
+                setc(ctx, (90, 90, 94), 0.30 * (1 - k)); ctx.new_sub_path()
+                ctx.arc(hx + 170 + 60 * math.sin(q * 2 + t * 0.6) + k * 90, 450 - k * 420, 40 + 90 * k, 0, 6.3); ctx.fill()
+        # ban công lầu 1 nhô ra
+        box(ctx, hx - 4, 646, w + 8, 34, c((206, 200, 182)), OUT, 4)
+        line(ctx, hx + 4, 566, hx + w - 4, 566, c((150, 152, 156)), 12)
+        for q in range(16):
+            line(ctx, hx + 10 + q * 32.5, 568, hx + 10 + q * 32.5, 646, c((120, 124, 130)), 6)
+        if mine:
+            plant(ctx, hx + 470, 646, 0.6)
+        # tầng trệt
+        box(ctx, hx + 50, 720, 250, WALL - 720, c((96, 104, 110)), OUT, 5)
+        for q in range(8):
+            line(ctx, hx + 60, 746 + q * 27, hx + 290, 746 + q * 27, c((60, 64, 70)), 4)
+        box(ctx, hx + 350, 740, 110, WALL - 740, c((112, 76, 52)), OUT, 5)
+        circ(ctx, hx + 440, 860, 7, c((220, 190, 100)), OUT, 2)
+        circ(ctx, hx + 325, 712, 9, (255, 226, 160) if tod == 'dem' else (200, 200, 190), OUT, 2)
+    vgrad(ctx, -400, WALL, 1880, 960, c((104, 104, 104)), (20, 22, 24))
+    box(ctx, -400, WALL, 1880, 34, c((150, 148, 140)), OUT, 3)
+    if o.get('rope', True):
+        rx = o.get('rx', 470); drop = ease(lt / 1.4) if o.get('drop') else 1.0
+        rr(ctx, rx - 16, 556, 32, 24, 8); fs(ctx, (92, 124, 84), OUT, 4)
+        _day_thung(ctx, rx, 572, rx + 6, 572 + (WALL + 6 - 572) * drop, 6, sway=10 * math.sin(t * 1.3))
+        if o.get('mark'):
+            k = 0.5 + 0.5 * math.sin(t * 3)
+            setc(ctx, (246, 196, 64), 0.5 + 0.4 * k); ctx.set_line_width(7)
+            ctx.save(); ctx.translate(rx, 765); ctx.scale(0.36, 1); ctx.new_sub_path(); ctx.arc(0, 0, 235, 0, 6.3); ctx.restore(); ctx.stroke()
+    if o.get('tape'):
+        _tape(ctx, 985)
+
+
+def bg_ban_cong(ctx, t, o):
+    """Đứng trên ban công lầu một nhìn ra phố. opts tod, rope: 'tied' (thả xuống) | 'coil' (cuộn để sẵn) | None, tape."""
+    tod = o.get('tod', 'dem'); d = {'dem': 0.5, 'ngay': 1.0, 'sang': 0.85, 'chieu': 0.9}[tod]
+    sky = {'dem': (22, 28, 44), 'sang': (150, 140, 140), 'ngay': (150, 170, 180), 'chieu': (178, 140, 110)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1300, tuple(v * 0.6 for v in sky), sky)
+    c = lambda q: tuple(v * d for v in q)
+    rnd = random.Random(21); x = -120
+    while x < 1300:  # dãy nhà bên kia đường
+        w = rnd.choice([190, 220, 250]); h = rnd.choice([330, 410, 480])
+        box(ctx, x, 760 - h, w, h + 60, c(rnd.choice([(150, 140, 120), (130, 138, 146), (160, 130, 110)])), OUT, 4)
+        for fy in range(int(800 - h), 720, 110):
+            for q in range(2):
+                box(ctx, x + 26 + q * (w / 2 - 6), fy, w / 2 - 46, 62, (230, 196, 120) if (tod == 'dem' and rnd.random() < 0.28) else c((70, 84, 98)), OUT, 3)
+        x += w
+    lamp_post(ctx, 880, 330, 820, -1)
+    # tường nhà + cửa phòng bên trái
+    box(ctx, -400, -400, 640, 1360, c((196, 190, 170)), OUT, 5)
+    box(ctx, 10, 250, 190, 710, c((112, 76, 52)), OUT, 6)
+    box(ctx, 30, 270, 150, 690, (226, 180, 100) if o.get('lit') else (26, 28, 34), OUT, 4)
+    box(ctx, 240, -400, 1300, 560, c((176, 170, 152)), OUT, 5)  # trần ban công trên
+    circ(ctx, 600, 180, 22, (255, 230, 160) if tod == 'dem' else (210, 208, 196), OUT, 3)
+    vgrad(ctx, -400, 940, 1880, 980, c((150, 130, 110)), (26, 24, 22))
+    for q in range(-6, 12):
+        line(ctx, 540 + q * 110, 940, 540 + q * 230, 1500, c((100, 86, 74)), 3, 0.8)
+    for yy in (990, 1070, 1180, 1320):
+        line(ctx, -400, yy, 1480, yy, c((100, 86, 74)), 3, 0.8)
+    # lan can sắt
+    line(ctx, 240, 690, 1480, 690, c((176, 178, 182)), 18); line(ctx, 240, 920, 1480, 920, c((150, 152, 156)), 12)
+    for q in range(22):
+        line(ctx, 262 + q * 46, 696, 262 + q * 46, 920, c((136, 140, 146)), 9)
+    plant(ctx, 1010, 990, 1.0)
+    r = o.get('rope')
+    if r:
+        rr(ctx, 596, 668, 66, 46, 14); fs(ctx, (112, 146, 100), OUT, 5)
+        line(ctx, 604, 684, 654, 700, (70, 96, 64), 5)
+        if r == 'tied':
+            _day_thung(ctx, 628, 712, 640, 936, 3, sway=6 * math.sin(t), r=13)
+        else:
+            _day_thung(ctx, 628, 712, 560, 1010, 1, r=13)
+            for q in range(4):
+                ctx.save(); ctx.translate(540, 1016 - q * 12); ctx.scale(1, 0.34); ctx.new_sub_path(); ctx.arc(0, 0, 78 - q * 6, 0, 6.3); ctx.restore()
+                setc(ctx, OUT); ctx.set_line_width(17); ctx.stroke_preserve(); setc(ctx, (112, 146, 100)); ctx.set_line_width(11); ctx.stroke()
+    if o.get('tape'):
+        _tape(ctx, 820, 240)
+
+
+def bg_phong_lau(ctx, t, o):
+    """Phòng ngủ phía trước lầu một. opts burnt (tường ám khói, nệm cháy – trống), net (mùng thực nghiệm), tape, marks, night, glow."""
+    night = o.get('night', True); b = o.get('burnt')
+    wall_floor(ctx, (116, 116, 108) if night else (170, 166, 150), (96, 80, 66))
+    box(ctx, 40, 260, 210, 700, (112, 76, 52), OUT, 6); box(ctx, 62, 282, 166, 678, (24, 30, 44) if night else (150, 170, 180), OUT, 4)
+    line(ctx, 62, 700, 228, 700, (150, 152, 156), 9)
+    for q in range(5):
+        line(ctx, 76 + q * 34, 704, 76 + q * 34, 950, (130, 134, 140), 6)
+    window(ctx, 330, 300, 230, 260, night=night, blinds=False)
+    box(ctx, 820, 330, 230, 630, (104, 74, 54), OUT, 5); line(ctx, 935, 340, 935, 950, OUT, 4)  # tủ quần áo
+    circ(ctx, 918, 660, 8, (210, 180, 90), OUT, 2); circ(ctx, 952, 660, 8, (210, 180, 90), OUT, 2)
+    # giường trống
+    box(ctx, 330, 720, 40, 270, (92, 64, 46)); box(ctx, 760, 760, 34, 230, (92, 64, 46))
+    box(ctx, 350, 880, 430, 60, (100, 70, 50))
+    rr(ctx, 360, 824, 410, 66, 16); fs(ctx, (54, 50, 48) if b else (200, 204, 206), OUT, 5)
+    if b:
+        rnd = random.Random(3)
+        for q in range(16):
+            setc(ctx, (22, 20, 20), 0.75); ctx.new_sub_path(); ctx.arc(380 + q * 25, 836 + rnd.uniform(-6, 30), rnd.uniform(12, 26), 0, 6.3); ctx.fill()
+        rg = cairo.RadialGradient(560, 520, 60, 560, 420, 620)
+        rg.add_color_stop_rgba(0, 0.04, 0.04, 0.04, 0.78); rg.add_color_stop_rgba(1, 0.04, 0.04, 0.04, 0.0)
+        ctx.rectangle(-100, -400, 1300, 1220); ctx.set_source(rg); ctx.fill()
+    else:
+        rr(ctx, 376, 796, 110, 40, 16); fs(ctx, (226, 228, 226), OUT, 4)
+        rr(ctx, 520, 818, 250, 62, 18); fs(ctx, (120, 140, 160), OUT, 4)
+    if o.get('net'):
+        for q in range(12):
+            line(ctx, 356 + q * 38, 540, 340 + q * 41, 960, (230, 234, 236), 3, 0.45)
+        for q in range(9):
+            line(ctx, 350 - q, 560 + q * 48, 784 + q, 560 + q * 48, (230, 234, 236), 3, 0.35)
+        line(ctx, 350, 540, 784, 540, (230, 234, 236), 8)
+    if o.get('marks'):
+        for q, mx in enumerate((300, 600, 800)):
+            poly(ctx, [(mx - 24, 1040), (mx, 984), (mx + 24, 1040)], (236, 190, 60), OUT, 4)
+    if o.get('tape'):
+        _tape(ctx, 1000)
+
+
+def bg_hanh_lang(ctx, t, o):
+    """Lối đi giữa hai phòng lầu một, cầu thang ở giữa. opts night, measure (thước đo chạy dần), lit."""
+    night = o.get('night', True)
+    wall_floor(ctx, (112, 112, 106) if night else (172, 168, 152), (92, 78, 66))
+    for dx, lit in ((20, False), (850, o.get('lit', True))):
+        box(ctx, dx, 320, 210, 640, (112, 76, 52), OUT, 6)
+        box(ctx, dx + 22, 342, 166, 618, (226, 184, 110) if lit else (28, 30, 36), OUT, 4)
+    for q in range(7):  # cầu thang lên
+        box(ctx, 360 + q * 52, 900 - q * 58, 60, 60 + q * 58, (134 - q * 7, 112 - q * 6, 92 - q * 5), OUT, 4)
+    line(ctx, 366, 770, 730, 360, (150, 100, 66), 16)
+    for q in range(7):
+        line(ctx, 388 + q * 52, 898 - q * 58, 388 + q * 52, 742 - q * 58, (150, 152, 156), 7)
+    box(ctx, 300, 360, 130, 160, (80, 64, 50), OUT, 4); box(ctx, 314, 374, 102, 132, (150, 156, 150), OUT, 3)
+    circ(ctx, 540, 120, 24, (255, 230, 160), OUT, 3)
+    if o.get('measure'):
+        k = ease(o.get('_lt', t) / 2.0)
+        line(ctx, 900, 1046, 900 - 750 * k, 1046, (236, 190, 60), 20)
+        for q in range(int(26 * k)):
+            line(ctx, 900 - q * 29, 1038, 900 - q * 29, 1054, OUT, 3)
+        for mx in (900, 150):
+            line(ctx, mx, 1012, mx, 1080, (200, 50, 44), 8)
+
+
+def bg_benh_vien(ctx, t, o):
+    """Hành lang bệnh viện: cửa phòng bệnh khép, ghế chờ, biển trống chữ, cột truyền dịch."""
+    wall_floor(ctx, (150, 166, 166), (104, 112, 112))
+    box(ctx, -400, 640, 1880, 320, (116, 146, 144), None); line(ctx, -400, 640, 1480, 640, (84, 110, 108), 10)
+    for q in range(2):
+        x = 90 + q * 620
+        box(ctx, x, 320, 270, 640, (196, 204, 202), OUT, 6); line(ctx, x + 135, 326, x + 135, 956, OUT, 5)
+        for s in (0, 1):
+            box(ctx, x + 34 + s * 132, 400, 70, 160, (110, 136, 146), OUT, 4)
+        box(ctx, x + 20, 230, 230, 60, (44, 96, 120), OUT, 4)
+        for s in range(4):
+            rr(ctx, x + 44 + s * 48, 252, 36, 16, 5); fs(ctx, (220, 230, 230), None)
+    for q in range(3):
+        rr(ctx, 400 + q * 92, 790, 82, 20, 6); fs(ctx, (60, 110, 140), OUT, 4); rr(ctx, 404 + q * 92, 690, 74, 90, 10); fs(ctx, (70, 124, 154), OUT, 4)
+        line(ctx, 414 + q * 92, 812, 414 + q * 92, 940, (70, 74, 78), 8); line(ctx, 468 + q * 92, 812, 468 + q * 92, 940, (70, 74, 78), 8)
+    for q in range(3):
+        box(ctx, 180 + q * 300, 60, 160, 26, (240, 246, 240), OUT, 3)
+    line(ctx, 1010, 560, 1010, 950, (170, 174, 178), 9); rr(ctx, 984, 566, 46, 80, 12); fs(ctx, (214, 228, 232), OUT, 4)
+
+
+def bg_tap_hoa(ctx, t, o):
+    """Tiệm tạp hóa ven quốc lộ: kệ hàng, cuộn dây dù treo, bàn tủ kính, bạt che."""
+    wall_floor(ctx, (150, 136, 108), (96, 88, 78))
+    poly(ctx, [(-100, 130), (1180, 130), (1220, 250), (-140, 250)], (60, 110, 130), OUT, 5)
+    for q in range(8):
+        poly(ctx, [(-100 + q * 160, 130), (-20 + q * 160, 130), (-30 + q * 164, 250), (-114 + q * 164, 250)], (214, 208, 190), OUT, 3)
+    cols = [(170, 60, 50), (70, 120, 90), (200, 160, 60), (70, 90, 140), (190, 190, 180)]
+    for r in range(4):
+        box(ctx, 60, 390 + r * 130, 560, 16, (100, 72, 50), OUT, 3)
+        for q in range(9):
+            h = 60 + (q * 31 + r * 17) % 40
+            rr(ctx, 76 + q * 60, 390 + r * 130 - h, 46, h, 8); fs(ctx, cols[(q + r * 2) % 5], OUT, 3)
+    for q in range(4):  # cuộn dây treo
+        x = 700 + q * 92; sw = 4 * math.sin(t * 1.2 + q)
+        line(ctx, x, 250, x + sw, 360, OUT, 4)
+        for k in range(3):
+            ctx.save(); ctx.translate(x + sw, 430 + k * 5); ctx.scale(0.56, 1); ctx.new_sub_path(); ctx.arc(0, 0, 66 - k * 9, 0, 6.3); ctx.restore()
+            setc(ctx, OUT); ctx.set_line_width(15); ctx.stroke_preserve(); setc(ctx, [(112, 146, 100), (60, 110, 160), (200, 120, 50), (190, 60, 60)][q]); ctx.set_line_width(9); ctx.stroke()
+    box(ctx, 560, 790, 480, 170, (128, 92, 62)); box(ctx, 560, 770, 480, 28, (156, 116, 80))
+    rr(ctx, 590, 640, 200, 130, 6); fs(ctx, (180, 204, 210), OUT, 4, a=0.5)
+    for q in range(4):
+        circ(ctx, 620 + q * 46, 738, 18, cols[q], OUT, 3)
+
+
+def bg_song_bai(ctx, t, o):
+    """Sòng bạc bên kia biên giới: bàn nỉ, đèn chùm, phỉnh, người chơi quay lưng, thảm đỏ."""
+    wall_floor(ctx, (96, 50, 44), (110, 40, 38), tiles=False)
+    for q in range(5):
+        box(ctx, -20 + q * 240, 120, 34, 840, (160, 120, 60), OUT, 4)
+    for q in range(4):
+        box(ctx, 50 + q * 240, 260, 120, 240, (60, 30, 34), OUT, 4); circ(ctx, 110 + q * 240, 380, 30, (190, 150, 70), OUT, 3)
+    for lx in (250, 800):
+        line(ctx, lx, -400, lx, 90, OUT, 4)
+        for q in range(7):
+            circ(ctx, lx - 90 + q * 30, 120 + 26 * math.sin(q / 6 * math.pi), 11, (255, 226 + 10 * math.sin(t * 4 + q), 150), OUT, 2)
+    people_bg(ctx, 6, 830, 9, 1.0, xs=[90, 250, 430, 640, 820, 980])
+    ctx.save(); ctx.translate(540, 880); ctx.scale(1, 0.26); ctx.new_sub_path(); ctx.arc(0, 0, 470, 0, 6.3); ctx.restore(); fs(ctx, (90, 56, 36), OUT, 6)
+    ctx.save(); ctx.translate(540, 866); ctx.scale(1, 0.26); ctx.new_sub_path(); ctx.arc(0, 0, 430, 0, 6.3); ctx.restore(); fs(ctx, (30, 100, 70), OUT, 5)
+    for q in range(6):
+        for k in range(2 + (q * 5) % 4):
+            ctx.save(); ctx.translate(250 + q * 112, 874 - k * 11); ctx.scale(1, 0.45); ctx.new_sub_path(); ctx.arc(0, 0, 24, 0, 6.3); ctx.restore()
+            fs(ctx, [(190, 50, 46), (230, 200, 90), (60, 90, 160)][q % 3], OUT, 3)
+    for q in range(4):
+        ctx.save(); ctx.translate(380 + q * 100, 820); ctx.rotate(-0.2 + q * 0.14); box(ctx, -18, -13, 36, 26, (238, 236, 226), OUT, 2); ctx.restore()
+
+
+def ins_day_du(ctx, t, o):
+    """Sợi dây dù xanh rêu. mode 'treo' (buộc vào thanh sắt, 6 nút), 'cuon' (cuộn 12 m), 'do' (gập đôi 6 nút + thước; popts measure), 'sosanh' (2 sợi đo cạnh nhau)."""
+    m = o.get('mode', 'treo')
+    if m == 'treo':
+        ins_backdrop(ctx, 'dark')
+        line(ctx, 130, 500, 950, 500, (150, 154, 160), 34)
+        for q in range(8):
+            line(ctx, 170 + q * 106, 500, 170 + q * 106, 720, (104, 108, 116), 14)
+        sw = 14 * math.sin(t * 1.1)
+        rr(ctx, 496, 468, 90, 64, 18); fs(ctx, (112, 146, 100), OUT, 6); line(ctx, 506, 488, 578, 512, (70, 96, 64), 7)
+        _day_thung(ctx, 540, 530, 548 + sw, 1080, 6, lw=13, sway=sw, r=20)
+    elif m == 'cuon':
+        ins_backdrop(ctx, 'desk')
+        for q in range(9):
+            ctx.save(); ctx.translate(540, 780); ctx.rotate(0.05 * q); ctx.scale(1, 0.72); ctx.new_sub_path(); ctx.arc(0, 0, 270 - q * 17, 0, 6.3); ctx.restore()
+            setc(ctx, OUT); ctx.set_line_width(19); ctx.stroke_preserve(); setc(ctx, (112 - q * 3, 146 - q * 4, 100)); ctx.set_line_width(12); ctx.stroke()
+        rr(ctx, 490, 560, 100, 60, 12); fs(ctx, (226, 222, 206), OUT, 4)
+    else:
+        ins_backdrop(ctx, 'desk')
+        rows = [(760, 0.952)] if m == 'gap' else [(760, 0.78)] if m == 'ngan' else [(760, 1.0)] if m == 'do' else [(640, 1.0), (900, 0.971)]
+        k = ease(t / 1.4)
+        for (yy, r) in rows:
+            x0, x1 = 150, 150 + 780 * r
+            for off in (-9, 9):
+                line(ctx, x0, yy + off, x1, yy + off, OUT, 17); line(ctx, x0, yy + off, x1, yy + off, (112, 146, 100), 11)
+            for q in range(0 if m == 'gap' else 6):
+                x = x0 + (x1 - x0) * (q + 0.5) / 6.0
+                rr(ctx, x - 26, yy - 24, 52, 48, 18); fs(ctx, (138, 172, 124), OUT, 5); line(ctx, x - 18, yy - 8, x + 18, yy + 10, (70, 96, 64), 6)
+            box(ctx, x0, yy + 56, (x1 - x0) * k, 34, (232, 200, 90), OUT, 4)
+            for q in range(int(26 * k)):
+                line(ctx, x0 + q * 30, yy + 58, x0 + q * 30, yy + (76 if q % 5 else 86), OUT, 3)
+
+
+def ins_dong_ho(ctx, t, o):
+    """Đồng hồ bấm giờ thực nghiệm, kim chạy tới popts to (giây)."""
+    ins_backdrop(ctx, 'desk')
+    v = min(1.0, t / max(0.5, o.get('run', 3.0))) * o.get('to', 8.94)
+    box(ctx, 512, 420, 56, 60, (170, 174, 178), OUT, 5); rr(ctx, 490, 390, 100, 40, 12); fs(ctx, (190, 60, 50), OUT, 5)
+    circ(ctx, 540, 770, 310, (176, 180, 184), OUT, 8); circ(ctx, 540, 770, 270, (236, 234, 224), OUT, 5)
+    for q in range(60):
+        a = q * math.pi / 30; r0 = 222 if q % 5 == 0 else 244
+        line(ctx, 540 + r0 * math.sin(a), 770 - r0 * math.cos(a), 540 + 260 * math.sin(a), 770 - 260 * math.cos(a), OUT, 8 if q % 5 == 0 else 3)
+    a1 = v / 60 * 2 * math.pi
+    ctx.move_to(540, 770); ctx.arc(540, 770, 216, -math.pi / 2, -math.pi / 2 + a1); ctx.close_path(); setc(ctx, (200, 50, 44), 0.35); ctx.fill()
+    line(ctx, 540, 770, 540 + 226 * math.sin(a1), 770 - 226 * math.cos(a1), (190, 40, 36), 10); circ(ctx, 540, 770, 17, (40, 40, 44), OUT, 3)
+    rr(ctx, 420, 850, 240, 84, 12); fs(ctx, (34, 40, 44), OUT, 5)
+
+
+def ins_so_do_nha(ctx, t, o):
+    """Mặt cắt căn nhà ba tầng trên giấy kẻ ô. mode 'leo' (mũi tên leo từ đất lên, gạch chéo), 'buoc' (chấm đỏ ở ban công), 'trong' (đường đi trong nhà từ phòng sau ra phòng trước)."""
+    ins_backdrop(ctx, 'desk'); m = o.get('mode', 'leo'); k = ease(t / 1.6)
+    ctx.save(); ctx.translate(540, 770)
+    box(ctx, -430, -400, 860, 800, (222, 222, 208), OUT, 6)
+    for q in range(1, 18):
+        line(ctx, -430 + q * 48, -398, -430 + q * 48, 398, (190, 198, 198), 2, 0.7)
+        if q < 17:
+            line(ctx, -428, -400 + q * 48, 428, -400 + q * 48, (190, 198, 198), 2, 0.7)
+    for q in range(3):
+        box(ctx, -150, 60 - q * 200 + 40, 480, 200, [(206, 200, 180), (232, 220, 180), (206, 200, 180)][q], (40, 60, 120), 7)
+    line(ctx, -430, 300, 430, 300, (40, 60, 120), 9)
+    line(ctx, 90, -100, 90, 100, (40, 60, 120), 7)
+    line(ctx, -250, 100, -150, 100, (40, 60, 120), 9); line(ctx, -246, 100, -246, 40, (40, 60, 120), 8)
+    for bx in (-110, 150):  # giường hai phòng
+        box(ctx, bx, 50, 120, 34, (150, 170, 190), (40, 60, 120), 5)
+    _day_thung(ctx, -246, 46, -244, 298, 6, lw=5, r=9)
+    red = (180, 40, 36)
+    if m == 'leo':
+        y = 290 - 230 * k
+        line(ctx, -310, 290, -310, y, red, 11); poly(ctx, [(-334, y + 6), (-310, y - 34), (-286, y + 6)], red, None)
+        if k > 0.95:
+            line(ctx, -390, 80, -180, 270, red, 16); line(ctx, -180, 80, -390, 270, red, 16)
+    elif m == 'buoc':
+        r = 26 + 10 * math.sin(t * 4); setc(ctx, red); ctx.set_line_width(10); ctx.new_sub_path(); ctx.arc(-246, 44, r + 20, 0, 6.3); ctx.stroke(); circ(ctx, -246, 44, 12, red, None)
+    elif m in ('tret', 'sau'):
+        mx, my = (130, 232) if m == 'tret' else (210, 20)
+        box(ctx, mx - 60, my + 14, 120, 30, (150, 170, 190), (40, 60, 120), 5)
+        for q in range(3):
+            circ(ctx, mx - 36 + q * 36, my + 4, 13, (170, 90, 130), (40, 60, 120), 4)
+        setc(ctx, red); ctx.set_line_width(9); ctx.save(); ctx.translate(mx, my + 12); ctx.scale(1, 0.5); ctx.new_sub_path(); ctx.arc(0, 0, 104 + 6 * math.sin(t * 4), 0, 6.3); ctx.restore(); ctx.stroke()
+    else:
+        pts = [(210, 20), (90, -10), (-60, 10), (-220, 20)]
+        n = int(30 * k)
+        for q in range(n):
+            a = q / 30 * 3; i = min(2, int(a)); f = a - i
+            if q % 2 == 0:
+                circ(ctx, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, 9, red, None)
+        if k > 0.95:
+            poly(ctx, [(-196, 0), (-236, 22), (-196, 44)], red, None)
+    ctx.restore()
+
+
+BGS.update({'nha_pho': bg_nha_pho, 'ban_cong': bg_ban_cong, 'phong_lau': bg_phong_lau, 'hanh_lang': bg_hanh_lang, 'benh_vien': bg_benh_vien,
+            'tap_hoa': bg_tap_hoa, 'song_bai': bg_song_bai})
+LIGHT_BG.update({'nha_pho': (575, 712, 'night'), 'ban_cong': (600, 200, 'night'), 'phong_lau': (560, 60, 'lamp'), 'hanh_lang': (540, 130, 'lamp'),
+                 'benh_vien': (540, 70, 'lamp'), 'tap_hoa': (860, 200, 'sun'), 'song_bai': (540, 80, 'lamp')})
+INSERTS.update({'day_du': ins_day_du, 'dong_ho': ins_dong_ho, 'so_do_nha': ins_so_do_nha})
