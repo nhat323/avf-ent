@@ -611,7 +611,7 @@ def draw_insert_text(d, sc, lt, xf):
         wtext(d, xf, 540, 430, o.get('head', 'BẢN PHOTO • GIẤY TỜ ĐẤT'), 30, (60, 30, 30), 'XB', maxw=440)
     elif prop == 'bien_ban':
         wtext(d, xf, 540, 790, o.get('word', 'BÁN NHÀ'), 92, (40, 24, 18), 'XB', maxw=560)
-    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong', 'vong_tay', 'atm', 'gang_tay', 'vi_nhan', 'so_do_vuc'):
+    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong', 'vong_tay', 'atm', 'gang_tay', 'vi_nhan', 'so_do_vuc', 'so_do_nha'):
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
     elif prop == 'cam_thu_phi':
@@ -627,6 +627,12 @@ def draw_insert_text(d, sc, lt, xf):
     elif prop == 'thung_xop':
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
+    elif prop == 'day_du':
+        for (x, y, q) in o.get('txt', []):
+            wtext(d, xf, x, y, q, 34, (246, 236, 200), 'XB', maxw=760)
+    elif prop == 'dong_ho':
+        v = min(1.0, lt / max(0.5, o.get('run', 3.0))) * o.get('to', 8.94)
+        wtext(d, xf, 540, 892, f'{v:.2f}'.replace('.', ',') + ' s', 50, (150, 230, 210), 'Mono', maxw=220)
     elif prop == 'ban_do':
         for (x, y, s) in o.get('pins', []):
             wtext(d, xf, x, y, s, 30, (30, 26, 22), 'XB', maxw=360)
