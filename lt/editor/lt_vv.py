@@ -19,6 +19,7 @@ import icon_cho
 import icon_duong
 import icon_chanh
 import icon_com
+import icon_nhom
 
 W, H = 1080, 1920
 TOP, TOP2, LOW = '#2c6a55', '#245848', '#d9a65a'
@@ -561,7 +562,7 @@ def icon(k, x, y, s, ts):
         return (f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})"><path d="M-180 -110 Q-90 -126 0 -106 Q90 -126 180 -110 L180 30 Q90 14 0 34 Q-90 14 -180 30 Z" fill="#f4ecd6" stroke="{K}" stroke-width="6"/>'
                 f'<path d="M0 -106 V34" stroke="#b8a888" stroke-width="5"/>{rows}'
                 f'<path d="M120 0 L230 -70" stroke="#6a4a2a" stroke-width="9" stroke-linecap="round"/><path d="M120 0 l-14 12" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/></g>')
-    b = icon_bep.ve(k, ts) or icon_cho.ve(k, ts) or icon_duong.ve(k, ts) or icon_chanh.ve(k, ts) or icon_com.ve(k, ts)   # 18/12: cơm độn, thóc, cối giã (tập 13); 17/12: bếp đất, giá đỗ, đậu phụ (Vợ nhặt tập 8–9); buôn bán ở chợ (tập 10)
+    b = icon_bep.ve(k, ts) or icon_cho.ve(k, ts) or icon_duong.ve(k, ts) or icon_chanh.ve(k, ts) or icon_com.ve(k, ts) or icon_nhom.ve(k, ts)   # 19/12: thẻ tre ghi công, cần tre gãy, cuốc mẻ (tập 14); 18/12: cơm độn, thóc, cối giã (tập 13); 17/12: bếp đất, giá đỗ, đậu phụ (Vợ nhặt tập 8–9); buôn bán ở chợ (tập 10)
     if b is not None: return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s)})">{b}</g>'
     if k in V.DO:
         return f'<g transform="translate({_f(x)} {_f(y)}) scale({_f(s * 1.8)}) translate(-74 170)">{V.DO[k]}</g>'
