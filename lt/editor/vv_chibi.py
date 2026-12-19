@@ -111,6 +111,9 @@ MAT = {
 DO = {
     # 17/12: cuốc vác tay (cán gỗ, lưỡi sắt ở đầu trên), mấy que củi, tàu lá chuối
     'cuoc': f'<g transform="translate(70 -168) rotate(14)"><path d="M0 60 V-250" stroke="{K}" stroke-width="18" stroke-linecap="round"/><path d="M0 60 V-250" stroke="#a0703e" stroke-width="10" stroke-linecap="round"/><path d="M-8 -262 L14 -262 L92 -214 L84 -186 L6 -232 Z" fill="#8a8e92" stroke="{K}" stroke-width="5" stroke-linejoin="round"/></g>',
+    # 19/12 (tập 15): BÚA TẠ (cán gỗ dài, đầu sắt vuông) và KÌM rèn (hai càng sắt dài kẹp miếng sắt nung đỏ)
+    'bua': f'<g transform="translate(70 -168) rotate(18)"><path d="M0 60 V-210" stroke="{K}" stroke-width="18" stroke-linecap="round"/><path d="M0 60 V-210" stroke="#b89a5a" stroke-width="10" stroke-linecap="round"/><rect x="-40" y="-262" width="80" height="58" rx="8" fill="#3a3e44" stroke="{K}" stroke-width="6"/></g>',
+    'kim': f'<g transform="translate(70 -168) rotate(-60)"><path d="M0 0 L0 -220 M10 0 L18 -220" stroke="{K}" stroke-width="9" stroke-linecap="round"/><rect x="-20" y="-260" width="50" height="40" rx="6" fill="#ff6a1a" stroke="{K}" stroke-width="5"/></g>',
     'cui': f'<g transform="translate(70 -168) rotate(-16)">' + ''.join(f'<path d="M-70 {i * 15 - 14} H74" stroke="{K}" stroke-width="18" stroke-linecap="round"/><path d="M-70 {i * 15 - 14} H74" stroke="{c}" stroke-width="10" stroke-linecap="round"/>' for i, c in enumerate(('#8a5a30', '#a0703e', '#7a4c26'))) + '</g>',
     'la': f'<g transform="translate(70 -176) rotate(-30)"><path d="M-20 10 Q60 -70 210 -30 Q110 50 -20 10 Z" fill="#62a044" stroke="{K}" stroke-width="5"/><path d="M-16 8 Q90 -20 196 -28" stroke="#3e7a32" stroke-width="4" fill="none"/></g>',
     'chai': f'<g transform="translate(76 -180) rotate(20)"><rect x="-14" y="-40" width="28" height="56" rx="10" fill="#d8e8dc" stroke="{K}" stroke-width="5"/><rect x="-7" y="-52" width="14" height="14" fill="#a06a3a" stroke="{K}" stroke-width="4"/></g>',
@@ -198,6 +201,11 @@ def figure(c, expr='normal', blink=False, talk=False, step=0.0, pose='dung', t=0
         up.append(f'<path d="M-40 -216 L-12 -220 L-10 -190 L-38 -186 Z" fill="{c.get("mau_va", "#a89878")}" stroke="{K}" stroke-width="3" stroke-dasharray="6 4"/>'
                   f'<path d="M14 -256 L36 -252 L34 -230 L12 -234 Z" fill="{c.get("mau_va2", "#6a7a82")}" stroke="{K}" stroke-width="3" stroke-dasharray="6 4"/>'
                   f'<path d="M-54 -160 l8 12 l8 -12 l9 10 l8 -10 M18 -160 l8 13 l9 -13 l8 10 l8 -10" fill="{a}" stroke="{K}" stroke-width="4" stroke-linejoin="round"/>')
+    if c.get('tapde'):   # 19/12 (tập 15): TẠP DỀ DA thợ rèn (bác Thọ) – yếm da nâu che ngực tới gối, dây đeo cổ, vết cháy xém
+        up.append(f'<path d="M-40 -250 L-46 -120 Q0 -108 46 -120 L40 -250 Q0 -240 -40 -250 Z" fill="#6a4228" stroke="{K}" stroke-width="5" stroke-linejoin="round"/>'
+                  '<path d="M-36 -250 Q0 -290 36 -250" stroke="#4a2a18" stroke-width="6" fill="none"/><circle cx="-14" cy="-196" r="6" fill="#3a2216"/><circle cx="18" cy="-160" r="5" fill="#3a2216"/>')
+    if c.get('khanvai'):   # khăn vải vắt vai trái
+        up.append(f'<path d="M-58 -266 Q-30 -282 -12 -262 L-24 -200 Q-40 -196 -50 -206 Z" fill="#efe6cf" stroke="{K}" stroke-width="5" stroke-linejoin="round"/>')
     if c.get('vet'): up.append('<path d="M-30 -236 l14 10 M-24 -244 l14 10" stroke="#8a2a20" stroke-width="5"/>')
     tay = 'sau' if pose == 'troi' else c.get('tay', 'xuoi')
     w = 20 * math.sin(wave * 2 * math.pi)
@@ -343,8 +351,11 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi'):
         o.append(sky(ts, night))
+    if base in ('xuong', 'xuong_moi', 'lo_nguoi'):   # 19/12 (lượt 10:23, Vợ nhặt tập 15): lò rèn bác Thọ (nguội) + xưởng lán tre cạnh bến (lò đỏ lửa)
+        import icon_ren
+        o.append(icon_ren.nen(base, ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
                  f'<rect x="250" y="190" width="520" height="{H0 - 190}" fill="#e8dcc4" stroke="{K}" stroke-width="6"/>'
@@ -651,7 +662,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi')
 
 
 def _bird(x, y, ts, i):
