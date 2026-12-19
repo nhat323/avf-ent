@@ -611,7 +611,7 @@ def draw_insert_text(d, sc, lt, xf):
         wtext(d, xf, 540, 430, o.get('head', 'BẢN PHOTO • GIẤY TỜ ĐẤT'), 30, (60, 30, 30), 'XB', maxw=440)
     elif prop == 'bien_ban':
         wtext(d, xf, 540, 790, o.get('word', 'BÁN NHÀ'), 92, (40, 24, 18), 'XB', maxw=560)
-    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong', 'vong_tay', 'atm', 'gang_tay', 'vi_nhan', 'so_do_vuc', 'so_do_nha'):
+    elif prop in ('o_to', 'gieng', 'ong_hut', 'bat_huong', 'vong_tay', 'atm', 'gang_tay', 'vi_nhan', 'so_do_vuc', 'so_do_nha', 'hai_bao', 'ho_nong'):
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
     elif prop == 'cam_thu_phi':
@@ -624,6 +624,8 @@ def draw_insert_text(d, sc, lt, xf):
         wtext(d, xf, 540, 450, o.get('head', 'GIẤY NHẬN NỢ'), 40, (40, 30, 30), 'XB', maxw=480)
         if o.get('sum'):
             wtext(d, xf, 540, 560, o['sum'], 46, (150, 30, 30), 'XB', maxw=500)
+    elif prop == 'tuong_trinh':
+        wtext(d, xf, 540, 428, o.get('head', 'BẢN TƯỜNG TRÌNH'), 36, (246, 240, 228), 'XB', maxw=520)
     elif prop == 'thung_xop':
         if o.get('head'):
             wtext(d, xf, 540, 430, o['head'], 30, (236, 236, 230), 'XB', maxw=560)
