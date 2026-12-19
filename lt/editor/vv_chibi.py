@@ -351,11 +351,14 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi', 'ruong'):
         o.append(sky(ts, night))
     if base in ('xuong', 'xuong_moi', 'lo_nguoi'):   # 19/12 (lượt 10:23, Vợ nhặt tập 15): lò rèn bác Thọ (nguội) + xưởng lán tre cạnh bến (lò đỏ lửa)
         import icon_ren
         o.append(icon_ren.nen(base, ts, night))
+    if base == 'ruong':   # 20/12 (lượt 00:23, Vợ nhặt tập 16): thửa ruộng khô sau gặt cạnh xóm – gốc rạ, bờ ruộng, lũy tre, nửa trái đã cày
+        import icon_cay
+        o.append(icon_cay.nen(base, ts, night))
     if base == 'cho_tinh':   # 12/12 (lượt 10:23, Vợ nhặt): CHỢ TỈNH trước cửa NHÀ KHO thóc – tường gạch vôi, mái ngói, cửa kho gỗ, biển KHO THÓC, 2 lều chợ mái rạ, đường đất
         o.append(f'<rect x="0" y="{H0}" width="{PW}" height="{PH - H0}" fill="#d6b88a" stroke="{K}" stroke-width="3"/>'
                  f'<rect x="250" y="190" width="520" height="{H0 - 190}" fill="#e8dcc4" stroke="{K}" stroke-width="6"/>'
