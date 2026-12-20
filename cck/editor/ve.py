@@ -3293,3 +3293,151 @@ BGS.update({'ray_cafe': bg_ray_cafe, 'choi': bg_choi})
 ALIAS.update({'ray_cafe_dem': ('ray_cafe', {'tod': 'dem'})})
 LIGHT_BG.update({'ray_cafe': (900, 300, 'sun'), 'choi': (540, 444, 'lamp')})
 INSERTS.update({'hai_bao': ins_hai_bao, 'ho_nong': ins_ho_nong, 'tuong_trinh': ins_tuong_trinh})
+
+
+# ---- 21/12/2026: vụ "Đám cháy giữa buổi chiều" (Phú Nhuận, TP.HCM 2020) – camera trong nhà, màn hình camera hẻm, ngoại tệ, hẻm phố
+def ins_cam_nha(ctx, t, o):
+    """Camera an ninh gắn ở góc tường cầu thang. popts state 'on' (đèn đỏ nhấp nháy) | 'off' (bị giật xuống: giá trống, dây lủng lẳng)."""
+    vgrad(ctx, -400, -400, 1880, 2700, (120, 116, 104), (54, 50, 46))
+    # góc tường + tay vịn cầu thang
+    poly(ctx, [(540, -400), (540, 1500), (1480, 1700), (1480, -400)], (98, 94, 84), None)
+    line(ctx, 540, -400, 540, 1500, (60, 56, 50), 6)
+    for q in range(6):
+        line(ctx, -400, 1020 + q * 70, 1480, 760 + q * 70, (90, 78, 64), 5, 0.6)
+    line(ctx, -400, 1180, 1480, 860, (150, 100, 66), 22)
+    ctx.save(); ctx.translate(540, 560)
+    box(ctx, -40, -260, 80, 70, (220, 220, 214), OUT, 5)  # đế bắt tường
+    st = o.get('state', 'on')
+    if st == 'on':
+        line(ctx, 0, -190, 0, -120, (200, 200, 196), 22)
+        ctx.save(); ctx.rotate(0.35)
+        rr(ctx, -150, -150, 300, 130, 40); fs(ctx, (236, 236, 232), OUT, 6)
+        circ(ctx, 130, -85, 46, (30, 32, 38), OUT, 5); circ(ctx, 130, -85, 22, (70, 90, 130), None)
+        circ(ctx, -100, -110, 10, (230, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+        ctx.restore()
+    else:
+        line(ctx, -8, -190, -8, -170, (200, 200, 196), 16)  # chân giá gãy
+        sw = 14 * math.sin(t * 1.6)
+        for dx, col in ((-14, (40, 40, 44)), (10, (180, 40, 36))):
+            ctx.move_to(dx, -190); ctx.curve_to(dx + 10, -60, dx + sw - 30, 40, dx + sw - 10, 160)
+            setc(ctx, col); ctx.set_line_width(9); ctx.stroke()
+        for k in range(3):
+            line(ctx, -40 + k * 30, 210 + k * 6, -20 + k * 34, 226, (60, 60, 64), 4)
+        if o.get('mark', True):
+            g = 0.5 + 0.5 * math.sin(t * 3)
+            setc(ctx, (246, 196, 64), 0.5 + 0.4 * g); ctx.set_line_width(8); ctx.new_sub_path(); ctx.arc(0, -190, 120, 0, 6.3); ctx.stroke()
+    ctx.restore()
+
+
+def ins_man_cam(ctx, t, o):
+    """Màn hình camera an ninh nhìn xuống con hẻm: cổng một căn nhà, bóng một người (không rõ mặt).
+    popts mode 'vao' (đi bộ vào cổng) | 'ra' (dắt/chạy xe tay ga ra khỏi cổng) | 'trong' (hẻm trống)."""
+    ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    rr(ctx, -440, -380, 880, 640, 26); fs(ctx, (26, 28, 32), OUT, 7)
+    rr(ctx, -410, -350, 820, 520, 10); fs(ctx, (70, 74, 74), None)
+    # hẻm nhìn chéo từ trên
+    poly(ctx, [(-410, 170), (-410, -350), (-60, -350), (-150, 170)], (92, 94, 92), None)   # dãy nhà trái
+    poly(ctx, [(410, 170), (410, -350), (80, -350), (170, 170)], (86, 88, 90), None)        # dãy nhà phải
+    poly(ctx, [(-150, 170), (-60, -350), (80, -350), (170, 170)], (110, 112, 110), None)  # mặt hẻm
+    for q in range(4):
+        box(ctx, -400, -320 + q * 120, 120, 80, (60, 64, 66), (50, 52, 54), 2)
+    # cổng căn nhà (bên phải)
+    box(ctx, 190, -170, 150, 280, (54, 56, 60), (200, 200, 190), 4)
+    for q in range(5):
+        line(ctx, 206 + q * 30, -160, 206 + q * 30, 100, (120, 122, 124), 4)
+    m = o.get('mode', 'vao')
+    if m == 'vao':
+        k = ease(t / 2.6)
+        px, py, s = -10 + 200 * k, 120 - 160 * k, 1.0 - 0.25 * k
+        ctx.save(); ctx.translate(px, py); ctx.scale(s, s)
+        circ(ctx, 0, -120, 22, (40, 42, 46), None)
+        rr(ctx, -26, -98, 52, 80, 14); fs(ctx, (34, 36, 40), None)
+        ph = math.sin(t * 7) * 10
+        line(ctx, -10, -20, -12 + ph, 30, (60, 70, 96), 14); line(ctx, 10, -20, 12 - ph, 30, (60, 70, 96), 14)
+        ctx.restore()
+    elif m == 'ra':
+        k = ease(t / 2.8)
+        px = 230 - 330 * k; py = 110 + 30 * k
+        motorbike(ctx, px, py, 0.42, (232, 232, 228), -1)
+        ctx.save(); ctx.translate(px - 10, py - 70)
+        circ(ctx, 0, -70, 18, (40, 42, 46), None); rr(ctx, -22, -54, 44, 60, 12); fs(ctx, (34, 36, 40), None)
+        ctx.restore()
+    yy = -350 + (t * 240) % 520
+    line(ctx, -410, yy, 410, yy, (150, 220, 200), 3, 0.25)
+    circ(ctx, 380, -324, 10, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    # dải mốc giờ (chữ do lớp ev/thẻ)
+    box(ctx, -410, 186, 820, 54, (16, 18, 22), (70, 74, 80), 3)
+    ctx.restore()
+
+
+def ins_ngoai_te(ctx, t, o):
+    """Xấp ngoại tệ (đô Mỹ xanh, đô Úc nhiều màu) + đồng hồ đeo tay trong túi vật chứng."""
+    ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.04)
+    rr(ctx, -340, -340, 680, 680, 24); fs(ctx, (200, 206, 210), OUT, 5, a=0.28)
+    box(ctx, -340, -340, 680, 58, (170, 40, 36), OUT, 4)
+    for q in range(6):
+        ctx.save(); ctx.translate(-120 + q * 6, -110 + q * 10); ctx.rotate(-0.15 + q * 0.05)
+        box(ctx, -150, -64, 300, 128, (150, 176, 140), (60, 80, 60), 4)
+        box(ctx, -120, -44, 240, 88, None, (80, 110, 80), 3); circ(ctx, 0, 0, 30, (120, 150, 112), (70, 100, 70), 3)
+        ctx.restore()
+    for q, col in enumerate(((214, 150, 70), (90, 150, 200), (200, 90, 110))):
+        ctx.save(); ctx.translate(140 + q * 14, 110 + q * 16); ctx.rotate(0.2 - q * 0.1)
+        box(ctx, -130, -56, 260, 112, col, OUT, 4); box(ctx, 40, -36, 60, 72, tuple(min(255, v + 40) for v in col), None)
+        ctx.restore()
+    # đồng hồ
+    ctx.save(); ctx.translate(-150, 190)
+    box(ctx, -26, -120, 52, 240, (60, 54, 48), OUT, 4)
+    circ(ctx, 0, 0, 62, (214, 190, 110), OUT, 5); circ(ctx, 0, 0, 46, (236, 234, 226), OUT, 3)
+    line(ctx, 0, 0, 0, -32, OUT, 5); line(ctx, 0, 0, 24, 8, OUT, 4)
+    ctx.restore()
+    ctx.restore()
+
+
+def bg_hem_pho(ctx, t, o):
+    """Hẻm nhỏ khu phố Sài Gòn ban ngày/chiều: nhà ống nhiều tầng hai bên, dây điện, cửa sắt kéo, chậu cây, xe máy đỗ.
+    opts tod ngay/chieu/dem, smoke (khói từ một căn trong hẻm – không thấy lửa), bike (xe tay ga trắng đỗ một mình), bx, people."""
+    tod = o.get('tod', 'ngay'); d = {'ngay': 1.0, 'chieu': 0.88, 'dem': 0.5}[tod]
+    c = lambda q: tuple(v * d for v in q)
+    sky = {'ngay': (170, 186, 196), 'chieu': (186, 150, 118), 'dem': (24, 30, 44)}[tod]
+    vgrad(ctx, -400, -400, 1880, 1000, tuple(v * 0.7 for v in sky), sky)
+    rnd = random.Random(8)
+    for side, x0, x1 in ((0, -200, 400), (1, 680, 1300)):
+        x = x0
+        while x < x1:
+            w = rnd.choice([150, 170, 190]); top = rnd.choice([80, 140, 200, 260])
+            col = rnd.choice([(196, 186, 160), (170, 176, 170), (200, 170, 140), (160, 170, 186)])
+            box(ctx, x, top, w, WALL - top, c(col), OUT, 4)
+            for fy in range(top + 40, WALL - 240, 150):
+                box(ctx, x + 26, fy, w - 52, 80, (230, 196, 120) if (tod == 'dem' and rnd.random() < 0.4) else c((80, 96, 110)), OUT, 3)
+                line(ctx, x + 16, fy + 96, x + w - 16, fy + 96, c((150, 152, 156)), 6)
+            box(ctx, x + 18, WALL - 210, w - 36, 210, c((86, 90, 96)), OUT, 4)
+            for k in range(7):
+                line(ctx, x + 22, WALL - 196 + k * 27, x + w - 22, WALL - 196 + k * 27, c((56, 60, 66)), 3)
+            x += w
+    # mặt hẻm thu xa
+    poly(ctx, [(400, WALL), (520, 420), (560, 420), (680, WALL)], c((150, 146, 136)), None)
+    for q in range(5):  # dây điện
+        ctx.move_to(-200, 120 + q * 22); ctx.curve_to(300, 220 + q * 20, 700, 200 + q * 16, 1300, 110 + q * 24)
+        setc(ctx, (30, 30, 32)); ctx.set_line_width(3); ctx.stroke()
+    if o.get('smoke'):
+        for q in range(10):
+            k = ((t * 0.14 + q / 10.0) % 1.0)
+            setc(ctx, (70, 70, 74), 0.34 * (1 - k)); ctx.new_sub_path()
+            ctx.arc(860 + 50 * math.sin(q * 2 + t * 0.5) - k * 120, 300 - k * 380, 50 + 110 * k, 0, 6.3); ctx.fill()
+    vgrad(ctx, -400, WALL, 1880, 960, c((120, 118, 112)), (26, 26, 26))
+    box(ctx, -400, WALL, 1880, 26, c((160, 156, 148)), OUT, 3)
+    for px in (90, 1000):
+        plant(ctx, px, WALL + 20, 0.7)
+    if o.get('bike'):
+        motorbike(ctx, o.get('bx', 700), WALL + 150, 0.78, (232, 232, 228), -1)
+    elif o.get('bikes', True):
+        motorbike(ctx, 120, WALL + 150, 0.6, (60, 70, 90)); motorbike(ctx, 980, WALL + 160, 0.6, (90, 60, 60), -1)
+    if o.get('tape'):
+        _tape(ctx, 1000)
+
+
+BGS.update({'hem_pho': bg_hem_pho})
+LIGHT_BG.update({'hem_pho': (860, 100, 'sun')})
+INSERTS.update({'cam_nha': ins_cam_nha, 'man_cam': ins_man_cam, 'ngoai_te': ins_ngoai_te})
