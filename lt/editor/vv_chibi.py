@@ -351,11 +351,14 @@ def bg(name, ts=0.0):
     o = []
     night = name.endswith('_dem')
     base = name[:-4] if night else name
-    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi', 'ruong'):
+    if base in ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi', 'ruong', 'ben'):
         o.append(sky(ts, night))
     if base in ('xuong', 'xuong_moi', 'lo_nguoi'):   # 19/12 (lượt 10:23, Vợ nhặt tập 15): lò rèn bác Thọ (nguội) + xưởng lán tre cạnh bến (lò đỏ lửa)
         import icon_ren
         o.append(icon_ren.nen(base, ts, night))
+    if base == 'ben':   # 21/12 (lượt 00:23, Vợ nhặt tập 18): bến sông khúc gốc gạo – mặt sông rộng, cây gạo, lán xưởng bên phải (guồng là icon)
+        import icon_guong
+        o.append(icon_guong.nen(base, ts, night))
     if base == 'ruong':   # 20/12 (lượt 00:23, Vợ nhặt tập 16): thửa ruộng khô sau gặt cạnh xóm – gốc rạ, bờ ruộng, lũy tre, nửa trái đã cày
         import icon_cay
         o.append(icon_cay.nen(base, ts, night))
@@ -665,7 +668,7 @@ def bg(name, ts=0.0):
     return ''.join(o)
 
 
-OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi')
+OUTDOOR = ('lang', 'dinh', 'dong', 'ngo', 'mo', 'cong_giau', 'san', 'song', 'ao', 'leu', 'cho_tinh', 'xom', 'de', 'doi', 'doc', 'cong_chanh', 'xuong', 'xuong_moi', 'lo_nguoi', 'ben')
 
 
 def _bird(x, y, ts, i):
