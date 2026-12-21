@@ -31,6 +31,15 @@ def world_pos(M, sh, c, ts, dk):
     return x, y, moving, step, dirx
 
 
+def sp_b3d_den(sh):
+    b3 = sh.get('b3') or {}
+    if not b3.get('den'): return None
+    return b3['den'] if isinstance(b3['den'], (list, tuple)) else DEN_MAC_DINH
+
+
+DEN_MAC_DINH = (-.1, 4.6, 1.55)   # bóng đèn treo trong xưởng (lang1945.xuong_ren(-.5, 4.2))
+
+
 def chars(M, sh, ts, dk, spc, cam, W, H):
     items = []
     for j, c in enumerate(sh.get('cast', [])):
@@ -78,8 +87,19 @@ def chars(M, sh, ts, dk, spc, cam, W, H):
             ty = sy + (hy - 515) * sp
             if ty > 30: tag = V.tag(esc(cfg['tag']), sx, ty, 1.0 if W > H else 1.15)
         items.append((depth, ''.join(o), tag))
+    glow = ''
+    den = sp_b3d_den(sh)
+    if den:   # 21/12: bóng đèn sáng – quầng vàng 2D đặt đúng chỗ bóng đèn 3D (Workbench không phát sáng được)
+        g = cam3d.project(cam, den, W, H)
+        if g:
+            r = max(30.0, cam3d.project(cam, (den[0] + .9, den[1], den[2]), W, H)[0] - g[0]) if cam3d.project(cam, (den[0] + .9, den[1], den[2]), W, H) else 60
+            fl = 1 + .06 * math.sin(ts * 9)
+            glow = (f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".25" stop-color="#ffe680" stop-opacity=".85"/>'
+                    f'<stop offset="1" stop-color="#ffd040" stop-opacity="0"/></radialGradient></defs>'
+                    f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * 1.6 * fl)}" fill="url(#gl)"/>'
+                    f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * .16)}" fill="#fffef2"/>')
     items.sort(key=lambda it: -it[0])   # xa vẽ trước
-    return ''.join(i[1] for i in items), ''.join(i[2] for i in items)
+    return glow + ''.join(i[1] for i in items), ''.join(i[2] for i in items)
 
 
 def sub_svg(M, txt, W, H):

@@ -237,8 +237,7 @@ def xuong_ren(x, y, w=9.0, d=5.0, h=2.6):
     cyl(.01, 1.0, (x + .4, y + .4, h - .5), DEN, v=4)
     off = ball(.13, (x + .4, y + .4, h - 1.05), (.75, .75, .72), grp='den_tat')
     on = ball(.13, (x + .4, y + .4, h - 1.05), VANG, grp='den_sang')
-    glow = ball(.45, (x + .4, y + .4, h - 1.05), (1.0, .96, .7), grp='den_sang')
-    BULBS.append(glow)
+    BULBS.append(on)
 
 
 def torus_(R, r, loc, rgb, rot=(0, 0, 0), grp=None):
@@ -247,21 +246,23 @@ def torus_(R, r, loc, rgb, rot=(0, 0, 0), grp=None):
 
 
 def guong_nuoc(x, y, r=1.6):
-    """con lạch + guồng nước tre quay (truyền lực cho máy)"""
-    box((2.4, 30, .04), (x, y + 6, .02), NUOC)
-    for sx in (-1.35, 1.35): box((.3, 30, .2), (x + sx, y + 6, .06), DAT2)
+    """con lạch chảy NGANG (theo trục x) sau xưởng + guồng nước tre quay mặt về máy (trục quay theo y)"""
+    box((34, 2.4, .04), (x + 15, y, .02), NUOC)
+    for sy in (-1.35, 1.35): box((34, .3, .2), (x + 15, y + sy, .06), DAT2)
     bpy.ops.object.empty_add(location=(x, y, r + .1)); hub = bpy.context.object
-    kids = [cyl(.12, 1.1, (x, y, r + .1), GO2, rot=(0, 1.5708, 0), v=10)]
+    kids = [cyl(.12, 1.1, (x, y, r + .1), GO2, rot=(1.5708, 0, 0), v=10)]
     for k in range(12):
         a = k * math.pi / 6
-        kids.append(box((.06, .06, r * 2), (x, y, r + .1), TRE, rot=(a, 0, 0)))
-        kids.append(box((.9, .06, .35), (x, y + r * math.sin(a), r + .1 + r * math.cos(a)), TRE, rot=(a, 0, 0)))
+        kids.append(box((.06, .06, r * 2), (x, y, r + .1), TRE, rot=(0, a, 0)))
+        kids.append(box((.35, .9, .06), (x + r * math.sin(a), y, r + .1 + r * math.cos(a)), TRE, rot=(0, a, 0)))
+    kids.append(torus_(r, .05, (x, y, r + .1), TRE, rot=(1.5708, 0, 0)))
     bpy.context.view_layer.update()
     for o in kids:
         o.parent = hub; o.matrix_parent_inverse = hub.matrix_world.inverted()
-    for sx in (-.6, .6):
-        cyl(.1, r + .4, (x + sx, y, (r + .4) / 2), GO, v=8)
-    box((3.2, .12, .12), (x - 1.9, y, r + .1), GO2)                       # trục truyền sang xưởng
+    for sy in (-.6, .6):
+        cyl(.1, r + .4, (x, y + sy, (r + .4) / 2), GO, v=8)
+    box((.12, .12, .12), (x, y - .75, r + .1), GO2)
+    box((x - 4.5 if x > 4.5 else 1.0, .12, .12), ((x + 4.5) / 2, y - .75, r + .1), GO2)   # trục truyền lực sang xưởng
     WHEELS.append(hub)
 
 
@@ -276,8 +277,8 @@ def nha_nho(x, y, rot=0.0, seed=0):
 
 def build_extra(name, B):
     if name == 'xuong':
-        xuong_ren(0, 4.2)
-        guong_nuoc(8.0, 3.0)
+        xuong_ren(-.5, 4.2)
+        guong_nuoc(7.6, 5.4)
         bui_tre(-8.5, 4, seed=41); bui_tre(-10, 9, seed=42); cay(-6, 11, seed=43); cay(5, 12, seed=44)
         dong_rom(-6.2, 1.2)
         for i in range(5): cyl(.04, .9, (-4.5 + i * .25, -1.8, .45), TRE, rot=(.3, 0, 0), v=6)   # bó tre dựa
@@ -294,9 +295,9 @@ def build_extra(name, B):
 
 def animate_extra(tt, b3):
     for hub in WHEELS:
-        hub.rotation_euler[0] = -tt * .9
+        hub.rotation_euler[1] = tt * .9
     on = bool(b3.get('den'))
     for g, want in (('den_tat', not on), ('den_sang', on)):
         for o in GROUPS.get(g, []): o.hide_render = not want
     for o in BULBS:
-        sc = 1 + .08 * math.sin(tt * 9); o.scale = (sc, sc, sc)
+        sc = 1 + .05 * math.sin(tt * 9); o.scale = (sc, sc, sc)
