@@ -1,0 +1,67 @@
+name: seek-thu
+# Thử dựng cảnh bằng seek2mp4 (trang HTML có window.seek(t)) – thư mục seek/. Claude dispatch {job_id, ref_url}.
+# Kết quả: release ent-seek-<job_id> chứa out.mp4 (cảnh mới + tiếng gốc), sosanh.mp4 (cũ | mới), qc.jpg, do.txt (thời gian dựng).
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "ma job (vd thu1)"
+        required: true
+      ref_url:
+        description: "link video cu de lay tieng + so sanh"
+        required: true
+      subframes:
+        description: "so khung con lam nhoe chuyen dong"
+        required: false
+        default: "8"
+
+permissions:
+  contents: write
+
+jobs:
+  dung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cai cong cu
+        run: |
+          T0=$(date +%s)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libnss3 libgtk-3-0t64 libgbm1 libasound2t64 libxkbcommon0 libdrm2 >/dev/null
+          mkdir -p seek/fonts out
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro
+          for f in BeVietnamPro-Bold BeVietnamPro-ExtraBold BeVietnamPro-SemiBold; do curl -sfL -o seek/fonts/$f.ttf "$G/$f.ttf"; done
+          npm install -g seek2mp4 >/dev/null 2>&1
+          seek2mp4 --version || true
+          xvfb-run -a seek2mp4 setup --json || true
+          echo "cai_dat_giay=$(( $(date +%s) - T0 ))" >> out/do.txt
+          nproc >> out/do.txt
+      - name: Dung bang seek2mp4
+        env:
+          SF: ${{ github.event.inputs.subframes }}
+        run: |
+          T0=$(date +%s.%N)
+          xvfb-run -a seek2mp4 render seek/canh_cck.html -o out/raw.mp4 --width 1080 --height 1920 --fps 30 --duration 9.5 --subframes "${SF:-8}" --preset quality --stats 2>&1 | tee out/render.log
+          T1=$(date +%s.%N)
+          echo "dung_giay=$(echo "$T1 - $T0" | bc)" >> out/do.txt
+          echo "subframes=${SF:-8}" >> out/do.txt
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,pix_fmt,color_space -of compact out/raw.mp4 >> out/do.txt
+      - name: Ghep tieng goc + so sanh + qc
+        run: |
+          jq -r '.inputs.ref_url' "$GITHUB_EVENT_PATH" > ref.txt
+          curl -sfL -o ref.mp4 "$(cat ref.txt)"
+          ffmpeg -v error -y -i out/raw.mp4 -t 9.5 -i ref.mp4 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest out/out.mp4
+          ffmpeg -v error -y -t 9.5 -i ref.mp4 -i out/raw.mp4 -filter_complex "[0:v]scale=540:960,setsar=1,drawtext=text='CU':x=20:y=20:fontsize=40:fontcolor=white:box=1:boxcolor=black@0.6[a];[1:v]scale=540:960,setsar=1,drawtext=text='MOI seek2mp4':x=20:y=20:fontsize=40:fontcolor=yellow:box=1:boxcolor=black@0.6[b];[a][b]hstack=2[v]" -map "[v]" -map 0:a -c:v libx264 -crf 20 -preset veryfast -c:a aac -shortest out/sosanh.mp4
+          ffmpeg -v error -y -i out/raw.mp4 -vf "fps=1,scale=270:-1,tile=5x2" -frames:v 1 out/qc.jpg
+          cat out/do.txt
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          gh release delete "ent-seek-$JOB" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ent-seek-$JOB" out/out.mp4 out/sosanh.mp4 out/qc.jpg out/do.txt out/render.log --title "ent-seek-$JOB" --notes "thu seek2mp4 $JOB"
