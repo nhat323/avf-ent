@@ -19,6 +19,22 @@ XL, DO_ = '#2e7a3a', '#a83a2a'
 K = lambda hd, kt, nvp='không', mt='theo nền', am='': dict(hd=hd, kt=kt, nvp=nvp, mt=mt, am=am)
 G = lambda k, s=1.3, **kw: I(k, 470, 650, s, **kw)   # guồng đặt giữa sông trên nền 'ben'
 CAST['mo'] = dict(tag='ÔNG MÕ', toc='khan', mat='ria', ao='#3a3a4a', quan='#cfc4ac')   # Series Bible mục 5: ông mõ giữ đình, đánh trống
+TENTAP = 'Người địa chủ xuất hiện'
+KIEM = ['Nối móc câu tập 18: sáng ngày 42, võng điều đỏ, 2 gia nhân, quản Tuất theo sau; Chánh Hợi lần đầu tự xuống bến, gõ gậy hỏi «cái xưởng này, mày bán bao nhiêu».',
+        'Giữ dữ kiện cũ: guồng tre trên 2 cột lim 7 khấc (ông lão cho), phên do thị + mẹ bé Tí đan, kè cọc cả xóm đóng, 10 thúng/ngày đêm, giá xay nửa bơ gạo/thúng; câu quen của bà cụ Tứ «ai giàu ba họ, ai khó ba đời»; Chánh Hợi là địa chủ kiêm chánh tổng.',
+        'Nhân vật hư cấu: Chánh Hợi, quản Tuất, gia nhân, ông mõ (có trong Series Bible mục 5), lý trưởng (chỉ nhắc tên chức, không xuất hiện). Không dùng tên người thật.',
+        'Không có mốc lịch sử thật trong tập; hương ước, biên lai thuế bến, lĩnh canh là thiết chế làng xã chung, kể phóng tác. Không bạo lực: Tràng giữ Lù lại, không đánh nhau.',
+        'Thứ đã vẽ thêm: lt/editor/icon_dinh.py (bac_dong, giay_canh, hom_moi, ong_bien_lai, ghep_trang, den_tat, ve_den); cast mới «mo» (ông mõ) khai báo trong kịch bản tập 19. Nền dùng lại: ben, ben_dem, xuong_dem, xom, ngo, dinh, dinh_lang, giay.',
+        'Móc câu tập 20 «Thử nghiệm ánh sáng»: Chánh Hợi cấm bán dầu cho xóm ngụ cư → đèn lán tắt tối ngày 44, đêm phải dừng máy (10 → 5 thúng); Tràng vẽ guồng quay nam châm trong cuộn dây đồng nối ra bóng đèn.']
+SO = ('Ngày 42–44. Chánh Hợi trả 50 đồng bạc (quản Tuất xếp 5 chồng lên mặt thúng) mua cả guồng lẫn máy, Tràng về làm quản xưởng 2 thúng gạo/tháng, giá xay do ông Chánh định 1 bơ rưỡi/thúng (gấp 3). '
+      'Tràng từ chối: cột lim của ông lão, phên thị + mẹ bé Tí đan, cọc kè cả xóm đóng, xưởng không của riêng ai; bà cụ Tứ lẩm bẩm «ai giàu ba họ, ai khó ba đời». '
+      'Quản Tuất giơ giấy lĩnh canh bãi bồi có triện lý trưởng: hạn 3 ngày dỡ lán hoặc nộp 5 thúng gạo/tháng tiền tô; Lù cầm vồ, Tràng giữ lại; võng đi để lại 3 lỗ gậy trên cát. '
+      'Tối 42 họp ở lán: thị tính nộp tô thì giá xay lên; ông lái đò chèo bến 40 năm, bến là đất công làng cho đò đậu; ông lão: bãi mùa lũ ngập trắng, đất công phải ghi trong hương ước. '
+      'Sáng 43 Tràng dìu ông lão lên đình, ông mõ giữ chìa khóa sợ mất việc vẫn mở; hòm hương ước mối xông mất nửa dưới trang (chỗ ghi ai được dùng bến); ông lão học chữ nho hồi nhỏ, đọc được nửa trên: bến sông là của chung dân làng. '
+      'Chiều 43 ông lái đò rút từ ống tre giắt mạn thuyền xấp biên lai thuế bến đủ 11 năm, tờ nào cũng ghi «đất công làng»; khớp nửa trang hương ước; thị: giấy ông Chánh ký tháng này, biên lai làng thu 11 năm. '
+      'Sáng 44 ông mõ đánh 3 hồi trống họp làng ở sân đình; Tràng đọc to hương ước + biên lai; bà hàng xóm: bến là chỗ cả làng giặt giũ gánh nước từ đời mẹ bà; người xóm trên, bác Thọ, mấy bà gánh bùn, gia nhân đi xay thuê đứng sau Tràng; quản Tuất ghé tai, Chánh Hợi gấp giấy: «đất bãi thì để làng giữ». '
+      'Bà cụ Tứ: đời mẹ chưa thấy ai cãi được nhà Chánh trước sân đình. Chánh Hợi bước khỏi thềm, cấm mọi hàng bán dầu cho xóm ngụ cư. '
+      'Kết: tối 44 đèn dầu cuối cùng trong lán tắt, Lù vấp vãi nửa thúng thóc, thị: không đèn đêm phải dừng máy, 10 thúng còn 5; guồng vẫn quay trong đêm; Tràng vẽ lên phên guồng quay nam châm trong cuộn dây đồng nối ra bóng đèn: «sông đã quay được cối thì cũng quay ra được ánh sáng» (tập 20).')
 TEN = ['Mở đầu (bến gốc gạo, sáng ngày 42)', 'Năm mươi đồng bạc (bến, sáng ngày 42)', 'Lời từ chối (bến, sáng ngày 42)', 'Tờ giấy lĩnh canh (bến, sáng ngày 42)',
        'Đêm họp trong lán (xưởng, tối ngày 42)', 'Hòm hương ước (đường làng, đình, sáng ngày 43)', 'Xấp biên lai thuế bến (bến, chiều ngày 43)', 'Sân đình (sáng ngày 44)',
        'Cái giá của lời từ chối (sân đình, trưa ngày 44)', 'Đêm không dầu (xưởng, bến, tối ngày 44)']
