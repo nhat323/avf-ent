@@ -968,7 +968,9 @@ def render_png(fi):
         while j > 0 and not os.path.exists(fn): j -= 1; fn = os.path.join(B3, f'f_{j:05d}.jpg')
         top = Image.open(io.BytesIO(png)).convert('RGBA')
         if os.path.exists(fn):
-            bg = Image.open(fn).convert('RGB').resize((W, H), Image.BILINEAR).convert('RGBA')
+            from PIL import ImageEnhance
+            bg = Image.open(fn).convert('RGB').resize((W, H), Image.BILINEAR)
+            bg = ImageEnhance.Brightness(ImageEnhance.Color(bg).enhance(1.35)).enhance(1.06).convert('RGBA')   # 21/12: nen tuoi, hop tong chibi
             bg.alpha_composite(top); top = bg
         b = io.BytesIO(); top.convert('RGB').save(b, 'PNG', compress_level=1); png = b.getvalue()
     return png

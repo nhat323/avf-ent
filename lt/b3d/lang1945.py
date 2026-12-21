@@ -152,8 +152,7 @@ def build(name, B):
         cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
     for i in range(40):                                                 # đá sỏi
         ball(rnd.uniform(.05, .12), (rnd.uniform(-8, 8), rnd.uniform(-3, 5), .02), DA, scale=(1.3, 1, .5), smooth=False)
-    for i in range(7):                                                  # mây
-        ball(3, (-45 + i * 15, 70 + (i % 2) * 10, 18 + (i % 3) * 4), (.98, .98, 1.0), scale=(2.4, 1, .7))
+
     # nền xa: ruộng + luỹ tre làng + núi mờ
     box((90, 30, .02), (0, 34, .01), (.55, .62, .32))
     for i in range(14):
@@ -198,4 +197,4 @@ def animate(tt, sh):
         if not show: continue
         q = (tt * .35 + i / len(SMOKE)) % 1.0
         o.location = (bx + .12 * math.sin(i * 1.7 + tt) + q * .5, by + .08 * math.cos(i + tt), .9 + q * (2.6 if many else 1.5))
-        sc = (.6 + q * 2.2) * (1.6 if many else 1.0); o.scale = (sc, sc, sc)
+        sc = (.5 + q * 1.5) * (1.4 if many else 1.0); o.scale = (sc, sc * .9, sc * .8)
