@@ -1,3 +1,52 @@
-{"ngay":"2026-12-21","gio_dang":"14:07",
- "crow4":{"kenh":"CrowConcept 4.0","ho_so":"avf_mnmb","truong_phai":"Elliott+Fibo","huong":"buy","entry":[3652,3655],"sl":3642,"tp":[3688,3703],"post_url":"https://www.tiktok.com/@crowconccept4.0/video/7721650115005533461","nen_cuoi":"21/12 14:00"},
- "crow5":{"kenh":"CrowConcept 5.0","ho_so":"forex1","truong_phai":"SMC+Liquidity","huong":"sell","entry":[3666,3670],"sl":3679,"tp":[3644,3629],"post_url":"https://www.tiktok.com/@nhateliot94/video/7721650154197060884","nen_cuoi":"21/12 14:00"}}
+{
+ "ngay": "2026-12-21",
+ "gio_dang": "14:07",
+ "crow4": {
+  "kenh": "CrowConcept 4.0",
+  "ho_so": "avf_mnmb",
+  "truong_phai": "Elliott+Fibo",
+  "huong": "buy",
+  "entry": [
+   3652,
+   3655
+  ],
+  "sl": 3642,
+  "tp": [
+   3688,
+   3703
+  ],
+  "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721650115005533461",
+  "nen_cuoi": "21/12 14:00",
+  "anh_before": [
+   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1400.jpg",
+   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_2_1400.jpg"
+  ],
+  "gio_dang": "21/12 14:07",
+  "trang_thai": "mo",
+  "da_dang_after": null
+ },
+ "crow5": {
+  "kenh": "CrowConcept 5.0",
+  "ho_so": "forex1",
+  "truong_phai": "SMC+Liquidity",
+  "huong": "sell",
+  "entry": [
+   3666,
+   3670
+  ],
+  "sl": 3679,
+  "tp": [
+   3644,
+   3629
+  ],
+  "post_url": "https://www.tiktok.com/@nhateliot94/video/7721650154197060884",
+  "nen_cuoi": "21/12 14:00",
+  "anh_before": [
+   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_1_1400.jpg",
+   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_2_1400.jpg"
+  ],
+  "gio_dang": "21/12 14:07",
+  "trang_thai": "mo",
+  "da_dang_after": null
+ }
+}
