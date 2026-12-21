@@ -165,7 +165,7 @@ P1S = [
  ]),
  ('buon', [
   ('Khoảng một tuần sau, ông Ri qua đời vì bỏng quá nặng.', S(BV, 'MỘT TUẦN SAU', [], [], 'wide', [DAN(380, 'sad'), PN(700, 'sad', face=-1)])),
-  ('Vụ án được khởi tố về hai tội: giết người, và hủy hoại tài sản.', I('ho_so', 'GIẾT NGƯỜI • HỦY HOẠI TÀI SẢN', head='KHỞI TỐ', stamp=True)),
+  ('Vụ án được khởi tố về hai tội: giết người, và hủy hoại tài sản.', I('ho_so', 'GIẾT NGƯỜI • HỦY HOẠI TÀI SẢN', head='KHỞI TỐ', stamp='KHỞI TỐ')),
   ('Từ đây, cái chết của ông Ri không còn là hậu quả của một vụ cướp, mà nằm ở trung tâm một vụ án giết người.', S(QL, 'KHỞI TỐ', R('GIẾT NGƯỜI'), [CB(540, 'look')], 'mid:540', [], tod='dem', car='khung')),
   ('Một ban chuyên án được lập, trưởng ban là một lãnh đạo Tổng cục Cảnh sát.', S(OFF, 'BAN CHUYÊN ÁN', [], [DT(330, 'talk'), CB(620, 'nod')], 'wide', [P('canbo', x=860, act='write', face=-1, s=0.85)])),
   ('Mũi thứ nhất lấy lời khai những người bị nạn đang điều trị ở Thành phố Hồ Chí Minh.', S(BV, 'MŨI 1', 'LỜI KHAI NGƯỜI BỊ NẠN', [DT(420, 'write'), CB(760, 'walk', from_=1000)])),
