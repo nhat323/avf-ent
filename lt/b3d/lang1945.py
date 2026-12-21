@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -159,6 +159,7 @@ def build(name, B):
         bui_tre(-26 + i * 4.2, 22 + (i % 3), n=5, hmax=8, seed=10 + i)
     for i in range(5):
         ball(12, (-40 + i * 20, 80, -2), (.56, .66, .70), scale=(1.6, 1, .5), smooth=True)
+    if build_extra(name, B): return
     if name == 'san_tran':
         nha_tranh(-.5, 6.4)
         bui_tre(-8.5, 3.5, seed=3); bui_tre(-10.5, 8, seed=4); cay(7.5, 9.0, seed=5); cay(-12, 12, seed=6)
@@ -183,6 +184,7 @@ def animate(tt, sh):
     for o, base, ph in SWAY:
         o.location.x = base.x + .05 * math.sin(tt * 1.3 + ph); o.location.y = base.y + .03 * math.cos(tt * 1.1 + ph)
     b3 = (sh or {}).get('b3', {})
+    animate_extra(tt, b3)
     st = b3.get('bep', 'ba_hon')
     if _state.get('bep') != st:
         on = {'ba_hon': ('ba_hon',), 'dap': ('ba_hon', 'dap'), 'xong': ('xong',), 'khoi': ('xong', 'khoi')}.get(st, ())
@@ -198,3 +200,103 @@ def animate(tt, sh):
         q = (tt * .35 + i / len(SMOKE)) % 1.0
         o.location = (bx + .12 * math.sin(i * 1.7 + tt) + q * .5, by + .08 * math.cos(i + tt), .9 + q * (2.6 if many else 1.5))
         sc = (.5 + q * 1.5) * (1.4 if many else 1.0); o.scale = (sc, sc * .9, sc * .8)
+
+
+GACH = (.66, .34, .24); SAT = (.28, .28, .30); DONG = (.80, .52, .24); VANG = (1.0, .92, .55)
+WHEELS, BULBS = [], []
+
+
+def xuong_ren(x, y, w=9.0, d=5.0, h=2.6):
+    """xưởng mái tranh hở mặt trước: cột tre, lò rèn, đe, bàn thợ, cuộn dây đồng, bóng đèn treo (b3 den=1 thì sáng)"""
+    for px in (x - w / 2, x - w / 6, x + w / 6, x + w / 2):
+        for py in (y - d / 2, y + d / 2):
+            cyl(.11, h, (px, py, h / 2), GO, v=10)
+    s = math.atan2(1.2, d / 2 + .6); L = math.hypot(1.2, d / 2 + .6)
+    for sg in (-1, 1):
+        box((w + 1.2, L + .2, .28), (x, y + sg * (d / 2 + .6) / 2, h + .6), TRANH, rot=(-sg * s, 0, 0), bevel=.06)
+    box((w + 1.0, .26, .24), (x, y, h + 1.2), TRANH2, bevel=.06)
+    box((w, .15, h), (x, y + d / 2, h / 2), TUONG)                          # vách sau
+    box((w, d, .06), (x, y, .03), (.55, .45, .32))                         # nền xưởng
+    # lò rèn gạch + ống khói + than đỏ
+    box((1.3, 1.1, .9), (x - 3.0, y + 1.4, .45), GACH, bevel=.05)
+    box((.9, .7, .12), (x - 3.0, y + 1.3, .92), (.95, .36, .12))
+    cyl(.22, 3.2, (x - 3.0, y + 1.75, 2.4), GACH, v=12)
+    # đe sắt trên gốc gỗ
+    cyl(.28, .55, (x - 1.4, y + .2, .28), GO2, v=12)
+    box((.7, .26, .22), (x - 1.4, y + .2, .66), SAT, bevel=.03)
+    cone(.12, .02, .3, (x - .95, y + .2, .66), SAT, rot=(0, 1.57, 0), v=8)
+    # bàn thợ + dụng cụ + cuộn dây đồng + nam châm
+    box((2.6, .9, .08), (x + 1.6, y + 1.6, .9), GO, bevel=.02)
+    for dx in (-1.2, 1.2):
+        for dy in (-.35, .35): box((.08, .08, .9), (x + 1.6 + dx, y + 1.6 + dy, .45), GO2)
+    for k in range(3):
+        torus_(.16, .05, (x + .8 + k * .45, y + 1.5, 1.0), DONG)
+    box((.3, .14, .12), (x + 2.3, y + 1.5, 1.0), (.75, .15, .12))           # nam châm đỏ
+    box((.5, .35, .3), (x + 2.8, y + 1.6, 1.09), (.22, .22, .24), bevel=.02) # hộp pin
+    # bóng đèn treo giữa xưởng (tắt: xám; sáng: vàng + quầng)
+    cyl(.01, 1.0, (x + .4, y + .4, h - .5), DEN, v=4)
+    off = ball(.13, (x + .4, y + .4, h - 1.05), (.75, .75, .72), grp='den_tat')
+    on = ball(.13, (x + .4, y + .4, h - 1.05), VANG, grp='den_sang')
+    glow = ball(.45, (x + .4, y + .4, h - 1.05), (1.0, .96, .7), grp='den_sang')
+    BULBS.append(glow)
+
+
+def torus_(R, r, loc, rgb, rot=(0, 0, 0), grp=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot, major_segments=20, minor_segments=6)
+    return _fin(bpy.context.object, rgb, grp)
+
+
+def guong_nuoc(x, y, r=1.6):
+    """con lạch + guồng nước tre quay (truyền lực cho máy)"""
+    box((2.4, 30, .04), (x, y + 6, .02), NUOC)
+    for sx in (-1.35, 1.35): box((.3, 30, .2), (x + sx, y + 6, .06), DAT2)
+    bpy.ops.object.empty_add(location=(x, y, r + .1)); hub = bpy.context.object
+    kids = [cyl(.12, 1.1, (x, y, r + .1), GO2, rot=(0, 1.5708, 0), v=10)]
+    for k in range(12):
+        a = k * math.pi / 6
+        kids.append(box((.06, .06, r * 2), (x, y, r + .1), TRE, rot=(a, 0, 0)))
+        kids.append(box((.9, .06, .35), (x, y + r * math.sin(a), r + .1 + r * math.cos(a)), TRE, rot=(a, 0, 0)))
+    bpy.context.view_layer.update()
+    for o in kids:
+        o.parent = hub; o.matrix_parent_inverse = hub.matrix_world.inverted()
+    for sx in (-.6, .6):
+        cyl(.1, r + .4, (x + sx, y, (r + .4) / 2), GO, v=8)
+    box((3.2, .12, .12), (x - 1.9, y, r + .1), GO2)                       # trục truyền sang xưởng
+    WHEELS.append(hub)
+
+
+def nha_nho(x, y, rot=0.0, seed=0):
+    """nhà tranh nhỏ hai bên đường làng"""
+    w, d, h = 4.2, 3.0, 1.9
+    box((w, d, h), (x, y, h / 2), TUONG, rot=(0, 0, rot))
+    box((1.0, .1, 1.5), (x - .6 * math.cos(rot), y - d / 2 - .02, .75), DEN, rot=(0, 0, rot))
+    box((w + .9, d + 1.4, .3), (x, y, h + .5), TRANH, rot=(0, 0, rot), bevel=.12)
+    box((w + .4, d + .8, .5), (x, y, h + .85), TRANH2, rot=(0, 0, rot), bevel=.15)
+
+
+def build_extra(name, B):
+    if name == 'xuong':
+        xuong_ren(0, 4.2)
+        guong_nuoc(8.0, 3.0)
+        bui_tre(-8.5, 4, seed=41); bui_tre(-10, 9, seed=42); cay(-6, 11, seed=43); cay(5, 12, seed=44)
+        dong_rom(-6.2, 1.2)
+        for i in range(5): cyl(.04, .9, (-4.5 + i * .25, -1.8, .45), TRE, rot=(.3, 0, 0), v=6)   # bó tre dựa
+        return True
+    if name == 'duong_lang':
+        box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
+        for i in range(5):
+            nha_nho(-6.5, 2 + i * 8, seed=i); nha_nho(6.5, 6 + i * 8, seed=10 + i)
+            bui_tre(-11, 6 + i * 8, seed=50 + i); bui_tre(11, 2 + i * 8, seed=60 + i)
+        cay(-3.2, -2, seed=70); dong_rom(3.6, 1.5)
+        return True
+    return False
+
+
+def animate_extra(tt, b3):
+    for hub in WHEELS:
+        hub.rotation_euler[0] = -tt * .9
+    on = bool(b3.get('den'))
+    for g, want in (('den_tat', not on), ('den_sang', on)):
+        for o in GROUPS.get(g, []): o.hide_render = not want
+    for o in BULBS:
+        sc = 1 + .08 * math.sin(tt * 9); o.scale = (sc, sc, sc)
