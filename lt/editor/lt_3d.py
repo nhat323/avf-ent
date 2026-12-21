@@ -92,14 +92,16 @@ def chars(M, sh, ts, dk, spc, cam, W, H):
     if den:   # 21/12: bóng đèn sáng – quầng vàng 2D đặt đúng chỗ bóng đèn 3D (Workbench không phát sáng được)
         g = cam3d.project(cam, den, W, H)
         if g:
-            r = max(30.0, cam3d.project(cam, (den[0] + .9, den[1], den[2]), W, H)[0] - g[0]) if cam3d.project(cam, (den[0] + .9, den[1], den[2]), W, H) else 60
+            R_ = (sh.get('b3') or {}).get('den_r', .9)   # 22/12: quầng nhỏ cho chấm sáng nhỏ (sợi thép đỏ)
+            g2 = cam3d.project(cam, (den[0] + R_, den[1], den[2]), W, H)
+            r = max(12.0, g2[0] - g[0]) if g2 else 60
             fl = 1 + .06 * math.sin(ts * 9)
             glow = (f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".25" stop-color="#ffe680" stop-opacity=".85"/>'
                     f'<stop offset="1" stop-color="#ffd040" stop-opacity="0"/></radialGradient></defs>'
                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * 1.6 * fl)}" fill="url(#gl)"/>'
                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * .16)}" fill="#fffef2"/>')
     items.sort(key=lambda it: -it[0])   # xa vẽ trước
-    return glow + ''.join(i[1] for i in items), ''.join(i[2] for i in items)
+    return glow, ''.join(i[1] for i in items), ''.join(i[2] for i in items)
 
 
 def sub_svg(M, txt, W, H):
@@ -129,8 +131,12 @@ def frame(fi, M):
                  f'<text x="0" y="40" text-anchor="middle" font-family="{F}" font-weight="900" font-size="132" fill="#8a2a1e" stroke="#2b1d16" stroke-width="4" paint-order="stroke">{et}</text></g>')
     else:
         cam = cam3d.cam_of(sp, tl, cam3d.tq(tt))
-        body, tags = chars(M, sh, ts, dk, sp.get('cast', {}), cam, W, H)
-        o.append(body); o.append(tags)
+        glow, body, tags = chars(M, sh, ts, dk, sp.get('cast', {}), cam, W, H)
+        if (sh.get('b3') or {}).get('dem'):   # 22/12: cảnh đêm – phủ xanh tối lên nền lẫn chibi, quầng đèn vẽ sau để vẫn sáng
+            o.append(body); o.append(f'<rect width="{W}" height="{H}" fill="#0a1030" opacity=".38"/>'); o.append(glow)
+        else:
+            o.append(glow); o.append(body)
+        o.append(tags)
         if k > 0 and ts < .08: o.append(f'<rect width="{W}" height="{H}" fill="#fff" opacity="{(1 - ts / .08) * .25:.2f}"/>')
     # nhãn kênh + tên truyện/tập (chữ to như bản 2D 16/12)
     ch = esc("LIÊN THIÊN · "); tp = esc(f"{sp.get('title', '')} {sp.get('part', '')}".strip())

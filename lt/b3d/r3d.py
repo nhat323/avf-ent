@@ -70,7 +70,9 @@ for j in range(f0, f1):
     if os.path.exists(fn): continue
     tt = j / cam3d.FPS3D
     place(cam3d.cam_of(spec, tl, tt))
-    lang1945.animate(tt, spec['shots'][cam3d.shot_at(spec, tl, tt)[0]])
+    k_, ts_, _ = cam3d.shot_at(spec, tl, tt); sh_ = spec['shots'][k_]
+    sh_.setdefault('b3', {})['_t0'] = tt - ts_          # 22/12: mốc đầu cảnh cho hoạt cảnh theo cảnh (kim la bàn…)
+    lang1945.animate(tt, sh_)
     r.filepath = fn
     bpy.ops.render.render(write_still=True)
     done += 1

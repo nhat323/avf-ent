@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -159,6 +159,7 @@ def build(name, B):
         bui_tre(-26 + i * 4.2, 22 + (i % 3), n=5, hmax=8, seed=10 + i)
     for i in range(5):
         ball(12, (-40 + i * 20, 80, -2), (.56, .66, .70), scale=(1.6, 1, .5), smooth=True)
+    _SKY[:] = [tuple(B.get('sky', (.45, .68, .90)))]
     if build_extra(name, B): return
     if name == 'san_tran':
         nha_tranh(-.5, 6.4)
@@ -282,6 +283,7 @@ def build_extra(name, B):
         bui_tre(-8.5, 4, seed=41); bui_tre(-10, 9, seed=42); cay(-6, 11, seed=43); cay(5, 12, seed=44)
         dong_rom(-6.2, 1.2)
         for i in range(5): cyl(.04, .9, (-4.5 + i * .25, -1.8, .45), TRE, rot=(.3, 0, 0), v=6)   # bó tre dựa
+        if B.get('ban_thu'): ban_thu(*B.get('ban_xy', (.6, .9))); phen_ve(*B.get('phen_xy', (-3.3, 1.3)))
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -294,6 +296,7 @@ def build_extra(name, B):
 
 
 def animate_extra(tt, b3):
+    animate_dien(tt, b3)
     for hub in WHEELS:
         hub.rotation_euler[1] = tt * .9
     on = bool(b3.get('den'))
@@ -301,3 +304,108 @@ def animate_extra(tt, b3):
         for o in GROUPS.get(g, []): o.hide_render = not want
     for o in BULBS:
         sc = 1 + .05 * math.sin(tt * 9); o.scale = (sc, sc, sc)
+
+
+# ---------- 22/12 (tập 20 «Thử nghiệm ánh sáng»): bàn thử điện ngoài sân xưởng ----------
+KEM = (.62, .67, .72); VAI = (.92, .89, .80); MIT = (.62, .42, .20)
+KIM, MAG, COILS = [], [], []
+
+
+def _grp_box(size, loc, rgb, grp, rot=(0, 0, 0)):
+    return box(size, loc, rgb, rot=rot, grp=grp)
+
+
+def ban_thu(x, y):
+    """bàn thử 2.0×0.8 m, mặt cao .78. Trên bàn (theo x): pin chồng (x-.7, x-.45), la bàn (x-.05), sợi thử (x+.2, y+.2),
+    máy phát quay tay (x+.65), cuộn nam châm điện (x+.25, y-.25). Trạng thái theo b3: pin 0|1|2, kim 0|'lech'|'lech2'|'rung',
+    may 0|1, quay 0|1, soi 0|'tat'|'do'|'dut', cuon 0|1."""
+    Z = .78
+    box((2.0, .8, .07), (x, y, Z - .035), GO, bevel=.01)
+    for dx in (-.9, .9):
+        for dy in (-.32, .32): box((.07, .07, Z - .07), (x + dx, y + dy, (Z - .07) / 2), GO2)
+    # pin chồng: 2 cột, mỗi cột 10 tầng đồng/kẽm/vải, nẹp tre hai bên
+    for k, px in enumerate((x - .72, x - .47)):
+        g = 'pin%d' % (k + 1)
+        for i in range(10):
+            for j, c in enumerate((DONG, KEM, VAI)):
+                cyl(.055, .011, (px, y + .05, Z + .006 + (i * 3 + j) * .011), c, grp=g, v=14)
+        for sx in (-.075, .075): box((.022, .03, .40), (px + sx, y + .05, Z + .2), TRE, grp=g)
+        cyl(.004, .5, (px + .2, y - .05, Z + .01), DONG, rot=(0, 1.5708, .3), grp=g, v=4)
+    # la bàn gỗ, mặt trắng, kim xoay
+    box((.24, .24, .05), (x - .05, y - .1, Z + .025), GO2, bevel=.01)
+    cyl(.095, .012, (x - .05, y - .1, Z + .056), (.96, .95, .90), v=24)
+    bpy.ops.object.empty_add(location=(x - .05, y - .1, Z + .068)); hub = bpy.context.object
+    a = box((.085, .026, .012), (x - .05, y - .1 + .042, Z + .068), (.85, .12, .10), rot=(0, 0, 1.5708))
+    b = box((.085, .026, .012), (x - .05, y - .1 - .042, Z + .068), (.30, .30, .34), rot=(0, 0, 1.5708))
+    bpy.context.view_layer.update()
+    for o in (a, b): o.parent = hub; o.matrix_parent_inverse = hub.matrix_world.inverted()
+    KIM.append(hub)
+    cyl(.0025, .34, (x - .05, y - .1, Z + .11), DONG, rot=(1.5708, 0, 0), grp='day_kim', v=4)   # dây căng trên lưng kim
+    # sợi thử: hai cọc đồng + sợi thép
+    for sx in (-.07, .07): cyl(.01, .2, (x + .2 + sx, y + .22, Z + .1), DONG, v=6)
+    cyl(.004, .14, (x + .2, y + .22, Z + .19), (.35, .35, .38), rot=(0, 1.5708, 0), grp='soi_tat', v=4)
+    cyl(.006, .14, (x + .2, y + .22, Z + .19), (1.0, .55, .12), rot=(0, 1.5708, 0), grp='soi_do', v=6)
+    for sx in (-.045, .045): cyl(.004, .05, (x + .2 + sx, y + .22, Z + .185), (.15, .12, .10), rot=(0, 1.5708, 0), grp='soi_dut', v=4)
+    # cuộn nam châm điện: thanh thép + vòng dây đồng
+    box((.26, .03, .03), (x + .25, y - .27, Z + .015), SAT, grp='cuon')
+    for i in range(8): torus_(.026, .008, (x + .16 + i * .025, y - .27, Z + .015), DONG, rot=(0, 1.5708, 0), grp='cuon')
+    # máy phát quay tay trên khung gỗ mít
+    mx = x + .66
+    box((.5, .36, .04), (mx, y, Z + .02), MIT, grp='may')
+    for sx in (-.2, .2): box((.04, .06, .3), (mx + sx, y, Z + .17), MIT, grp='may')
+    cyl(.012, .62, (mx + .05, y, Z + .24), SAT, rot=(0, 1.5708, 0), grp='may', v=8)
+    for sy in (-.12, .12):
+        cyl(.07, .09, (mx, y + sy, Z + .24), DONG, rot=(1.5708, 0, 0), grp='may')
+        cyl(.03, .1, (mx, y + sy, Z + .24), (.85, .80, .66), rot=(1.5708, 0, 0), grp='may')
+    bpy.ops.object.empty_add(location=(mx, y, Z + .24)); mh = bpy.context.object
+    m1 = box((.05, .16, .05), (mx, y, Z + .24), (.80, .16, .12), grp='may')
+    m2 = box((.052, .04, .052), (mx, y + .06, Z + .24), (.85, .85, .88), grp='may')
+    bpy.ops.object.empty_add(location=(mx + .33, y, Z + .24)); wh = bpy.context.object
+    w1 = torus_(.11, .012, (mx + .33, y, Z + .24), GO2, rot=(0, 1.5708, 0), grp='may')
+    w2 = box((.012, .2, .02), (mx + .33, y, Z + .24), GO2, grp='may')
+    w3 = cyl(.012, .1, (mx + .38, y + .1, Z + .24), GO, rot=(0, 1.5708, 0), grp='may', v=6)
+    bpy.context.view_layer.update()
+    for hub_, kids in ((mh, (m1, m2)), (wh, (w1, w2, w3))):
+        for o in kids: o.parent = hub_; o.matrix_parent_inverse = hub_.matrix_world.inverted()
+    MAG.extend([mh, wh])
+
+
+def phen_ve(x, y):
+    """tấm phên tre dựng ngoài sân, có hình vẽ than: guồng → trục → nam châm trong cuộn dây → dây → bóng đèn"""
+    box((1.7, .05, 1.15), (x, y, 1.05), (.80, .70, .48))
+    for i in range(9): box((.02, .06, 1.15), (x - .8 + i * .2, y, 1.05), (.70, .58, .36))
+    for sx in (-.75, .75): cyl(.035, 1.65, (x + sx, y + .03, .82), GO2, v=6)
+    f = y - .04
+    torus_(.2, .014, (x - .5, f, 1.15), DEN, rot=(1.5708, 0, 0))
+    for k in range(4): box((.012, .01, .4), (x - .5, f, 1.15), DEN, rot=(0, k * .785, 0))
+    box((.42, .01, .014), (x - .1, f, 1.15), DEN)
+    torus_(.09, .013, (x + .2, f, 1.15), DEN, rot=(1.5708, 0, 0))
+    box((.1, .01, .035), (x + .2, f, 1.15), (.75, .15, .12))
+    box((.014, .01, .3), (x + .34, f, 1.3), DEN); box((.3, .01, .014), (x + .49, f, 1.45), DEN)
+    torus_(.07, .012, (x + .62, f, 1.33), DEN, rot=(1.5708, 0, 0))
+
+
+def animate_dien(tt, b3):
+    pin = int(b3.get('pin', 0) or 0)
+    show = {'pin1': pin >= 1, 'pin2': pin >= 2, 'day_kim': bool(b3.get('kim')) or bool(b3.get('day_kim')),
+            'may': bool(b3.get('may')), 'cuon': bool(b3.get('cuon')),
+            'soi_tat': b3.get('soi') == 'tat', 'soi_do': b3.get('soi') == 'do', 'soi_dut': b3.get('soi') == 'dut'}
+    for g, v in show.items():
+        for o in GROUPS.get(g, []): o.hide_render = not v
+    k = b3.get('kim'); t0 = b3.get('_t0', 0.0)
+    ang = 0.0
+    if k == 'lech': ang = .8 * min(1.0, max(0.0, (tt - t0 - b3.get('kim_at', 1.0)) / .35))
+    if k == 'lech2': ang = -.8 * min(1.0, max(0.0, (tt - t0 - b3.get('kim_at', 1.0)) / .35))
+    if k == 'rung': ang = .45 * math.sin(tt * 14)
+    for h in KIM: h.rotation_euler[2] = ang
+    for h in MAG: h.rotation_euler[0] = tt * (11.0 if b3.get('quay') else 0.0)
+    try:   # đêm: hạ sáng + trời tối (Workbench không có đèn thật)
+        sc = bpy.context.scene
+        if b3.get('dem'):
+            sc.view_settings.exposure = -1.1; sc.world.color = (.05, .07, .16)
+        else:
+            sc.view_settings.exposure = .25; sc.world.color = tuple(_SKY[0]) if _SKY else (.45, .68, .90)
+    except Exception as e: print('dem', e)
+
+
+_SKY = []
