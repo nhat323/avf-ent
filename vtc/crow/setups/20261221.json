@@ -1,59 +1,107 @@
 {
  "ngay": "2026-12-21",
- "gio_dang": "14:07",
- "crow4": {
-  "kenh": "CrowConcept 4.0",
-  "ho_so": "avf_mnmb",
-  "truong_phai": "Elliott+Fibo",
-  "huong": "buy",
-  "entry": [
-   3652,
-   3655
+ "keo": {
+  "crow4": [
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3652,
+     3655
+    ],
+    "sl": 3642,
+    "tp": [
+     3688,
+     3703
+    ],
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721650115005533461",
+    "nen_cuoi": "21/12 14:00",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1400.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_2_1400.jpg"
+    ],
+    "gio_dang": "21/12 14:07",
+    "trang_thai": "sl",
+    "da_dang_after": null,
+    "ket_qua": "khop roi cham SL 3642 nen 15:00, khong dang ket qua"
+   },
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "sell",
+    "entry": [
+     3645,
+     3648
+    ],
+    "sl": 3653,
+    "tp": [
+     3626,
+     3599
+    ],
+    "gio_dang": "21/12 19:32",
+    "nen_cuoi": "21/12 19:00",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": null
+   }
   ],
-  "sl": 3642,
-  "tp": [
-   3688,
-   3703
-  ],
-  "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721650115005533461",
-  "nen_cuoi": "21/12 14:00",
-  "anh_before": [
-   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1400.jpg",
-   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_2_1400.jpg"
-  ],
-  "gio_dang": "21/12 14:07",
-  "trang_thai": "sl",
-  "da_dang_after": null,
-  "ket_qua": "Khop vung 3.652-3.655, nen 15:00 21/12 low 3.641,26 cham SL 3.642. Khong dang ket qua."
- },
- "crow5": {
-  "kenh": "CrowConcept 5.0",
-  "ho_so": "forex1",
-  "truong_phai": "SMC+Liquidity",
-  "huong": "sell",
-  "entry": [
-   3666,
-   3670
-  ],
-  "sl": 3679,
-  "tp": [
-   3644,
-   3629
-  ],
-  "post_url": "https://www.tiktok.com/@nhateliot94/video/7721650154197060884",
-  "nen_cuoi": "21/12 14:00",
-  "anh_before": [
-   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_1_1400.jpg",
-   "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_2_1400.jpg"
-  ],
-  "gio_dang": "21/12 14:07",
-  "trang_thai": "het_hieu_luc",
-  "da_dang_after": null,
-  "ket_qua": "Khong khop (high max 3.654,55 sau gio dang), nen 15:00 21/12 chay qua TP1 3.644 -> het hieu luc."
- },
- "kiem_1830": {
-  "gio": "21/12 18:50",
-  "nen_cuoi": "21/12 18:30",
-  "ghi_chu": "Da ve keo moi 2 kenh (4.0 Sell 3.655-3.658 SL 3.671 TP 3.626/3.599; 5.0 Sell limit 3.649-3.652 SL 3.656,5 TP 3.638/3.629) nhung CHUA DANG: khong tai duoc anh len tdtc-assets (buoc goi webhook W127 bi chan). Chua tinh la keo dang mo."
+  "crow5": [
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3666,
+     3670
+    ],
+    "sl": 3679,
+    "tp": [
+     3644,
+     3629
+    ],
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7721650154197060884",
+    "nen_cuoi": "21/12 14:00",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_1_1400.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_2_1400.jpg"
+    ],
+    "gio_dang": "21/12 14:07",
+    "trang_thai": "het_hieu_luc",
+    "da_dang_after": null,
+    "ket_qua": "khong khop, nen 15:00 qua TP1 3644"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3648,
+     3651
+    ],
+    "sl": 3654,
+    "tp": [
+     3629,
+     3614
+    ],
+    "gio_dang": "21/12 19:32",
+    "nen_cuoi": "21/12 19:00",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": null
+   }
+  ]
  }
 }
