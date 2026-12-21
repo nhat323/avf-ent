@@ -40,7 +40,7 @@ try: sc.display.render_aa = '8'
 except Exception: pass
 sh = sc.display.shading
 sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'
-sh.show_shadows = True; sh.shadow_intensity = .42
+sh.show_shadows = True; sh.shadow_intensity = .35
 sh.show_cavity = True
 try: sh.cavity_type = 'WORLD'; sh.cavity_ridge_factor = .6; sh.cavity_valley_factor = 1.0
 except Exception: pass
@@ -49,7 +49,12 @@ try: sh.background_type = 'WORLD'
 except Exception: pass
 sc.display.light_direction = (-.45, -.55, .7)
 sc.display.shadow_shift = .1
-w = bpy.data.worlds.new('w'); sc.world = w; w.color = tuple(B.get('sky', (.62, .8, .93)))
+w = bpy.data.worlds.new('w'); sc.world = w; w.color = tuple(B.get('sky', (.45, .68, .90)))
+try:   # Blender 5 mặc định AgX làm màu xỉn -> Standard cho màu phẳng tươi như chibi 2D
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.view_settings.exposure = .25
+except Exception as e: print('view', e)
+try: sh.studio_light = 'outdoor.sl'
+except Exception: pass
 
 
 def place(cam_t):

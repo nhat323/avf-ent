@@ -68,7 +68,7 @@ jobs:
           /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $H1 > ../b3a.log 2>&1 &
           /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH $H1 $NF > ../b3b.log 2>&1 &
           wait
-          tail -3 ../b3a.log ../b3b.log
+          tail -n 2 ../b3a.log; tail -n 2 ../b3b.log
           /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $NF 2>&1 | tail -2
           ls ../b3 | wc -l
       - name: Dung

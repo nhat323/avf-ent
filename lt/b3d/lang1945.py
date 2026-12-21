@@ -75,7 +75,7 @@ def nha_tranh(x, y, w=8.0, d=4.2, h=2.1):
     s = math.atan2(1.7, d / 2 + 1.3)
     L = math.hypot(1.7, d / 2 + 1.3)
     for sg in (-1, 1):
-        box((w + 1.4, L + .3, .32), (x, y + sg * (d / 2 + 1.3) / 2, h + .85), TRANH, rot=(sg * s, 0, 0), bevel=.08)
+        box((w + 1.4, L + .3, .32), (x, y + sg * (d / 2 + 1.3) / 2, h + .85), TRANH, rot=(-sg * s, 0, 0), bevel=.08)
         box((w + 1.45, .2, .2), (x, y + sg * (d / 2 + 1.35), h + .02), TRANH2, bevel=.05)
     box((w + 1.2, .3, .28), (x, y, h + 1.72), TRANH2, bevel=.08)        # nóc
     for gx in (x - w / 2 - .55, x + w / 2 + .55):                       # đầu hồi
@@ -136,15 +136,24 @@ def bep(x, y):
         box((.26, .1, .1), (x + .32, y - .43, .07), DEN, grp=g)
         cyl(.36, .3, (x, y, .74), DEN, grp=g)
         cyl(.4, .06, (x, y, .63), SET2, grp=g)
-    for i in range(6):
-        o = ball(.14 + .03 * i, (x, y, 1.0), (.88, .86, .82), grp='khoi')
+    for i in range(10):
+        o = ball(.08, (x, y, 1.0), (.95, .95, .93), grp='khoi')
         SMOKE.append((o, i))
 
 
 def build(name, B):
     GROUPS.clear(); SWAY.clear(); SMOKE.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
-    box((14, 6, .02), (0, 1.6, .005), DAT2)                             # sân nện
+    box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
+    rnd = random.Random(7)
+    for i in range(260):                                                # cỏ lún phún ngoài sân
+        gx, gy = rnd.uniform(-22, 22), rnd.uniform(-14, 20)
+        if -7.2 < gx < 7.2 and -1.5 < gy < 4.7: continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    for i in range(40):                                                 # đá sỏi
+        ball(rnd.uniform(.05, .12), (rnd.uniform(-8, 8), rnd.uniform(-3, 5), .02), DA, scale=(1.3, 1, .5), smooth=False)
+    for i in range(7):                                                  # mây
+        ball(3, (-45 + i * 15, 70 + (i % 2) * 10, 18 + (i % 3) * 4), (.98, .98, 1.0), scale=(2.4, 1, .7))
     # nền xa: ruộng + luỹ tre làng + núi mờ
     box((90, 30, .02), (0, 34, .01), (.55, .62, .32))
     for i in range(14):
@@ -188,5 +197,5 @@ def animate(tt, sh):
         o.hide_render = not show
         if not show: continue
         q = (tt * .35 + i / len(SMOKE)) % 1.0
-        o.location = (bx + .25 * math.sin(i * 1.7 + tt), by + .1 * math.cos(i + tt), .95 + q * (3.2 if many else 1.6))
-        sc = (.5 + q * 1.6) * (1.7 if many else 1.0); o.scale = (sc, sc, sc)
+        o.location = (bx + .12 * math.sin(i * 1.7 + tt) + q * .5, by + .08 * math.cos(i + tt), .9 + q * (2.6 if many else 1.5))
+        sc = (.6 + q * 2.2) * (1.6 if many else 1.0); o.scale = (sc, sc, sc)
