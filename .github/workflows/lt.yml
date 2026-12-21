@@ -55,6 +55,7 @@ jobs:
         if: steps.chk.outputs.b3d == '1'
         timeout-minutes: 45
         run: |
+          exec > >(tee -a ../nen3d.log) 2>&1
           sudo apt-get install -y -qq --no-install-recommends libegl1 libgl1 libegl-mesa0 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 >/dev/null
           pip install -q uv
           uv venv -q -p 3.13 /tmp/bv
@@ -96,3 +97,12 @@ jobs:
           gh release delete "ent-$JOB" -y --cleanup-tag 2>/dev/null || true
           F="out/out.mp4"; [ -f out/qc.jpg ] && F="$F out/qc.jpg"
           gh release create "ent-$JOB" $F --title "lt $JOB" --notes "Lien Thien $JOB"
+      - name: Nhat ky nen 3D (da loc link, khong in spec)
+        if: always() && steps.chk.outputs.b3d == '1'
+        env: { GH_TOKEN: "${{ github.token }}", JOB: "${{ inputs.job_id }}" }
+        run: |
+          mkdir -p ../dbg
+          for f in nen3d b3a b3b; do [ -f ../$f.log ] && grep -v -i -E 'https?://|sslip|supabase|token|key|voice' ../$f.log | tail -60 > ../dbg/$f.txt; done
+          for f in 00000 00060 00150 00300; do cp ../b3/f_$f.jpg ../dbg/ 2>/dev/null || true; done
+          gh release delete "dbg-$JOB" -y --cleanup-tag 2>/dev/null || true
+          gh release create "dbg-$JOB" ../dbg/* --title "dbg $JOB" --notes "nhat ky nen 3D" || true
