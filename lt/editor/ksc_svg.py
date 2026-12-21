@@ -959,7 +959,19 @@ def frame_svg(fi):
 
 def render_png(fi):
     svg = frame_svg(fi)
-    return subprocess.run(['rsvg-convert', '-f', 'png', '-w', str(W), '-h', str(H)], input=svg.encode(), capture_output=True, check=True).stdout
+    png = subprocess.run(['rsvg-convert', '-f', 'png', '-w', str(W), '-h', str(H)], input=svg.encode(), capture_output=True, check=True).stdout
+    B3 = os.environ.get('B3D_DIR')
+    if B3:   # 21/12: Lien Thien 2.5D - lop chibi/chu (nen trong) dat len khung nen 3D (Blender, 15 khung/giay)
+        from PIL import Image
+        import io
+        j = int(fi / FPS * 15 + 1e-6); fn = os.path.join(B3, f'f_{j:05d}.jpg')
+        while j > 0 and not os.path.exists(fn): j -= 1; fn = os.path.join(B3, f'f_{j:05d}.jpg')
+        top = Image.open(io.BytesIO(png)).convert('RGBA')
+        if os.path.exists(fn):
+            bg = Image.open(fn).convert('RGB').resize((W, H), Image.BILINEAR).convert('RGBA')
+            bg.alpha_composite(top); top = bg
+        b = io.BytesIO(); top.convert('RGB').save(b, 'PNG', compress_level=1); png = b.getvalue()
+    return png
 
 
 DD = None   # 24/11 dao dien (editor/dao_dien.py) khi spec.dao_dien = true
@@ -1182,6 +1194,8 @@ def main():
         import phim_anh; phim_anh.prep(sp, OUT)
     if STYLE_SP(sp) == 'motion':   # 05/12: anh that (vat the cat nen / anh khung) tai truoc khi chia tien trinh
         import motion; motion.prep(sp, OUT)
+    if os.environ.get('TL_OUT'):   # 21/12: Lien Thien 2.5D - xuat moc thoi gian cho Blender dung nen 3D roi thoat
+        json.dump(dict(st=st, ends=ends, D=D, LEAD=LEAD, TAIL=TAIL), open(os.environ['TL_OUT'], 'w')); print('tl ok'); return
     _init(g)
     nfr = int(D * FPS)
     if os.environ.get('FRAMES_AT'):   # 23/11: ve dung cac moc giay (vd "10.8,10.9") de soat chuyen canh

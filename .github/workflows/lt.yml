@@ -16,7 +16,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 110
     defaults:
       run:
         working-directory: lt
@@ -48,10 +48,33 @@ jobs:
                   print('::add-mask::' + u)
                   if '/avf-media/' in u: print('::add-mask::' + u.split('/avf-media/')[0])
           PY
+      - name: Co nen 3D?
+        id: chk
+        run: echo "b3d=$(jq -r 'if .b3d then 1 else 0 end' ../spec.json)" >> "$GITHUB_OUTPUT"
+      - name: Nen 3D (Blender, Lien Thien 2.5D 21/12)
+        if: steps.chk.outputs.b3d == '1'
+        timeout-minutes: 45
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends libegl1 libgl1 libegl-mesa0 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 >/dev/null
+          pip install -q uv
+          uv venv -q -p 3.13 /tmp/bv
+          uv pip install -q -p /tmp/bv bpy
+          export SPEC_JSON="$(cat ../spec.json)"
+          TL_OUT=$PWD/../tl.json python3 editor/ksc_svg.py
+          if [ "$(jq -r '.format' ../spec.json)" = "landscape" ]; then RW=1280; RH=720; else RW=720; RH=1280; fi
+          NF=$(python3 -c "import json;t=json.load(open('../tl.json'));print(int((t['D']-t['TAIL']+.2)*15)+1)")
+          H1=$((NF/2)); mkdir -p ../b3
+          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $H1 > ../b3a.log 2>&1 &
+          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH $H1 $NF > ../b3b.log 2>&1 &
+          wait
+          tail -3 ../b3a.log ../b3b.log
+          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $NF 2>&1 | tail -2
+          ls ../b3 | wc -l
       - name: Dung
         env: { NPROC: "4" }
         run: |
           export SPEC_JSON="$(cat ../spec.json)"
+          [ -d ../b3 ] && export B3D_DIR="$(realpath ../b3)"
           python3 editor/ksc_svg.py
       - name: Kiem tra
         run: |

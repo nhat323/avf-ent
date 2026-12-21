@@ -1,0 +1,136 @@
+"""LIÊN THIÊN 2.5D (chủ chọn 21/12/2026): nền 3D dựng bằng Blender (lt/b3d), nhân vật CHIBI 2D GIỮ NGUYÊN (vv_chibi) đặt lên
+đúng chỗ đứng trong cảnh theo máy quay 3D (lt/b3d/cam3d.py) – đi xa thì nhỏ, đi gần thì to, máy lia/đẩy thì nhân vật trôi theo nền.
+Lớp này vẽ NỀN TRONG SUỐT (chibi + phụ đề + nhãn); ksc_svg.render_png đặt lên khung nền B3D_DIR/f_xxxxx.jpg.
+Spec: như kiểu 'vv' + b3d=dict(set='san_tran', ...), format 'vertical' | 'landscape'.
+Cảnh: c3=dict(p0, t0, p1, t1, l0, l1) (máy quay), b3=dict(bep='ba_hon'|'dap'|'xong'|'khoi', khoi_nhieu),
+      cast=[dict(c, w=[x, y], wto=[x2, y2], mv, mv_at, run, s, face, expr, ex, pose, px, act, tay, do, at, until, tag)].
+"""
+import math
+import os
+import sys
+
+import vv_chibi as V
+from lt_vv import esc, ease, back, sent_t, _f, F
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'b3d'))
+import cam3d  # noqa: E402
+
+FIG_H = 460.0    # chiều cao hình chibi (đơn vị vẽ, s=1)
+HUMAN = 1.52     # mét – người lớn chibi ở s=1.05
+
+
+def world_pos(M, sh, c, ts, dk):
+    x, y = c['w']; moving = False; step = 0.0; dirx = 0.0
+    if 'wto' in c:
+        t0 = sent_t(M, sh, c.get('mv_at', 0)); mv = c.get('mv', .5) * dk
+        q = max(0.0, min(1.0, (ts - t0) / max(.4, mv)))
+        qq = q if c.get('run') else ease(q)
+        x2, y2 = c['wto']; x, y = x + (x2 - x) * qq, y + (y2 - y) * qq
+        moving = 0 < q < 1; dirx = x2 - c['w'][0]
+        if moving: step = (ts * (3.2 if c.get('run') else 1.8)) % 1
+    return x, y, moving, step, dirx
+
+
+def chars(M, sh, ts, dk, spc, cam, W, H):
+    items = []
+    for j, c in enumerate(sh.get('cast', [])):
+        t_in = sent_t(M, sh, c.get('at', 0))
+        if ts < t_in: continue
+        if 'until' in c and ts >= sent_t(M, sh, c['until']): continue
+        cfg = dict(spc.get(c['c'], {})); cfg.update({k: c[k] for k in ('tay', 'do', 'dai') if k in c})
+        x, y, moving, step, dirx = world_pos(M, sh, c, ts, dk)
+        hgt = HUMAN * c.get('s', 1.05) / 1.05
+        a = cam3d.project(cam, (x, y, 0), W, H); b = cam3d.project(cam, (x, y, hgt), W, H)
+        if not a or not b: continue
+        sx, sy, depth = a; sp = (a[1] - b[1]) / FIG_H
+        if sp <= 0: continue
+        face = c.get('face', 1)
+        if moving and 'face' not in c:
+            a2 = cam3d.project(cam, (x + .01 * (1 if dirx >= 0 else -1), y, 0), W, H)
+            face = 1 if (a2 and a2[0] >= sx) else -1
+        ph = c.get('ph', j * .37)
+        expr = c.get('expr', 'normal'); pose = c.get('pose', 'dung')
+        for i, ex in c.get('ex', []):
+            if ts >= sent_t(M, sh, i): expr = ex
+        for i, p in c.get('px', []):
+            if ts >= sent_t(M, sh, i): pose = p
+        for i, tv_ in c.get('tay_at', []):
+            if ts >= sent_t(M, sh, i): cfg['tay'] = tv_
+        blink = ((ts + ph * 3) % 3.1) < .12 and expr not in ('happy', 'sleepy', 'cry')
+        bob = (abs(math.sin(step * 2 * math.pi)) * -10) if moving else 3 * math.sin(2 * math.pi * (.7 * ts + ph))
+        dx = 0.0; nod = 0.0; look = c.get('look', 0.0); wave = 0.0
+        for i, act in c.get('act', []):
+            ta = ts - sent_t(M, sh, i)
+            if ta < 0: continue
+            if act == 'nhay' and ta < .45: bob -= 70 * math.sin(math.pi * ta / .45)
+            if act == 'lac' and ta < 1.0: look = 12 * math.sin(ta * 22); dx += 4 * math.sin(ta * 22)
+            if act == 'gat' and ta < 1.0: nod = 12 * abs(math.sin(ta * 9))
+            if act == 'run': dx += 3 * math.sin(ts * 55)
+            if act == 'vay': wave = ts * 1.6
+            if act == 'dap' and ta < 6.0: nod = 10 * abs(math.sin(ta * 5)); bob += 6 * abs(math.sin(ta * 5))   # 21/12: cúi đắp/nhào đất nhịp đều
+        pop = back((ts - t_in) / .28) if c.get('at') else 1.0
+        g = V.figure(cfg, expr, blink, False, step, pose, ts + ph, nod, look, wave)
+        o = [f'<ellipse cx="{_f(sx)}" cy="{_f(sy + 2 * sp)}" rx="{_f(78 * sp)}" ry="{_f(16 * sp)}" fill="#2a1c10" opacity=".28"/>',
+             f'<g transform="translate({_f(sx + dx * sp)} {_f(sy + bob * sp)}) scale({_f(sp * face * pop)} {_f(sp * pop)})">{g}</g>']
+        tag = ''
+        if c.get('tag', True) and cfg.get('tag') and pop >= .99 and pose != 'nam':
+            hy = {'ngoi': 92, 'quy': 70}.get(pose, 0)
+            ty = sy + (hy - 515) * sp
+            if ty > 30: tag = V.tag(esc(cfg['tag']), sx, ty, 1.0 if W > H else 1.15)
+        items.append((depth, ''.join(o), tag))
+    items.sort(key=lambda it: -it[0])   # xa vẽ trước
+    return ''.join(i[1] for i in items), ''.join(i[2] for i in items)
+
+
+def sub_svg(M, txt, W, H):
+    txt = esc(txt); land = W > H; fs = 46 if not land else 50
+    mw = W * (.87 if not land else .7)
+    lines = [l.replace(M.JN, ' ') for l in M.split_lines(txt, 32 if not land else 40)]
+    while max(len(l) for l in lines) * fs * .53 > mw and fs > 32: fs -= 2
+    if len(lines) > 2: lines = [l.replace(M.JN, ' ') for l in M.split_lines(txt, 44 if not land else 56)]; fs = min(fs, 38)
+    lh = fs * 1.16; yc = H * .79 if not land else H - 92 - lh * (len(lines) - 1) / 2
+    y0 = yc - lh * (len(lines) - 1) / 2 + fs * .34
+    return ''.join(f'<text x="{W / 2}" y="{_f(y0 + i * lh)}" text-anchor="middle" font-family="{F}" font-weight="800" font-size="{fs}" fill="#fff" '
+                   f'stroke="#10241d" stroke-width="{_f(fs * .2)}" stroke-linejoin="round" paint-order="stroke">{l}</text>' for i, l in enumerate(lines))
+
+
+def frame(fi, M):
+    G = M.G; sp, st, ends, D, LEAD, TAIL, subs = G['sp'], G['st'], G['ends'], G['D'], G['LEAD'], G['TAIL'], G['subs']
+    W, H = M.W, M.H; land = W > H
+    tt = fi / M.FPS; tv = tt - LEAD; n = len(sp['shots'])
+    k = max(i for i in range(n) if st[i] <= max(0.0, tv)); sh = sp['shots'][k]
+    ts = max(0.0, tv - st[k]); dk = ends[k] - st[k]
+    tl = dict(st=st, ends=ends, LEAD=LEAD)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">', V.DEFS]
+    end = tt >= D - TAIL
+    if end:
+        q = ease((tt - (D - TAIL)) / .4); et = esc(sp.get('end_text', 'CÒN TIẾP'))
+        o.append(f'<rect width="{W}" height="{H}" fill="#f3e6c4"/><g opacity="{q:.2f}" transform="translate({W / 2} {H / 2}) scale({_f(1.15 - .15 * q)})">'
+                 f'<text x="0" y="40" text-anchor="middle" font-family="{F}" font-weight="900" font-size="132" fill="#8a2a1e" stroke="#2b1d16" stroke-width="4" paint-order="stroke">{et}</text></g>')
+    else:
+        cam = cam3d.cam_of(sp, tl, cam3d.tq(tt))
+        body, tags = chars(M, sh, ts, dk, sp.get('cast', {}), cam, W, H)
+        o.append(body); o.append(tags)
+        if k > 0 and ts < .08: o.append(f'<rect width="{W}" height="{H}" fill="#fff" opacity="{(1 - ts / .08) * .25:.2f}"/>')
+    # nhãn kênh + tên truyện/tập (chữ to như bản 2D 16/12)
+    ch = esc("LIÊN THIÊN · "); tp = esc(f"{sp.get('title', '')} {sp.get('part', '')}".strip())
+    fs2 = 58 if not land else 46; f1 = 34 if not land else 28
+    while (len("LIÊN THIÊN · ") * f1 * .55 + len(tp) * fs2 * .5 + 50) > 900 and fs2 > 40: fs2 -= 2
+    wl = len("LIÊN THIÊN · ") * f1 * .55 + len(tp) * fs2 * .5 + 50
+    lx, ly = (70, 244) if not land else (44, 36)
+    o.append(f'<rect x="{lx}" y="{ly}" width="{_f(wl)}" height="{_f(fs2 + 34)}" rx="{_f((fs2 + 34) / 2)}" fill="#10241d" opacity=".72"/>'
+             f'<text x="{lx + 28}" y="{_f(ly + (fs2 + 34) / 2 + fs2 * .36)}" font-family="{F}" font-weight="800">'
+             f'<tspan font-size="{f1}" fill="#fff">{ch}</tspan><tspan font-size="{fs2}" font-weight="900" fill="#ffd21f">{tp}</tspan></text>')
+    if k == 0 and sp.get('hook_text') and tv < 2.6:
+        hq = 1.0 if tv < 2.3 else max(0.0, 1 - (tv - 2.3) / .3)
+        ht = esc(sp['hook_text'].upper()); fs = 92
+        rows = M.split_lines(ht, 16 if not land else 26)
+        while max(len(r) for r in rows) * fs * .6 > W * .85 and fs > 52: fs -= 4
+        top = 370 if not land else 150
+        o.append(f'<g opacity="{hq:.2f}"><rect x="0" y="{top}" width="{W}" height="{_f(fs * 1.2 * len(rows) + 80)}" fill="#10241d" opacity=".72"/>'
+                 + ''.join(f'<text x="{W / 2}" y="{_f(top + 100 + i * fs * 1.2)}" text-anchor="middle" font-family="{F}" font-weight="900" font-size="{fs}" fill="#ffd21f" '
+                           f'stroke="#10241d" stroke-width="{_f(fs * .14)}" paint-order="stroke">{r}</text>' for i, r in enumerate(rows)) + '</g>')
+    cur = next((s for s in subs if s[0] - .05 <= tv < s[1] + .1), None)
+    if cur and not end: o.append(sub_svg(M, cur[2], W, H))
+    o.append('</svg>')
+    return ''.join(o)

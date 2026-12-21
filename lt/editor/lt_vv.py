@@ -799,6 +799,8 @@ def frame_full(M, sp, sh, k, ts, dk, spc, tt, tv, D, TAIL, subs):
 
 
 def frame_svg(fi, M):
+    if M.G['sp'].get('b3d'):   # 21/12: Lien Thien 2.5D (nen Blender + chibi 2D) – editor/lt_3d.py
+        import lt_3d; return lt_3d.frame(fi, M)
     G = M.G; sp, st, ends, D, LEAD, TAIL, subs = G['sp'], G['st'], G['ends'], G['D'], G['LEAD'], G['TAIL'], G['subs']
     tt = fi / M.FPS; tv = tt - LEAD; n = len(sp['shots'])
     k = max(i for i in range(n) if st[i] <= max(0.0, tv)); sh = sp['shots'][k]
