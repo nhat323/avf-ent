@@ -209,8 +209,6 @@ def ql61c(o, coll):
     r = random.Random(3)
     for k in range(18):
         coconut(o, -44 + k * 5.2 + r.uniform(-1, 1), 16 + r.uniform(0, 6), h=6 + r.uniform(0, 3), lean=r.uniform(-0.25, 0.25), seed=k)
-    for k in range(5):
-        coconut(o, -30 + k * 14 + r.uniform(-2, 2), -6 - r.uniform(0, 2), h=7 + r.uniform(0, 2), lean=r.uniform(-0.2, 0.2), seed=40 + k)
     for k in range(-5, 6):
         pole(o, k * 12.0, 11.4, 9.0, wires_to=k * 12.0 + 12)
     for k in range(7):
@@ -537,8 +535,6 @@ def que3(o, coll):
     r = random.Random(5)
     for k in range(12):
         coconut(o, -22 + k * 4.2 + r.uniform(-1, 1), 14 + r.uniform(0, 6), h=7 + r.uniform(0, 3), lean=r.uniform(-0.3, 0.3), seed=60 + k)
-    for k in range(3):
-        coconut(o, -14 + k * 13, -4.5, h=7.5, lean=r.uniform(-0.2, 0.2), seed=80 + k)
     for dx in (-0.65, 0.65):
         cyl(0.32, 0.1, (o[0] + 8.5 + dx, o[1] + 4.0, 0.45), (0.05, 0.05, 0.05), rot=(math.pi / 2, 0, 0), verts=14)
     box((1.4, 0.3, 0.45), (o[0] + 8.5, o[1] + 4.0, 0.85), (0.15, 0.15, 0.16), bevel=0.08)
