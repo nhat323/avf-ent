@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""CCK 2D+3D – máy GHÉP: nhân vật rối nước 2D (cck/editor/ve.py, không sửa) đè lên khung bối cảnh 3D (cck/d3/canh3d.py).
+Dùng chung spec, giọng, phụ đề, thẻ, nhạc với máy 2D (cck/editor/cck.py – chỉ import, không sửa).
+Chế độ:
+  TL_OUT=tl.json SPEC_JSON=pN.json python3 ghep.py        -> mốc thời gian cho canh3d (+ 'sent_ks': khung 3D cần cho soát từng câu)
+  FRAMES3D=<thư mục khung 3D> SENT_FRAMES=1 ...            -> 1 khung/câu + lưới (soát)
+  FRAMES3D=<thư mục> SPEC_JSON=... OUT_DIR=... WORK_DIR=... -> out/out.mp4 + qc.jpg
+Cảnh stage dùng khung 3D; insert/board/màn cuối dùng nguyên máy 2D."""
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'editor'))
+import cairo
+import numpy as np
+from PIL import Image, ImageDraw
+import cck
+import ve
+
+W, H = 1080, 1920
+FPS3D = 15
+F3D = os.environ.get('FRAMES3D', '')
+PUP_H = 400.0      # rối nước s=1 cao ~400 px
+MAN_H = 2.5        # = 2,5 đơn vị 3D
+
+
+# ------------------------------------------------------------------ vật chứng 2D mới cho vụ (đăng ký vào ve.INSERTS lúc chạy)
+def ins_tien_chay(ctx, t, o):
+    """Xấp tiền polymer Việt Nam mép cháy sém trong túi vật chứng."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.03)
+    ve.rr(ctx, -350, -330, 700, 660, 24); ve.fs(ctx, (200, 206, 210), ve.OUT, 5, a=0.28)
+    ve.box(ctx, -350, -330, 700, 58, (170, 40, 36), ve.OUT, 4)
+    cols = ((214, 120, 150), (120, 170, 200), (150, 190, 120), (200, 150, 90))
+    for q in range(9):
+        ctx.save(); ctx.translate(-60 + (q % 3) * 30 - 30, -80 + q * 22); ctx.rotate(-0.22 + q * 0.05)
+        col = cols[q % 4]
+        ve.box(ctx, -210, -78, 420, 156, col, (70, 60, 60), 4)
+        ve.box(ctx, -170, -50, 120, 100, tuple(min(255, v + 30) for v in col), None)
+        ve.circ(ctx, 110, 0, 40, tuple(max(0, v - 30) for v in col), (90, 80, 80), 3)
+        # mép cháy sém
+        ctx.move_to(130, -78)
+        for j in range(9):
+            ctx.line_to(150 + (j % 2) * 26, -78 + j * 19.5)
+        ctx.line_to(210, 78); ctx.line_to(210, -78); ctx.close_path()
+        ve.fs(ctx, (40, 30, 24), None, 0, a=0.9)
+        ctx.restore()
+    k = min(1.0, t / 1.5)
+    rg = cairo.RadialGradient(200, 160, 20, 200, 160, 260)
+    rg.add_color_stop_rgba(0, 0.1, 0.06, 0.03, 0.55 * k); rg.add_color_stop_rgba(1, 0.1, 0.06, 0.03, 0)
+    ctx.rectangle(-350, -330, 700, 660); ctx.set_source(rg); ctx.fill()
+    ctx.restore()
+
+
+def _suv_side(ctx, burnt=False):
+    ve.rr(ctx, -330, -40, 660, 120, 40); ve.fs(ctx, (60, 64, 70) if burnt else (190, 196, 202), ve.OUT, 5)
+    ctx.move_to(-250, -40); ctx.line_to(-200, -140); ctx.line_to(150, -140); ctx.line_to(240, -40); ctx.close_path()
+    ve.fs(ctx, (60, 64, 70) if burnt else (190, 196, 202), ve.OUT, 5)
+    for x0, x1 in ((-188, -30), (-10, 140)):
+        ctx.move_to(x0, -126); ctx.line_to(x1, -126); ctx.line_to(x1 + (60 if x1 > 100 else 0), -50); ctx.line_to(x0 - 30, -50); ctx.close_path()
+        ve.fs(ctx, (40, 46, 56), ve.OUT, 3)
+    for cx in (-200, 200):
+        ve.circ(ctx, cx, 84, 52, (30, 30, 32), ve.OUT, 5); ve.circ(ctx, cx, 84, 22, (150, 150, 150), ve.OUT, 3)
+
+
+def ins_so_do_xe(ctx, t, o):
+    """Sơ đồ mặt cắt chiếc xe 7 chỗ (giấy kẻ ô): mode 'may' = lửa từ khoang máy (sự cố), 'khoang' = nhiệt dồn trong khoang người ngồi,
+    'ngoai' = người đứng ngoài xe, luồng nhiệt hắt vào một phía (hình bóng chung, không phải người thật)."""
+    mode = o.get('mode', 'may')
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760)
+    ve.box(ctx, -400, -330, 800, 660, (226, 232, 228), ve.OUT, 5)
+    ctx.set_line_width(1.5)
+    for g in range(-380, 400, 40):
+        ctx.move_to(g, -320); ctx.line_to(g, 320); ctx.move_to(-390, g * 0.82); ctx.line_to(390, g * 0.82)
+    ctx.set_source_rgba(0.45, 0.6, 0.7, 0.35); ctx.stroke()
+    ctx.save(); ctx.translate(-30 if mode != 'ngoai' else -90, 60); ctx.scale(0.9, 0.9)
+    _suv_side(ctx)
+    k = min(1.0, t / 1.6)
+    if mode == 'may':
+        rg = cairo.RadialGradient(270, 0, 5, 270, 0, 150 * (0.4 + 0.6 * k))
+        rg.add_color_stop_rgba(0, 1, 0.55, 0.1, 0.9); rg.add_color_stop_rgba(1, 1, 0.3, 0.05, 0)
+        ctx.arc(270, 0, 160, 0, 6.3); ctx.set_source(rg); ctx.fill()
+        ctx.set_source_rgb(0.75, 0.15, 0.1); ctx.set_line_width(6); ctx.move_to(270, -60); ctx.line_to(270, -200); ctx.stroke()
+    elif mode == 'khoang':
+        ctx.move_to(-240, -36); ctx.line_to(-196, -126); ctx.line_to(150, -126); ctx.line_to(230, -36); ctx.line_to(230, 60); ctx.line_to(-240, 60)
+        ctx.close_path()
+        ctx.set_source_rgba(1.0, 0.42, 0.08, 0.15 + 0.45 * k); ctx.fill()
+        for j in range(5):
+            ctx.set_source_rgba(1, 0.75, 0.2, 0.5 * k); ctx.set_line_width(5)
+            x = -180 + j * 80
+            ctx.move_to(x, 40); ctx.curve_to(x + 20, 0, x - 20, -40, x, -100); ctx.stroke()
+    else:
+        rg = cairo.RadialGradient(0, -20, 10, 0, -20, 260)
+        rg.add_color_stop_rgba(0, 1, 0.45, 0.08, 0.55 * k); rg.add_color_stop_rgba(1, 1, 0.3, 0.05, 0)
+        ctx.arc(0, -20, 270, 0, 6.3); ctx.set_source(rg); ctx.fill()
+        # hình bóng chung đứng ngoài xe, quay lưng về xe
+        ctx.save(); ctx.translate(470, 40)
+        ve.circ(ctx, 0, -170, 30, (70, 74, 80), ve.OUT, 4)
+        ve.rr(ctx, -34, -136, 68, 130, 20); ve.fs(ctx, (70, 74, 80), ve.OUT, 4)
+        ve.box(ctx, -28, -10, 22, 110, (60, 64, 70), ve.OUT, 3); ve.box(ctx, 6, -10, 22, 110, (60, 64, 70), ve.OUT, 3)
+        ctx.restore()
+        for j in range(4):
+            ctx.set_source_rgba(1, 0.5, 0.1, 0.8 * k); ctx.set_line_width(6)
+            y = -150 + j * 40
+            ctx.move_to(250, y); ctx.curve_to(300, y - 15, 360, y + 15, 420, y); ctx.stroke()
+        ctx.set_source_rgba(1, 0.35, 0.05, 0.75 * k)
+        ve.rr(ctx, 400, -130, 30, 110, 10); ctx.fill()
+    ctx.restore()
+    ctx.restore()
+
+
+ve.INSERTS.update({'tien_chay': ins_tien_chay, 'so_do_xe': ins_so_do_xe})
+
+
+# ------------------------------------------------------------------ khung 3D
+_CACHE = {}
+
+
+def load3d(k):
+    if k in _CACHE:
+        return _CACHE[k]
+    fp = os.path.join(F3D, f'f_{k:05d}.jpg'); mp = os.path.join(F3D, f'm_{k:05d}.json')
+    if not (os.path.exists(fp) and os.path.exists(mp)):
+        return None
+    im = Image.open(fp).convert('RGB').resize((W, H), Image.BICUBIC)
+    meta = json.load(open(mp))
+    if len(_CACHE) > 6:
+        _CACHE.pop(next(iter(_CACHE)))
+    _CACHE[k] = (np.asarray(im, np.float32), meta)
+    return _CACHE[k]
+
+
+def project(meta, p):
+    M = meta['M']
+    x = M[0][0] * p[0] + M[0][1] * p[1] + M[0][2] * p[2] + M[0][3]
+    y = M[1][0] * p[0] + M[1][1] * p[1] + M[1][2] * p[2] + M[1][3]
+    z = M[2][0] * p[0] + M[2][1] * p[1] + M[2][2] * p[2] + M[2][3]
+    if z > -0.05:
+        return None
+    f = meta['fpx']
+    return (540 + f * x / -z, 960 - f * y / -z, -z)
+
+
+def stand(meta, x2d, y2d):
+    """điểm chân nhân vật 2D (x, y theo hệ 1080x1920 của máy 2D) -> (sx, sy, tỉ lệ) trên khung 3D."""
+    o = meta['o']
+    dy = (ve.FEET - y2d) / 70.0 * 1.2
+    P = (o[0] + (x2d - 540) / meta['xs'], o[1] + meta['stage_y'] + dy, meta['floor_z'])
+    a = project(meta, P)
+    b = project(meta, (P[0], P[1], P[2] + MAN_H))
+    if not a or not b:
+        return None
+    return a[0], a[1], (a[1] - b[1]) / PUP_H
+
+
+def frame3d(t, sc):
+    """ảnh nền 3D (numpy) + meta nội suy giữa 2 khung 15 fps."""
+    kf = t * FPS3D
+    k = int(kf); fr = kf - k
+    A = load3d(k)
+    if A is None:
+        for d in range(1, 6):
+            A = load3d(k - d) or load3d(k + d)
+            if A:
+                break
+    if A is None:
+        return None, None
+    B = load3d(k + 1)
+    if B is not None and B[1]['scene'] == A[1]['scene'] and fr > 0.02:
+        img = A[0] * (1 - fr) + B[0] * fr
+        return img, (A[1], B[1], fr)
+    return A[0], (A[1], None, 0.0)
+
+
+def stand_i(metas, x2d, y2d):
+    a, b, fr = metas
+    p = stand(a, x2d, y2d)
+    if b is None or p is None:
+        return p
+    q = stand(b, x2d, y2d)
+    if q is None:
+        return p
+    return tuple(p[i] * (1 - fr) + q[i] * fr for i in range(3))
+
+
+def soft_shadow(ctx, x, y, s, lx):
+    dx = -24 * s if lx > x else 24 * s
+    rg = cairo.RadialGradient(x + dx, y + 6 * s, 4, x + dx, y + 6 * s, 120 * s)
+    rg.add_color_stop_rgba(0, 0, 0, 0, 0.5); rg.add_color_stop_rgba(0.6, 0, 0, 0, 0.22); rg.add_color_stop_rgba(1, 0, 0, 0, 0)
+    ctx.save(); ctx.translate(x + dx, y + 6 * s); ctx.scale(1.0, 0.2); ctx.translate(-(x + dx), -(y + 6 * s))
+    ctx.arc(x + dx, y + 6 * s, 120 * s, 0, 6.3); ctx.set_source(rg); ctx.fill()
+    ctx.restore()
+
+
+def smoke(ctx, x, y, s, t):
+    import random
+    rnd = random.Random(3)
+    for i in range(14):
+        ph = (t * 0.18 + i / 14.0) % 1.0
+        px = x + (rnd.uniform(-40, 40) + ph * 120) * s
+        py = y - ph * 900 * s
+        r = (50 + ph * 220) * s
+        rg = cairo.RadialGradient(px, py, 2, px, py, r)
+        a = 0.5 * (1 - ph) * min(1.0, ph * 5)
+        rg.add_color_stop_rgba(0, 0.62, 0.62, 0.64, a); rg.add_color_stop_rgba(1, 0.55, 0.55, 0.58, 0)
+        ctx.arc(px, py, r, 0, 6.3); ctx.set_source(rg); ctx.fill()
+
+
+def glow(ctx, x, y, s, t):
+    fl = 0.85 + 0.15 * math.sin(t * 13) * math.sin(t * 7.3)
+    rg = cairo.RadialGradient(x, y, 10, x, y, 520 * s)
+    rg.add_color_stop_rgba(0, 1, 0.62, 0.2, 0.55 * fl); rg.add_color_stop_rgba(0.4, 1, 0.4, 0.1, 0.22 * fl); rg.add_color_stop_rgba(1, 1, 0.3, 0.05, 0)
+    ctx.arc(x, y, 520 * s, 0, 6.3); ctx.set_source(rg); ctx.fill()
+
+
+def draw_people(ctx, sc, metas, lt, dur, lx):
+    items = []
+    for ex in sc.get('extras') or []:
+        items.append((ex, True))
+    for c in sc.get('cast') or []:
+        items.append((c, False))
+    placed = []
+    for c, is_ex in items:
+        act = c.get('act', 'wait')
+        x = c.get('x', 540)
+        first = act.split('>')[0]
+        if first in ('walk', 'run', 'sneak', 'flee', 'ride') and c.get('from') is not None:
+            nseg = len(act.split('>'))
+            k = ve.ease(lt / max(0.4, (dur / nseg) * 0.9))
+            x = c['from'] + (x - c['from']) * k
+        if first == 'exit' and c.get('to_x') is not None:
+            k = ve.ease(lt / max(0.4, dur * 0.85))
+            x = x + (c['to_x'] - x) * k
+        y = c.get('y', ve.FEET - 70 if is_ex else ve.FEET)
+        p = stand_i(metas, x, y)
+        if p is None:
+            continue
+        srel = c.get('s', 0.72 if is_ex else 1.0) / (0.72 if is_ex else 1.0)
+        placed.append((p[1], p, c, act, srel, is_ex))
+    names = []
+    for _, (sx, sy, sc_), c, act, srel, is_ex in sorted(placed, key=lambda q: q[0]):
+        s = sc_ * srel
+        if s <= 0.05 or sx < -300 or sx > W + 300:
+            continue
+        soft_shadow(ctx, sx, sy, s, lx)
+        face = c.get('face', 1)
+        yy = sy
+        if c.get('ride'):
+            ve.motorbike(ctx, sx, sy, s * 0.9, tuple(c.get('bike', (60, 60, 66))), face)
+            yy = sy - 150 * s
+        top = ve.puppet(ctx, sx, yy, c.get('who', 'canbo'), 'ride' if c.get('ride') else act,
+                        lt + (c.get('x', 0) / 300.0 if is_ex else 0), dur, face, s)
+        if c.get('name') and not is_ex:
+            names.append((top[0], top[1], c['name']))
+    return names
+
+
+def make_frame(spec, scenes, t, end_at, total):
+    if t >= end_at:
+        return cck.make_frame(spec, scenes, t, end_at, total)
+    i = 0
+    for j, sc in enumerate(scenes):
+        if sc['t0'] <= t:
+            i = j
+    sc = scenes[i]
+    if sc.get('type', 'stage') != 'stage':
+        return cck.make_frame(spec, scenes, t, end_at, total)
+    img3, metas = frame3d(t, sc)
+    if img3 is None:
+        print(f'  thieu khung 3D t={t:.2f} -> may 2D', flush=True)
+        return cck.make_frame(spec, scenes, t, end_at, total)
+    sc['_idx'] = i
+    c0 = scenes[sc['chain']]['t0']
+    lt = t - c0
+    chain_end = sc['t1']
+    for j in range(i + 1, len(scenes)):
+        if scenes[j]['chain'] == sc['chain']:
+            chain_end = scenes[j]['t1']
+        else:
+            break
+    dur = max(0.8, chain_end - c0)
+    ox = oy = 0
+    if sc.get('shake'):
+        bt = t - sc['t0']
+        if bt < 0.9:
+            amp = float(sc['shake']) * 9 * (1 - bt / 0.9)
+            ox, oy = amp * math.sin(bt * 70), amp * math.cos(bt * 53)
+    a = np.clip(img3, 0, 255).astype(np.uint8)
+    bgra = np.dstack([a[:, :, 2], a[:, :, 1], a[:, :, 0], np.full(a.shape[:2], 255, np.uint8)]).copy()
+    surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    ctx = cairo.Context(surf)
+    ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.paint()
+    src = cairo.ImageSurface.create_for_data(memoryview(bgra), cairo.FORMAT_RGB24, W, H, W * 4)
+    ctx.save(); ctx.translate(ox, oy)
+    ctx.set_source_surface(src, 0, 0); ctx.paint()
+    m = metas[0]
+    o = m['o']
+    lp = project(m, m['light'])
+    if lp is None or not (-600 < lp[0] < W + 600 and -900 < lp[1] < H):
+        lp = (540 if m['kind'] != 'sun' else 900, 0 if m['kind'] != 'sun' else 300, 1)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    names = draw_people(ctx, sc, metas, lt, dur, lp[0])
+    ctx.restore()
+    sc2 = dict(sc); sc2['light'] = (lp[0], lp[1], m['kind'])
+    xf = cck.Xf(540, 960, 1.0, 0, 0)
+    cck.light_overlay(ctx, sc2, xf, m['bg'], t)
+    if m.get('dark'):
+        ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(0.02, 0.04, 0.1, 0.12); ctx.fill()
+    opts = sc.get('opts') or {}
+    for h in m.get('hot') or []:
+        hp = project(m, h)
+        if hp:
+            hs = stand(m, 540, ve.FEET)
+            ss = hs[2] if hs else 0.8
+            if opts.get('glow'):
+                glow(ctx, hp[0] + ox, hp[1] + oy, ss, t)
+            if opts.get('smoke'):
+                smoke(ctx, hp[0] + ox, hp[1] - 40 * ss + oy, ss, t)
+    cck.dust(ctx, t)
+    cck.post(ctx)
+    surf.flush()
+    img = Image.frombuffer('RGBA', (W, H), bytes(surf.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB')
+    first_shot_end = max(s_['t1'] for s_ in scenes if s_['shot'] == 0)
+    title_on = t < min(9.0, first_shot_end)
+    sc['_sub_on'] = True
+    return cck.overlay(img, sc, t, lt, spec, xf, names, title_on, None)
+
+
+def sample_t(sc):
+    return min(sc['t0'] + 1.7, (sc['t0'] + sc['t1']) / 2 if sc['t1'] - sc['t0'] < 2.2 else sc['t0'] + 1.7)
+
+
+def main():
+    dry = os.environ.get('DRY') == '1'
+    OUT = cck.OUT; WORK = cck.WORK
+    os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
+    spec = cck.load_spec()
+    scenes = cck.expand(spec)
+    chunks, spans, voice_end, t_at = cck.timeline(spec, scenes, dry)
+    for i, sc in enumerate(scenes):
+        nxt = scenes[i + 1]['lpos'] if i + 1 < len(scenes) else None
+        sc['t_voice_end'] = t_at(nxt) if nxt is not None else voice_end
+    end_at = voice_end + 0.5
+    total = end_at + 2.6
+    print(f'{len(scenes)} cau, giong {voice_end:.1f}s, tong {total:.1f}s', flush=True)
+    if os.environ.get('TL_OUT'):
+        rows, ci, last_chain = [], -1, None
+        for i, sc in enumerate(scenes):
+            if sc['chain'] != last_chain:
+                ci += 1; last_chain = sc['chain']
+            c0 = scenes[sc['chain']]['t0']
+            c1 = sc['t1']
+            for j in range(i + 1, len(scenes)):
+                if scenes[j]['chain'] == sc['chain']:
+                    c1 = scenes[j]['t1']
+                else:
+                    break
+            rows.append(dict(i=i, t0=sc['t0'], t1=sc['t1'], c0=c0, c1=c1, ci=ci, type=sc.get('type', 'stage'), bg=sc.get('bg'),
+                             opts=sc.get('opts') or {}, cam=sc.get('cam', 'wide')))
+        sent_ks = sorted({int(sample_t(sc) * FPS3D) + d for sc in scenes if sc.get('type', 'stage') == 'stage' for d in (0, 1)})
+        json.dump(dict(fps3d=FPS3D, end_at=end_at, total=total, scenes=rows, sent_ks=sent_ks), open(os.environ['TL_OUT'], 'w'), ensure_ascii=False)
+        print('tl ->', os.environ['TL_OUT'], len(sent_ks), 'khung soat')
+        return
+    if os.environ.get('SENT_FRAMES') == '1':
+        paths = []
+        for i, sc in enumerate(scenes):
+            p = os.path.join(OUT, f's_{i:02d}.png')
+            make_frame(spec, scenes, sample_t(sc), end_at, total).save(p)
+            paths.append(p)
+        for g in range(0, len(paths), 12):
+            cck.grid(paths[g:g + 12], os.path.join(OUT, f'luoi_{g // 12}.jpg'))
+        make_frame(spec, scenes, 0.5, end_at, total).save(os.path.join(OUT, 'bia.png'))
+        return
+    import subprocess
+    wav = os.path.join(WORK, 'mix.wav')
+    cck.build_audio(chunks, spans, total, end_at, cck.pick_music(spec), spec.get('cliff', True), wav)
+    nf = int(total * cck.FPS)
+    tmp = os.path.join(WORK, 'v.mp4')
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(cck.FPS), '-i', '-',
+           '-c:v', 'libx264', '-preset', os.environ.get('X264_PRESET', 'veryfast'), '-crf', '20', '-pix_fmt', 'yuv420p', tmp]
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    qc = []
+    for fi in range(nf):
+        t = fi / cck.FPS
+        im = make_frame(spec, scenes, t, end_at, total)
+        pr.stdin.write(im.tobytes())
+        if fi % (cck.FPS * 6) == 0:
+            qc.append(im.resize((270, 480)))
+        if fi % (cck.FPS * 20) == 0:
+            print(f'  khung {fi}/{nf}', flush=True)
+    pr.stdin.close()
+    if pr.wait() != 0:
+        sys.exit('ffmpeg video loi')
+    final = os.path.join(OUT, 'out.mp4')
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+                        '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k',
+                        '-shortest', '-movflags', '+faststart', final])
+    if r.returncode != 0:
+        sys.exit('ffmpeg ghep loi')
+    cols = 6
+    rows = (len(qc) + cols - 1) // cols
+    G = Image.new('RGB', (270 * cols, 480 * rows))
+    for i, im in enumerate(qc):
+        G.paste(im, ((i % cols) * 270, (i // cols) * 480))
+    G.save(os.path.join(OUT, 'qc.jpg'), quality=80)
+    print(f'ok {total:.1f} {nf} frames')
+
+
+if __name__ == '__main__':
+    main()
