@@ -54,7 +54,7 @@ S = [
       cast=[C('hx', [-8.2, -4.7], expr='surprised', act=[[0, 'nhay']])]),
 ]
 for sh in S:
-    sh['bg'] = 'san'
+    sh['bg'] = 'san'; sh['type'] = 'vv'
 sp = dict(style='vv', full=True, dao_dien=False, grade='none', format='landscape' if LAND else 'vertical', title='Vợ nhặt', part='(Thử 3D)',
           series='LIÊN THIÊN – XUYÊN KHÔNG', badge='THỬ 3D', hook_text='Xuyên không thành anh Tràng', end_text='CÒN TIẾP', tts=True, speed=0.9,
           tag='lt-thu3d' + ('h' if LAND else 'v'), cast=CAST, shots=S,
