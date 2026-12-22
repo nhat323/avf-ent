@@ -1,0 +1,50 @@
+{
+ "ngay": "2026-12-22",
+ "keo": {
+  "crow4": [],
+  "crow5": [
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3621,
+     3624
+    ],
+    "sl": 3631,
+    "tp": [
+     3604,
+     3592
+    ],
+    "gio_dang": "22/12 10:55",
+    "nen_cuoi": "22/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7721972081830808833",
+    "request_id": "c61ae4ae0c324632b5b49bdbffe27b2e"
+   }
+  ]
+ },
+ "bai_trong_ngay": {
+  "crow4": [
+   {
+    "gio": "22/12 10:55",
+    "loai": "after_tp1",
+    "keo": "20261221 crow4 #2",
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721972014642236679"
+   }
+  ],
+  "crow5": [
+   {
+    "gio": "22/12 10:55",
+    "loai": "before"
+   }
+  ]
+ },
+ "ghi_chu": "Keo dang mo crow4 van nam trong setups/20261221.json (keo cuoi crow4)."
+}
