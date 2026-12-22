@@ -96,6 +96,8 @@ def chars(M, sh, ts, dk, spc, cam, W, H):
             g2 = cam3d.project(cam, (den[0] + R_, den[1], den[2]), W, H)
             r = max(12.0, g2[0] - g[0]) if g2 else 60
             fl = 1 + .06 * math.sin(ts * 9)
+            if (sh.get('b3') or {}).get('den_nhay'):   # 22/12 (tập 21): đèn chập chờn khi dây mây trượt
+                fl *= max(.15, abs(math.sin(ts * 5.3) * math.sin(ts * 2.1 + 1.3)) ** .6)
             glow = (f'<defs><radialGradient id="gl"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".25" stop-color="#ffe680" stop-opacity=".85"/>'
                     f'<stop offset="1" stop-color="#ffd040" stop-opacity="0"/></radialGradient></defs>'
                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * 1.6 * fl)}" fill="url(#gl)"/>'
@@ -133,7 +135,10 @@ def frame(fi, M):
         cam = cam3d.cam_of(sp, tl, cam3d.tq(tt))
         glow, body, tags = chars(M, sh, ts, dk, sp.get('cast', {}), cam, W, H)
         if (sh.get('b3') or {}).get('dem'):   # 22/12: cảnh đêm – phủ xanh tối lên nền lẫn chibi, quầng đèn vẽ sau để vẫn sáng
-            o.append(body); o.append(f'<rect width="{W}" height="{H}" fill="#0a1030" opacity=".38"/>'); o.append(glow)
+            b3_ = sh.get('b3') or {}
+            o.append(body); o.append(f'<rect width="{W}" height="{H}" fill="#0a1030" opacity="{b3_.get("dem_op", .38)}"/>')
+            if b3_.get('am'): o.append(f'<rect width="{W}" height="{H}" fill="#ffa040" opacity="{b3_["am"] if b3_["am"] is not True and b3_["am"] != 1 else .12}"/>')   # 22/12: lán sáng đèn – phủ ấm
+            o.append(glow)
         else:
             o.append(glow); o.append(body)
         o.append(tags)
