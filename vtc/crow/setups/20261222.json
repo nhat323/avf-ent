@@ -1,7 +1,34 @@
 {
  "ngay": "2026-12-22",
  "keo": {
-  "crow4": [],
+  "crow4": [
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "sell",
+    "entry": [
+     3598,
+     3601
+    ],
+    "sl": 3605,
+    "tp": [
+     3575,
+     3560
+    ],
+    "gio_dang": "22/12 18:58",
+    "nen_cuoi": "22/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow4_1_1900b.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow4_2_1900b.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722096201277000961",
+    "request_id": "ef38893a7f974a7e949fc9b5f0a0971e",
+    "dem_song": "s1 3630.03->3604.51, s2 3627.64, s3 ->3583.13, cho s4 Fibo 0.382 (0.5=3605.4 chong vung s1)"
+   }
+  ],
   "crow5": [
    {
     "kenh": "CrowConcept 5.0",
@@ -23,10 +50,36 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7721972081830808833",
-    "request_id": "c61ae4ae0c324632b5b49bdbffe27b2e"
+    "request_id": "c61ae4ae0c324632b5b49bdbffe27b2e",
+    "ket_qua": "khong khop (nen sau dang max high 3612.06 < 3621), nen 11:00 xuong 3598.99 qua TP1 3604"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3597,
+     3600
+    ],
+    "sl": 3605,
+    "tp": [
+     3582,
+     3572
+    ],
+    "gio_dang": "22/12 18:55",
+    "nen_cuoi": "22/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7722095319776759048",
+    "request_id": "43aa24732f864294a78ad66abae79fef"
    }
   ]
  },
