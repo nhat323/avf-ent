@@ -196,8 +196,8 @@ P = [
        cast=[C('ld', (1.8, 1.4), expr='scared', act=[[0, 'run'], [1, 'lac']])], kb=K('cận ông lái đò hốt hoảng kể', 'ông chỉ sang sông', mt='đêm', am='')),
   dict(say='Quản Tuất cũng đứng trên bờ, nhìn sang lán không chớp mắt.', b3=dict(NG), c3=goc.trung(4.8, -.6, lech=1.2, xa=4.2),
        cast=[C('tu', (4.8, -.6), face=-1, do='so', expr='angry')], kb=K('quản Tuất đứng trên bờ trong tối', 'hắn siết cuốn sổ', mt='đêm', am='gió')),
-  dict(say='Tôi biết, sáng mai cả làng sẽ kéo đến.', b3=dict(LIT, dem_exp=-1.0, dem_op=.32, am=0), c3=goc.thap(.4, 1.2),
-       cast=[C('toi', (.4, 1.2), expr='normal', act=[[0, 'gat']])], kb=K('góc thấp Tràng đứng trước lán sáng đèn', 'Tràng nhìn về phía làng', mt='đêm, lán sáng sau lưng', am='nhạc bật, CÒN TIẾP')),
+  dict(say='Tôi biết, sáng mai cả làng sẽ kéo đến.', b3=dict(LIT, dem_exp=-1.0, dem_op=.32, am=0, den_r=.35), c3=goc.thap(.4, 1.2),
+       cast=[C('toi', (1.3, 1.2), expr='normal', act=[[0, 'gat']])], kb=K('góc thấp Tràng đứng trước lán sáng đèn', 'Tràng nhìn về phía làng', mt='đêm, lán sáng sau lưng', am='nhạc bật, CÒN TIẾP')),
  ],
 ]
 
