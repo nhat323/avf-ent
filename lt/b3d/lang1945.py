@@ -285,6 +285,7 @@ def build_extra(name, B):
         for i in range(5): cyl(.04, .9, (-4.5 + i * .25, -1.8, .45), TRE, rot=(.3, 0, 0), v=6)   # bó tre dựa
         if B.get('ban_thu'): ban_thu(*B.get('ban_xy', (.6, .9))); phen_ve(*B.get('phen_xy', (-3.3, 1.3)))
         if B.get('den_tre'): den_tre(B)
+        if B.get('gop'): gop_lang(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -497,6 +498,7 @@ def animate_tre(tt, b3):
     on = bool(b3.get('den'))
     show = {'chai': bool(b3.get('chai')), 'chai_treo': bool(b3.get('chai_treo')), 'ong': bool(b3.get('ong')),
             'may_guong': bool(b3.get('may_guong')), 'day_dien': bool(b3.get('day_dien'))}
+    show['gop'] = bool(b3.get('gop')); show['phen_rach'] = bool(b3.get('phen_rach'))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -508,3 +510,31 @@ def animate_tre(tt, b3):
             for o in GROUPS.get(g, []): o.hide_render = True
     for hub, w in SPIN:
         hub.rotation_euler[1] = tt * (w if (b3.get('quay_guong') or w < 1.5) else 0.0)
+
+
+# ---------- 23/12 (tập 22 «Cả làng kéo đến»): đồ làng góp + phên bị rạch ----------
+def gop_lang(B):
+    """B.gop=1 (set 'xuong'): chõng tre thấp cạnh bàn thử (mặc định (ban_x+1.5, ban_y+.35)) bày 10 chai làng góp (2 hàng)
+    + rổ đồng vụn dưới đất bên phải + nồi đồng thủng – nhóm 'gop' (b3.gop=1 mới hiện).
+    Phên vẽ bị rạch góc trên phải (nhóm 'phen_rach', b3.phen_rach=1) đặt theo b3d.phen_xy."""
+    bx, by = B.get('ban_xy', (.6, .9))
+    x, y = B.get('gop_xy', (bx + 1.5, by + .35))
+    box((1.1, .5, .04), (x, y, .45), TRE, grp='gop')
+    for sx in (-.5, .5):
+        for sy in (-.2, .2): cyl(.025, .45, (x + sx, y + sy, .225), TRE, grp='gop', v=6)
+    for k in range(10):
+        cx_, cy_ = x - .4 + (k % 5) * .2, y - .1 + (k // 5) * .2
+        rr = .045 + .01 * (k % 3); h = .2 + .04 * (k % 4)
+        col = ((.30, .45, .30), (.45, .32, .18), (.62, .70, .66))[k % 3]
+        cyl(rr, h * .7, (cx_, cy_, .47 + h * .35), col, grp='gop', v=12)
+        cone(rr, rr * .4, h * .15, (cx_, cy_, .47 + h * .775), col, grp='gop', v=12)
+        cyl(rr * .4, h * .18, (cx_, cy_, .47 + h * .94), col, grp='gop', v=8)
+    rx, ry = x + .85, y + .05
+    cone(.2, .28, .16, (rx, ry, .08), (.66, .52, .28), grp='gop', v=16)                  # rổ tre
+    rnd = random.Random(22)
+    for k in range(9):
+        box((rnd.uniform(.05, .12), .03, .02), (rx + rnd.uniform(-.14, .14), ry + rnd.uniform(-.14, .14), .17), DONG, rot=(0, 0, rnd.uniform(0, 3)), grp='gop')
+    cyl(.16, .14, (rx + .1, ry - .38, .07), DONG, grp='gop', v=16)                       # nồi đồng thủng
+    px, py = B.get('phen_xy', (-3.3, 1.3))
+    box((.55, .07, .45), (px + .55, py, 1.4), DEN, grp='phen_rach')
+    for k in range(3): box((.03, .08, .12), (px + .28 + k * .2, py, 1.15), (.80, .70, .48), rot=(0, .6, 0), grp='phen_rach')
