@@ -213,7 +213,7 @@ A(G(70, [w('BÌNH LUẬN CHO MÌNH BIẾT NHÉ', 70, size=110, y=.5, maxw=940, h
 A(G(71, [w('CHIA SẺ GÓC NHÌN – KHÔNG PHẢI KHUYẾN NGHỊ ĐẦU TƯ', 71, size=92, maxw=900)], 'gray'))
 
 thumb = dict(lines=[dict(t='1.137 TỶ USD', c='white', size=100),
-                    dict(t='VẪN NHẬP SIÊU', c='red', size=100),
+                    dict(t='VẪN NHẬP SIÊU', c='red', size=88),
                     dict(t='TIỀN VỀ AI?', c='yellow', size=110)],
              img=C + 'p01_cang_container.jpg', chip='Nhận định 22/12')
 spec = dict(d, scenes=S, music_db=-30, tint='blue', thumb=thumb)
