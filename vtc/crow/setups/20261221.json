@@ -47,12 +47,13 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_2_1900.jpg"
     ],
-    "trang_thai": "mo",
-    "da_dang_after": "tp1",
+    "trang_thai": "full_tp",
+    "da_dang_after": "tp2",
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721733932584062228",
     "su_kien": {
      "khop": "21/12 20:00",
-     "tp1": "21/12 20:30"
+     "tp1": "21/12 20:30",
+     "tp2": "22/12 11:00"
     },
     "after": [
      {
@@ -64,8 +65,19 @@
       ],
       "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7721972014642236679",
       "request_id": "2e95380478044cf0b44b0372ee74256b"
+     },
+     {
+      "loai": "tp2",
+      "gio_dang": "22/12 18:54",
+      "anh": [
+       "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261221/crow4_1_1900.jpg",
+       "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261222/crow4_2_1900.jpg"
+      ],
+      "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722095274469952788",
+      "request_id": "f60b9961612942ffa284854a4e0ec40d"
      }
-    ]
+    ],
+    "ket_qua": "khop 20:00, TP1 20:30, TP2 3599 nen 11:00 22/12 (low 3598.99), khong ve lai entry"
    }
   ],
   "crow5": [
