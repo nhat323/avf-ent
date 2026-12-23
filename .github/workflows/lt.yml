@@ -53,7 +53,7 @@ jobs:
         run: echo "b3d=$(jq -r 'if .b3d then 1 else 0 end' ../spec.json)" >> "$GITHUB_OUTPUT"
       - name: Nen 3D (Blender, Lien Thien 2.5D 21/12)
         if: steps.chk.outputs.b3d == '1'
-        timeout-minutes: 150
+        timeout-minutes: 190
         run: |
           exec > >(tee -a ../nen3d.log) 2>&1
           sudo apt-get install -y -qq --no-install-recommends libegl1 libgl1 libegl-mesa0 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 >/dev/null
@@ -64,11 +64,12 @@ jobs:
           TL_OUT=$PWD/../tl.json python3 editor/ksc_svg.py
           if [ "$(jq -r '.format' ../spec.json)" = "landscape" ]; then RW=1280; RH=720; else RW=720; RH=1280; fi
           NF=$(python3 -c "import json;t=json.load(open('../tl.json'));print(int((t['D']-t['TAIL']+.2)*15)+1)")
-          H1=$((NF/2)); mkdir -p ../b3
+          H1=$((NF/3)); H2=$((2*NF/3)); mkdir -p ../b3   # 24/12: 3 tien trinh (runner 4 nhan) – tap 23 2 tien trinh mat 127 phut
           /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $H1 > ../b3a.log 2>&1 &
-          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH $H1 $NF > ../b3b.log 2>&1 &
+          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH $H1 $H2 > ../b3b.log 2>&1 &
+          /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH $H2 $NF > ../b3c.log 2>&1 &
           wait
-          tail -n 2 ../b3a.log; tail -n 2 ../b3b.log
+          tail -n 2 ../b3a.log; tail -n 2 ../b3b.log; tail -n 2 ../b3c.log
           /tmp/bv/bin/python b3d/r3d.py ../spec.json ../tl.json ../b3 $RW $RH 0 $NF 2>&1 | tail -2
           ls ../b3 | wc -l
       - name: Dung
@@ -102,7 +103,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", JOB: "${{ inputs.job_id }}" }
         run: |
           mkdir -p ../dbg
-          for f in nen3d b3a b3b; do [ -f ../$f.log ] && grep -v -i -E 'https?://|sslip|supabase|token|key|voice' ../$f.log | tail -60 > ../dbg/$f.txt; done
+          for f in nen3d b3a b3b b3c; do [ -f ../$f.log ] && grep -v -i -E 'https?://|sslip|supabase|token|key|voice' ../$f.log | tail -60 > ../dbg/$f.txt; done
           for f in 00000 00060 00150 00300; do cp ../b3/f_$f.jpg ../dbg/ 2>/dev/null || true; done
           gh release delete "dbg-$JOB" -y --cleanup-tag 2>/dev/null || true
           gh release create "dbg-$JOB" ../dbg/* --title "dbg $JOB" --notes "nhat ky nen 3D" || true

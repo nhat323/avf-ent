@@ -102,6 +102,22 @@ def chars(M, sh, ts, dk, spc, cam, W, H):
                     f'<stop offset="1" stop-color="#ffd040" stop-opacity="0"/></radialGradient></defs>'
                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * 1.6 * fl)}" fill="url(#gl)"/>'
                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * .16)}" fill="#fffef2"/>')
+    b3_ = sh.get('b3') or {}
+    if b3_.get('dens'):   # 24/12 (tập 24): nhiều đèn chai (xóm) – mỗi phần tử [x, y, z, r]; den_mo 1 = sáng yếu đỏ (máy phát quá tải)
+        mo = b3_.get('den_mo')
+        c0, c1, c2, op = ('#ffd0a0', '#ff9040', '#ff6020', .55) if mo else ('#fffbe0', '#ffe680', '#ffd040', 1.0)
+        glow += (f'<defs><radialGradient id="gm"><stop offset="0" stop-color="{c0}" stop-opacity="{op}"/><stop offset=".25" stop-color="{c1}" stop-opacity="{op * .8:.2f}"/>'
+                 f'<stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient></defs>')
+        for d in b3_['dens']:
+            g = cam3d.project(cam, d[:3], W, H)
+            if not g: continue
+            R_ = d[3] if len(d) > 3 else .5
+            g2 = cam3d.project(cam, (d[0] + R_, d[1], d[2]), W, H)
+            r = max(8.0, g2[0] - g[0]) if g2 else 30
+            fl = 1 + .06 * math.sin(ts * 9 + d[0])
+            if mo: fl *= .55 + .1 * math.sin(ts * 3 + d[0])
+            glow += (f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * 1.6 * fl)}" fill="url(#gm)"/>'
+                     f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(abs(r) * (.08 if mo else .16))}" fill="{c0}"/>')
     items.sort(key=lambda it: -it[0])   # xa vẽ trước
     return glow, ''.join(i[1] for i in items), ''.join(i[2] for i in items)
 

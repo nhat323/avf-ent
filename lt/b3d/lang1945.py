@@ -185,13 +185,13 @@ def animate(tt, sh):
     for o, base, ph in SWAY:
         o.location.x = base.x + .05 * math.sin(tt * 1.3 + ph); o.location.y = base.y + .03 * math.cos(tt * 1.1 + ph)
     b3 = (sh or {}).get('b3', {})
-    animate_extra(tt, b3)
     st = b3.get('bep', 'ba_hon')
     if _state.get('bep') != st:
         on = {'ba_hon': ('ba_hon',), 'dap': ('ba_hon', 'dap'), 'xong': ('xong',), 'khoi': ('xong', 'khoi')}.get(st, ())
         for g, objs in GROUPS.items():
             for o in objs: o.hide_render = g not in on
         _state['bep'] = st
+    animate_extra(tt, b3)   # 24/12: chạy SAU khối bếp – trước đây khung đầu mỗi tiến trình bị ẩn hết nhóm (dây, chai, máy…)
     many = bool(b3.get('khoi_nhieu')) and st == 'ba_hon'
     show = (st == 'khoi') or many
     bx, by = BEP_XY[0] - (1.6 if st == 'ba_hon' else 0), BEP_XY[1]
@@ -287,6 +287,7 @@ def build_extra(name, B):
         if B.get('den_tre'): den_tre(B)
         if B.get('gop'): gop_lang(B)
         if B.get('pha'): pha_hoai(B)
+        if B.get('xom'): xom_dien(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -501,6 +502,7 @@ def animate_tre(tt, b3):
             'may_guong': bool(b3.get('may_guong')), 'day_dien': bool(b3.get('day_dien'))}
     show['gop'] = bool(b3.get('gop')); show['phen_rach'] = bool(b3.get('phen_rach'))
     for g in PHA_G: show[g] = bool(b3.get(g))
+    show.update(_xom_show(b3))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -615,3 +617,68 @@ def pha_hoai(B):
     box((.22, .14, .02), (5.3, 3.85, .03), SAT, rot=(0, 0, .3), grp=g)
     box((.14, .05, .05), (5.32, 3.84, .07), (.80, .16, .12), rot=(0, 0, .3), grp=g)
     line((5.2, 3.8, .03), (4.6, 3.3, .02), .006, GAI, grp=g)
+
+
+# ---------- 24/12 lượt 00:23 (tập 24 «Đêm đầu tiên có điện»): xóm có đèn – dựng ở góc riêng x≈60 cùng cảnh 'xuong' ----------
+XOM_HOUSES = []
+
+
+def xom_dien(B):
+    """B.xom=1 (set 'xuong'): xóm ngụ cư dựng riêng quanh X0 = B.xom_x (mặc định 60) – máy quay chỉ cần cộng X0 vào x.
+    Toạ độ địa phương (cộng X0): đường đất ngang y -0.6..1.6 (chỗ đứng y 0..1.4); 3 nhà tranh nhỏ mặt trước y≈2.7–3.1 tại x -6, 0, +6
+    (nhà 1 = nhà Tràng ở xóm, 2 = mẹ bé Tí, 3 = bà hàng nước); nhà tối không đèn ở x -12, +12.
+    Đèn chai treo hiên: XOM_DEN[i] = (x, y, z) sợi tre (xem xom_den_xyz). Cọc tre đỡ dây ở x -11, -3, +3, +9 (y 1.9, cao 2.6).
+    Khóa b3: xom_day 1 (dây + cọc + chai treo), xd=[1,2,3] (chai nào sáng – sợi cam), su 1 (cổ chai làm sứ cách điện đầu cọc),
+    xom_ro 1 (đoạn dây chạm cọc tre ướt ở cọc x+3 – chỗ rò điện)."""
+    X = B.get('xom_x', 60)
+    box((50, 90, .2), (X + 5, 10, -.1), DAT)
+    box((24, 2.2, .025), (X, .5, .012), (.74, .60, .40))                                 # đường đất
+    box((50, 30, .02), (X + 5, 34, .01), (.55, .62, .32))
+    for i in range(12): bui_tre(X - 22 + i * 4.2, 22 + (i % 3), n=5, hmax=8, seed=80 + i)
+    rnd = random.Random(24)
+    for i in range(160):
+        gx, gy = rnd.uniform(X - 20, X + 20), rnd.uniform(-12, 18)
+        if -.8 < gy < 1.9 or (abs(gx - X) < 15 and 2.0 < gy < 7.5): continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    for k, (hx, hy) in enumerate(((-6, 4.3), (0, 4.6), (6, 4.3))):
+        nha_nho(X + hx, hy, seed=90 + k)
+        fy = hy - 1.5
+        for wx in (hx + 1.0,):                                                            # ô cửa sổ tối
+            box((.7, .1, .55), (X + wx, fy - .03, 1.2), DEN)
+        XOM_HOUSES.append((X + hx + .9, fy - .3))
+        chai(X + hx + .9, fy - .3, 1.45, h=.3, r=.075, g='xc%d' % (k + 1), treo=True)
+    for hx, hy in ((-12.5, 5.2), (12.5, 5.0)): nha_nho(X + hx, hy, seed=99)
+    bui_tre(X - 3, 8.5, seed=95); bui_tre(X + 3.2, 8.8, seed=96); cay(X - 9, 8, seed=97); cay(X + 9.5, 8.5, seed=98)
+    dong_rom(X - 9.2, 2.6); dong_rom(X + 9.3, 2.8)
+    cyl(.32, .62, (X - 4.1, 2.6, .31), SET2, v=18); cyl(.27, .05, (X - 4.1, 2.6, .63), DEN, v=18)   # chum nước
+    poles = [(-11, 1.9), (-3, 1.9), (3, 1.9), (9, 1.9)]
+    for px, py in poles:
+        cyl(.05, 2.6, (X + px, py, 1.3), TRE, grp='xom_day', v=8)
+        box((.5, .05, .05), (X + px, py, 2.45), TRE, grp='xom_day')
+        cyl(.045, .12, (X + px, py, 2.53), (.86, .88, .84), grp='su', v=10)              # cổ chai úp làm sứ
+        cyl(.06, .02, (X + px, py, 2.47), (.86, .88, .84), grp='su', v=10)
+    W_ = (.35, .25, .15)
+    pts = [(X - 16, 1.9, 2.55)] + [(X + px, py, 2.58) for px, py in poles]
+    for a, b in zip(pts, pts[1:]): line(a, b, .008, W_, grp='xom_day')
+    for (lx, ly), (px, py) in zip(XOM_HOUSES, ((-3, 1.9), (-3, 1.9), (3, 1.9))):
+        line((X + px, py, 2.58), (lx, ly, 2.2), .007, W_, grp='xom_day')
+    line((X + 3.05, 1.84, 2.58), (X + 3.0, 1.84, 1.6), .014, W_, grp='xom_ro')           # dây rủ chạm thân cọc ướt
+    cyl(.062, 1.7, (X + 3.0, 1.9, .85), (.22, .30, .26), grp='xom_ro', v=10)             # thân cọc ướt sẫm màu
+    ball(.07, (X + 3.0, 1.84, 1.6), (.20, .30, .45), scale=(1, 1, 1.6), grp='xom_ro')    # vệt ướt chỗ dây chạm
+
+
+def xom_den_xyz(B, i):
+    """toạ độ quầng đèn chai treo nhà i (1..3) trong xóm, cho b3.dens"""
+    X = B.get('xom_x', 60)
+    hx, hy = ((-6, 4.3), (0, 4.6), (6, 4.3))[i - 1]
+    return [X + hx + .9, hy - 1.8, 1.55]
+
+
+def _xom_show(b3):
+    on = b3.get('xom_day'); xd = b3.get('xd') or []
+    d = {'xom_day': bool(on), 'su': bool(b3.get('su')), 'xom_ro': bool(b3.get('xom_ro'))}
+    for i in (1, 2, 3):
+        d['xc%d' % i] = bool(on)
+        d['xc%d_sang' % i] = bool(on) and i in xd
+        d['xc%d_tat' % i] = bool(on) and i not in xd
+    return d

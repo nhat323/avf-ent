@@ -121,6 +121,7 @@ DO = {
     'ro': f'<g transform="translate(70 -160)"><ellipse cx="0" cy="0" rx="34" ry="14" fill="#c8a060" stroke="{K}" stroke-width="5"/><path d="M-34 0 q34 30 68 0" fill="#b08848" stroke="{K}" stroke-width="5"/></g>',
     'sach': f'<g transform="translate(66 -190) rotate(-10)"><rect x="-26" y="-36" width="52" height="66" rx="5" fill="#b8442e" stroke="{K}" stroke-width="5"/></g>',
     'gay': '<path d="M72 -170 L84 -2" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/>',
+    'duoc': '<path d="M70 -168 L80 -300" stroke="#8a5a2a" stroke-width="11" stroke-linecap="round"/><path d="M80 -300 C58 -330 70 -360 84 -392 C92 -362 108 -340 96 -302 Z" fill="#ff9a1a" stroke="#c2410c" stroke-width="4"/><path d="M84 -306 C76 -322 82 -340 86 -356 C92 -338 96 -322 90 -306 Z" fill="#ffe680"/>',   # 24/12: bó đuốc
     # 08/12: chổi tre – cán tre + bó nan xòe ở đầu dưới
     'choi': f'<g><path d="M72 -176 L92 -40" stroke="#9ab04a" stroke-width="9" stroke-linecap="round"/><path d="M92 -40 L70 6 M92 -40 L84 10 M92 -40 L98 10 M92 -40 L112 6 M92 -40 L122 0" stroke="#c8a060" stroke-width="5" stroke-linecap="round"/><path d="M84 -46 h18" stroke="{K}" stroke-width="5"/></g>',
     'roi': '<path d="M70 -170 L140 -300" stroke="#6a4a2a" stroke-width="9" stroke-linecap="round"/>',
