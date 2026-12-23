@@ -115,6 +115,101 @@ def ins_so_do_xe(ctx, t, o):
 ve.INSERTS.update({'tien_chay': ins_tien_chay, 'so_do_xe': ins_so_do_xe})
 
 
+# ------------------------------------------------------------------ 24/12 vụ Sông Trầu
+def ins_mu_bh(ctx, t, o):
+    """Chiếc mũ bảo hiểm nằm lẫn trong đống lá tràm khô dưới đất trũng (không thấy gì khác), khoanh vàng vật chứng. popts close."""
+    import random
+    ve.ins_backdrop(ctx, 'desk')
+    ve.vgrad(ctx, -400, -400, 1880, 2700, (70, 54, 36), (26, 20, 14))
+    rnd = random.Random(5)
+    ctx.save(); ctx.translate(540, 800)
+    s = 1.25 if o.get('close') else 1.0
+    s *= 1.0 + 0.04 * min(1.0, t / 4.0)
+    ctx.scale(s, s)
+    for q in range(240):  # lá tràm khô
+        x = rnd.uniform(-520, 520); y = rnd.uniform(-420, 420)
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rnd.uniform(0, 3.14))
+        ctx.save(); ctx.scale(1.0, 0.28); ctx.arc(0, 0, rnd.uniform(26, 44), 0, 6.3); ctx.restore()
+        c = rnd.choice([(150, 112, 64), (120, 88, 50), (176, 136, 80), (96, 70, 40)])
+        ve.fs(ctx, c, (60, 44, 26), 2)
+        ctx.restore()
+    for q in range(9):  # cành khô
+        x = rnd.uniform(-420, 420); y = rnd.uniform(-300, 300); a = rnd.uniform(0, 3.14)
+        ve.line(ctx, x, y, x + 260 * math.cos(a), y + 260 * math.sin(a), (70, 50, 30), 9)
+    # mũ bảo hiểm (nửa vòm, kính chắn nắng ngắn), nghiêng
+    ctx.save(); ctx.translate(-20, 20); ctx.rotate(-0.18)
+    ctx.save(); ctx.scale(1.25, 1.0); ctx.arc(0, 0, 150, math.pi, 2 * math.pi); ctx.restore()
+    ctx.line_to(190, 10); ctx.line_to(-190, 10); ctx.close_path()
+    ve.fs(ctx, (52, 58, 70), ve.OUT, 7)
+    ctx.save(); ctx.scale(1.25, 1.0); ctx.arc(-14, -20, 120, math.pi * 1.1, math.pi * 1.45); ctx.restore()
+    ctx.set_source_rgba(1, 1, 1, 0.22); ctx.set_line_width(14); ctx.stroke()
+    ve.box(ctx, -200, 2, 400, 26, (30, 32, 38), ve.OUT, 5, r=10)
+    ve.line(ctx, 120, 28, 170, 120, (40, 40, 44), 7)
+    ctx.restore()
+    for q in range(26):  # lá phủ lên mép mũ
+        x = rnd.uniform(-260, 260); y = rnd.uniform(0, 90)
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rnd.uniform(0, 3.14)); ctx.scale(1.0, 0.3)
+        ctx.arc(0, 0, rnd.uniform(28, 42), 0, 6.3); ctx.restore()
+        ve.fs(ctx, rnd.choice([(150, 112, 64), (120, 88, 50)]), (60, 44, 26), 2)
+    k = min(1.0, t / 1.2)
+    ctx.save(); ctx.scale(1.0, 0.55); ctx.arc(-20, 40, 300, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(9); ctx.stroke()
+    ctx.restore()
+
+
+def ins_rang(ctx, t, o):
+    """Sơ đồ nhận dạng răng (phiếu giám định): hai cung răng cách điệu trên giấy, các ô đánh dấu lần lượt."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(0.02)
+    ve.box(ctx, -340, -380, 680, 760, (236, 232, 220), ve.OUT, 6)
+    ve.box(ctx, -340, -380, 680, 80, (60, 80, 110), ve.OUT, 5)
+    for arc_y, sgn in ((-60, 1), (150, -1)):
+        for q in range(14):
+            a = math.pi * (0.08 + 0.84 * q / 13)
+            x = -230 * math.cos(a); y = arc_y - sgn * 130 * math.sin(a)
+            ctx.save(); ctx.translate(x, y); ctx.rotate(-sgn * (a - math.pi / 2) * 0.6)
+            ve.rr(ctx, -16, -24, 32, 48, 10)
+            on = (q * 7 + (arc_y > 0) * 3) % 5 == 0 and t > 0.4 + 0.25 * q
+            ve.fs(ctx, (250, 246, 236) if not on else (244, 210, 120), ve.OUT, 4)
+            ctx.restore()
+    for q in range(4):
+        ve.line(ctx, -260, 260 + q * 34, 200 - q * 30, 260 + q * 34, (120, 116, 108), 5)
+    ctx.restore()
+
+
+def ins_danh_sach(ctx, t, o):
+    """Danh sách rà soát (bảng kẹp giấy, các dòng tên che mờ). popts n: 0 = dài, chưa gạch; 1 = gạch dần; 2 = chỉ còn 1 dòng khoanh đỏ."""
+    ve.ins_backdrop(ctx, 'desk')
+    n = o.get('n', 0)
+    ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.03)
+    ve.box(ctx, -330, -420, 660, 840, (120, 88, 56), ve.OUT, 6, r=18)
+    ve.box(ctx, -300, -370, 600, 770, (238, 234, 222), ve.OUT, 4)
+    ve.box(ctx, -90, -440, 180, 70, (170, 170, 176), ve.OUT, 5, r=10)
+    rows = 20
+    keep = 13
+    for q in range(rows):
+        y = -320 + q * 36
+        w = 300 + (q * 53) % 170
+        ve.box(ctx, -250, y - 9, 26, 18, (150, 146, 136), None)
+        ve.box(ctx, -210, y - 7, w, 14, (90, 88, 84), None, r=6)
+        struck = False
+        if n == 1:
+            struck = q != keep and t > 0.3 + q * 0.12
+        elif n == 2:
+            struck = q != keep
+        if struck:
+            ve.line(ctx, -260, y, -190 + w, y, (180, 40, 36), 6)
+    if n == 2:
+        k = min(1.0, t / 1.0)
+        y = -320 + keep * 36
+        ctx.save(); ctx.translate(-30, y); ctx.scale(1.0, 0.18); ctx.arc(0, 0, 300, 0, 6.3 * k); ctx.restore()
+        ctx.set_source_rgba(0.8, 0.12, 0.1, 0.95); ctx.set_line_width(7); ctx.stroke()
+    ctx.restore()
+
+
+ve.INSERTS.update({'mu_bh': ins_mu_bh, 'rang': ins_rang, 'danh_sach': ins_danh_sach})
+
+
 # ------------------------------------------------------------------ khung 3D
 _CACHE = {}
 
