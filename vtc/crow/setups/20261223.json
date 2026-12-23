@@ -1,0 +1,61 @@
+{
+ "ngay": "23/12",
+ "keo": {
+  "crow4": [
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3595,
+     3598
+    ],
+    "sl": 3585,
+    "tp": [
+     3621,
+     3638
+    ],
+    "gio_dang": "23/12 10:55",
+    "nen_cuoi": "23/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow4_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow4_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722343534509968660",
+    "request_id": "9ba48e46d1a84bba9e6fc5de952c8c30",
+    "dem_song": "(5) 3567.61 (22/12 20:00), s1 ->3620.70 (21:30), s2 3585.64 (23/12 00:30, hoi 0.66), (i) ->3612.26 (09:30), cho (ii) Fibo 0.5-0.618 = 3598.95-3595.81; TP2 (iii)=1.618 (i)"
+   }
+  ],
+  "crow5": [
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "buy",
+    "entry": [
+     3590,
+     3593
+    ],
+    "sl": 3584,
+    "tp": [
+     3612,
+     3620
+    ],
+    "gio_dang": "23/12 10:55",
+    "nen_cuoi": "23/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow5_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow5_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7722343587358297350",
+    "request_id": "e099cd1fe2c646859e32bca946ed1d18",
+    "ly_do": "LL 3567.61, CHoCH tren 3604.04 luc 21:30, HH 3620.7, HL 3585.64; FVG 3598.16-3604.09; OB nen 00:00 3586.16-3598.24; SSL 3594.45; BSL 3608-3612; EQ 3603"
+   }
+  ]
+ }
+}
