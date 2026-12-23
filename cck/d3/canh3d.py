@@ -45,6 +45,7 @@ def cam_pose(S, sc, lt, dur):
     T = Vector((o[0] + (X(tx) if tx is not None else 0.0), o[1] + S['stage_y'], C.z))
     pos = C + (T - C) * f
     tgt = Vector(L)
+    tgt.z -= float(os.environ.get('LOOK_DZ', '0'))  # 24/12: nghiêng máy xuống -> nhân vật lên cao, tránh vùng phụ đề
     if tx is not None:
         tgt.x = o[0] + X(tx) * 0.75
     # chuyển động chậm: lia ngang + đẩy vào
