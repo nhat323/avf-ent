@@ -546,3 +546,228 @@ def que3(o, coll):
 
 BUILDERS = dict(ql61c=ql61c, cau_ct=cau_ct, benh_vien3=benh_vien3, nha_may3=nha_may3, phong_dt3=phong_dt3, hoi_cung3=hoi_cung3,
                 cafe3=cafe3, toa3=toa3, que3=que3)
+
+
+# ================================================================== 24/12: vụ Sông Trầu (bối cảnh mới)
+LEAF_D = (0.4, 0.3, 0.19); LEAF_L = (0.44, 0.33, 0.19); BARK = (0.62, 0.58, 0.5); TRAM_G = (0.16, 0.26, 0.14); TRAM_G2 = (0.2, 0.31, 0.16)
+
+
+def moto(p, x, y, z=0.0, face=1, col=(0.55, 0.08, 0.08)):
+    """xe tay ga (kiểu Air Blade) dựng chân chống, dài theo x, không người."""
+    g = empty((p[0] + x, p[1] + y, z))
+    gx, gy = p[0] + x, p[1] + y
+    for sx in (-1, 1):
+        cyl(0.36, 0.16, (gx + sx * 0.75, gy, z + 0.36), (0.04, 0.04, 0.045), rot=(math.pi / 2, 0, 0), parent=g, verts=16)
+        cyl(0.16, 0.18, (gx + sx * 0.75, gy, z + 0.36), (0.55, 0.55, 0.56), rot=(math.pi / 2, 0, 0), parent=g, verts=10)
+    box((1.3, 0.42, 0.42), (gx - face * 0.15, gy, z + 0.72), col, g, bevel=0.12)
+    box((0.7, 0.36, 0.14), (gx - face * 0.3, gy, z + 1.0), (0.06, 0.06, 0.07), g, bevel=0.05)  # yên
+    box((0.22, 0.4, 0.9), (gx + face * 0.62, gy, z + 0.95), col, g, bevel=0.08, rot=(0, -face * 0.3, 0))
+    cyl(0.03, 0.9, (gx + face * 0.72, gy, z + 1.45), IRON, rot=(math.pi / 2, 0, 0), parent=g, verts=6)  # tay lái
+    box((0.12, 0.3, 0.16), (gx + face * 0.78, gy, z + 1.28), (1.0, 0.95, 0.8), g, bevel=0.03)
+    box((0.04, 0.04, 0.45), (gx - face * 0.1, gy + 0.22, z + 0.2), IRON, g, bevel=0, rot=(0.5, 0, 0))  # chân chống
+    return g
+
+
+def tram(p, x, y, h=8.0, seed=0, lean=0.0):
+    """cây tràm: thân mảnh vỏ trắng xám, tán thưa thon dài ở ngọn."""
+    r = random.Random(seed)
+    objs = [cyl(0.09 + r.uniform(0, 0.04), h, (p[0] + x + lean * h / 2, p[1] + y, h / 2), BARK, rot=(0, lean, 0), verts=8)]
+    for k in range(4):
+        zz = h * (0.62 + 0.11 * k) + r.uniform(-0.3, 0.3)
+        objs.append(sphere(0.55 + r.uniform(0, 0.35), (p[0] + x + lean * zz + r.uniform(-0.5, 0.5), p[1] + y + r.uniform(-0.4, 0.4), zz),
+                           TRAM_G if k % 2 else TRAM_G2, scale=(1.0, 1.0, 1.6)))
+    join(objs)
+
+
+def rung_tram3(o, coll):
+    """đồi tràm Sông Trầu: nền lá tràm khô, lối mòn đất chạy ngang, rừng tràm thân trắng xám nhiều lớp, vài cây xà cừ lớn phía sau,
+    chỗ đất trũng (khe) phía sau-phải. opts: tod trua|chieu|sang|dusk, mu (mũ bảo hiểm trên đống lá ở khe), pile (đống cành lá ở khe),
+    tape, marks, bike 'dung' (xe tay ga dựng trên lối mòn)."""
+    box((160, 80, 0.2), (o[0], o[1] + 30, -0.1), LEAF_D, bevel=0)
+    r = random.Random(21)
+    for k in range(420):  # lá khô rải (cả tiền cảnh dưới chân)
+        box((0.45, 0.22, 0.01), (o[0] + r.uniform(-14, 14), o[1] + r.uniform(-7, 16), 0.005 + r.uniform(0, 0.01)),
+            LEAF_L if k % 3 else (0.24, 0.17, 0.1), bevel=0, rot=(0, 0, r.uniform(0, 3.1)))
+    box((160, 2.6, 0.04), (o[0], o[1] + 1.4, 0.01), (0.46, 0.37, 0.26), bevel=0)  # lối mòn
+    for k in range(-20, 21):
+        box((1.4, 0.14, 0.02), (o[0] + k * 3.6, o[1] + 1.0 + 0.3 * (k % 2), 0.035), (0.36, 0.29, 0.2), bevel=0)  # vệt bánh xe
+    kx, ky = o[0] + 4.2, o[1] + 5.0  # khe trũng
+    box((5.8, 3.2, 0.05), (kx, ky, -0.02), (0.13, 0.1, 0.07), bevel=0)
+    for sy, ang in ((-1.7, -0.5), (1.7, 0.5)):
+        box((6.2, 1.0, 0.08), (kx, ky + sy, 0.12), (0.2, 0.15, 0.1), bevel=0, rot=(ang, 0, 0))
+    for sx in (-3.1, 3.1):
+        box((1.0, 3.6, 0.08), (kx + sx, ky, 0.12), (0.2, 0.15, 0.1), bevel=0, rot=(0, -0.5 if sx > 0 else 0.5, 0))
+    for k in range(9):  # bụi thấp quanh khe
+        sphere(0.5 + r.uniform(0, 0.4), (kx + r.uniform(-4, 4), ky + 2.6 + r.uniform(0, 1.5), 0.35), (0.12, 0.2, 0.1), scale=(1.4, 1.0, 0.7))
+    for k in range(70):  # rừng tràm nhiều lớp, không cây nào trước đường sàn
+        x = r.uniform(-26, 26)
+        y = r.uniform(3.0, 34)
+        if abs(x - 4.2) < 3.4 and y < 7.2:
+            continue
+        tram(o, x, y, h=7 + r.uniform(0, 4), seed=100 + k, lean=r.uniform(-0.06, 0.06))
+    for k in range(8):  # tràm hai bên rìa (ngoài khung chính)
+        tram(o, (-1) ** k * r.uniform(9, 14), r.uniform(-1.5, 2.5) - 0.5, h=8 + r.uniform(0, 3), seed=300 + k)
+    for (xx, yy) in ((-9, 22), (8, 26), (17, 18), (-18, 30)):  # xà cừ
+        cyl(0.45, 9, (o[0] + xx, o[1] + yy, 4.5), (0.3, 0.24, 0.18), verts=10)
+        sphere(4.2, (o[0] + xx, o[1] + yy, 10.5), (0.1, 0.18, 0.1), scale=(1.3, 1.1, 0.8))
+    for k in range(14):  # cỏ bụi tiền cảnh thấp (dưới khung chân)
+        sphere(0.35 + r.uniform(0, 0.3), (o[0] + r.uniform(-12, 12), o[1] - 2.2 + r.uniform(-0.5, 0.5), 0.15), (0.14, 0.22, 0.11), scale=(1.5, 1, 0.5))
+    col = cur_coll()
+    var = {nm: Group('rt_' + nm, col) for nm in ('mu', 'pile', 'tape', 'marks', 'bike')}
+    with var['pile']:
+        for k in range(16):
+            sphere(0.45 + r.uniform(0, 0.25), (kx - 1.2 + r.uniform(-1.0, 1.4), ky + r.uniform(-0.6, 0.6), 0.1), LEAF_L if k % 2 else LEAF_D,
+                   scale=(1.6, 1.0, 0.45))
+        for k in range(7):
+            cyl(0.03, 1.8, (kx - 1.0 + r.uniform(-1, 1), ky + r.uniform(-0.6, 0.6), 0.35), (0.25, 0.18, 0.1), rot=(r.uniform(1.2, 1.9), 0, r.uniform(0, 3)), verts=5)
+    with var['mu']:
+        hm = sphere(0.34, (kx - 0.3, ky - 0.1, 0.42), (0.16, 0.18, 0.22), scale=(1.15, 1.0, 0.8))
+        box((0.5, 0.06, 0.18), (kx - 0.1, ky - 0.38, 0.36), (0.06, 0.06, 0.07), bevel=0.02)
+        cyl(0.62, 0.02, (kx - 0.3, ky - 0.1, 0.06), YEL, verts=32)  # khoanh vàng quanh vật chứng
+    with var['tape']:
+        tape(o, kx - o[0] - 3.8, kx - o[0] + 3.8, 2.9, 1.0)
+        for xx in (kx - o[0] - 3.8, kx - o[0] + 3.8):
+            cyl(0.06, 1.0, (o[0] + xx, ky + 3.0, 0.5), (0.85, 0.4, 0.1), verts=8)
+        box((7.6, 0.03, 0.14), (kx, ky + 3.0, 1.0), YEL, bevel=0)
+    with var['marks']:
+        for (xx, yy) in ((-1.8, -0.9), (0.6, -1.1), (1.9, 0.4)):
+            marker((kx, ky, 0), xx, yy)
+    with var['bike']:
+        moto(o, 1.2, 1.6, 0.0, face=1)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'trua')
+        var['mu'].show(bool(opts.get('mu')))
+        var['pile'].show(bool(opts.get('mu') or opts.get('pile')))
+        var['tape'].show(bool(opts.get('tape')))
+        var['marks'].show(bool(opts.get('marks')))
+        var['bike'].show(opts.get('bike') in ('dung', 'chay'))
+        bg = {'trua': (0.5, 0.56, 0.58), 'sang': (0.55, 0.6, 0.64), 'chieu': (0.46, 0.44, 0.42), 'dusk': (0.24, 0.2, 0.22)}.get(tod, (0.5, 0.56, 0.58))
+        light = {'chieu': (o[0] + 40, o[1] + 30, 12), 'dusk': (o[0] + 45, o[1] + 35, 6)}.get(tod, (o[0] + 18, o[1] + 30, 30))
+        return dict(kind='sun', bg=bg, light=light, dark=tod == 'dusk', hot=[])
+    return dict(stage_y=0.0, floor_z=0.0, cam=(o[0], o[1] - 8.6, 2.3), look=(o[0], o[1] + 3.0, 1.7), dyn=dyn)
+
+
+def day_tro3(o, coll):
+    """dãy nhà trọ công nhân (Đồng Nai): 7 phòng một tầng mái tôn, cửa sắt, ô cửa sổ, số phòng, hành lang xi măng, dây phơi quần áo,
+    xe máy dựng, thùng nước, bóng đèn mỗi cửa. opts: tod ngay|sang|chieu|dem, empty (phòng giữa mở cửa, bên trong trống)."""
+    box((80, 30, 0.2), (o[0], o[1] + 6, -0.1), (0.34, 0.33, 0.32), bevel=0)  # sân xi măng
+    box((80, 2.4, 0.16), (o[0], o[1] + 4.6, 0.08), (0.42, 0.41, 0.4), bevel=0)  # hiên
+    W_ = 4.0
+    r = random.Random(8)
+    lamps = []
+    col = cur_coll()
+    var = {'empty': Group('tro_empty', col), 'closed': Group('tro_closed', col), 'lit': Group('tro_lit', col)}
+    for k in range(-4, 5):
+        cx = o[0] + k * W_
+        wallc = ((0.62, 0.6, 0.5), (0.55, 0.6, 0.58), (0.64, 0.56, 0.48))[(k + 4) % 3]
+        box((W_ - 0.06, 5, 4.2), (cx, o[1] + 8.3, 2.1), wallc, bevel=0.02)
+        box((0.18, 5.2, 4.4), (cx + W_ / 2, o[1] + 8.3, 2.2), (0.46, 0.45, 0.42), bevel=0)
+        if k == 0:
+            with var['closed']:
+                box((1.6, 0.1, 2.8), (cx - 0.5, o[1] + 5.77, 1.4), (0.22, 0.3, 0.36), bevel=0.02)
+            with var['empty']:
+                box((1.6, 0.1, 2.8), (cx - 0.5, o[1] + 6.2, 1.4), (0.03, 0.03, 0.035), bevel=0)  # lòng phòng tối
+                box((0.1, 1.6, 2.8), (cx + 0.3, o[1] + 5.0, 1.4), (0.22, 0.3, 0.36), bevel=0.02, rot=(0, 0, 0.0))  # cánh cửa mở
+        else:
+            box((1.6, 0.1, 2.8), (cx - 0.5, o[1] + 5.77, 1.4), ((0.22, 0.3, 0.36), (0.4, 0.22, 0.16), (0.3, 0.32, 0.3))[(k + 4) % 3], bevel=0.02)
+        box((1.0, 0.1, 0.9), (cx + 1.1, o[1] + 5.77, 2.3), (0.1, 0.12, 0.15), bevel=0)
+        for j in range(4):
+            box((1.0, 0.12, 0.05), (cx + 1.1, o[1] + 5.72, 1.9 + j * 0.25), IRON, bevel=0)
+        with var['lit']:
+            box((1.0, 0.08, 0.9), (cx + 1.1, o[1] + 5.74, 2.3), WIN_LIT if r.random() < 0.6 else WIN_D, bevel=0)
+        sphere(0.12, (cx - 0.5, o[1] + 5.6, 3.3), LAMP)
+        lamps.append((cx - 0.5, o[1] + 5.4, 3.3))
+        box((0.5, 0.06, 0.3), (cx - 0.5, o[1] + 5.74, 3.0), (0.85, 0.85, 0.82), bevel=0)  # biển số phòng
+    box((40, 7.0, 0.12), (o[0], o[1] + 7.2, 4.5), (0.48, 0.5, 0.52), bevel=0, rot=(0.12, 0, 0))  # mái tôn
+    for k in range(40):
+        box((0.06, 7.0, 0.08), (o[0] - 20 + k, o[1] + 7.2, 4.58), (0.4, 0.42, 0.44), bevel=0, rot=(0.12, 0, 0))
+    cyl(0.02, 30, (o[0], o[1] + 4.0, 3.0), IRON, rot=(0, math.pi / 2, 0), verts=5)  # dây phơi
+    for k in range(10):
+        c = ((0.6, 0.2, 0.2), (0.2, 0.3, 0.55), (0.8, 0.8, 0.75), (0.25, 0.45, 0.3))[k % 4]
+        box((0.6, 0.04, 0.8), (o[0] - 12 + k * 2.6 + r.uniform(-0.4, 0.4), o[1] + 4.0, 2.55), c, bevel=0)
+    for k, xx in enumerate((-9.5, -7.8, 6.5, 11.0)):
+        moto(o, xx, 4.2 + (k % 2) * 0.3, 0.16, face=1 if k % 2 else -1, col=((0.15, 0.15, 0.16), (0.6, 0.6, 0.62), (0.2, 0.3, 0.55), (0.55, 0.08, 0.08))[k])
+    for xx in (-3.2, 9.0):
+        cyl(0.45, 1.0, (o[0] + xx, o[1] + 5.0, 0.6), (0.2, 0.35, 0.6), verts=14)
+    for k in range(-3, 4):  # tường rào + cổng phía xa hai bên không che
+        pass
+    box((80, 0.3, 2.2), (o[0], o[1] + 12.0, 1.1), (0.45, 0.44, 0.42), bevel=0)
+    for k in range(9):
+        tram(o, -30 + k * 7.5 + r.uniform(-1, 1), 15 + r.uniform(0, 4), h=7 + r.uniform(0, 3), seed=400 + k)
+    pole(o, -13.5, 3.2, 8.0, wires_to=13.5)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'ngay')
+        e = bool(opts.get('empty'))
+        var['empty'].show(e); var['closed'].show(not e)
+        night = tod == 'dem'
+        var['lit'].show(night or tod == 'sang')
+        bg = {'dem': (0.02, 0.03, 0.05), 'sang': (0.32, 0.36, 0.42), 'chieu': (0.4, 0.37, 0.36)}.get(tod, (0.42, 0.46, 0.5))
+        return dict(kind='lamp' if night else 'sun', bg=bg, light=lamps[4] if night else (o[0] + 25, o[1] - 20, 22), dark=night, hot=[])
+    return dict(stage_y=1.2, floor_z=0.0, cam=(o[0], o[1] - 7.6, 2.3), look=(o[0], o[1] + 4.5, 1.9), dyn=dyn)
+
+
+def quan_net3(o, coll):
+    """tiệm game ban đêm: hai dãy bàn máy tính, màn hình sáng xanh, ghế xoay, quầy thu ngân bên trái, quạt trần, đèn tuýp."""
+    box((40, 20, 0.2), (o[0], o[1] + 3, -0.1), (0.24, 0.22, 0.22), bevel=0)
+    for k in range(-10, 11):
+        box((0.03, 20, 0.01), (o[0] + k * 1.6, o[1] + 3, 0.005), (0.2, 0.19, 0.19), bevel=0)
+    box((40, 0.3, 6), (o[0], o[1] + 8.5, 3), (0.2, 0.24, 0.3), bevel=0)
+    box((0.3, 20, 6), (o[0] - 14, o[1] + 3, 3), (0.22, 0.25, 0.3), bevel=0)
+    r = random.Random(4)
+    scr = []
+    for row, yy in enumerate((7.3, 4.4)):
+        box((22, 1.1, 0.08), (o[0] + 1, o[1] + yy, 1.3), (0.28, 0.2, 0.14), bevel=0.01)
+        box((22, 0.08, 1.3), (o[0] + 1, o[1] + yy + 0.5, 0.65), (0.15, 0.12, 0.1), bevel=0)
+        for k in range(10):
+            mx = o[0] - 9 + k * 2.2
+            if row == 0:
+                c = ((0.3, 0.7, 0.95), (0.4, 0.85, 0.6), (0.95, 0.65, 0.3))[r.randrange(3)]
+                box((1.3, 0.08, 0.85), (mx, o[1] + yy + 0.2, 2.0), c, bevel=0)
+                box((1.42, 0.12, 0.97), (mx, o[1] + yy + 0.26, 2.0), (0.05, 0.05, 0.06), bevel=0.02)
+                scr.append((mx, o[1] + yy, 2.0))
+            else:
+                box((1.42, 0.25, 0.97), (mx, o[1] + yy, 2.0), (0.06, 0.06, 0.07), bevel=0.04)  # lưng màn hình
+            box((0.9, 0.3, 0.04), (mx, o[1] + yy - 0.25, 1.36), (0.1, 0.1, 0.11), bevel=0)
+            cyl(0.32, 0.12, (mx, o[1] + yy - (0.9 if row == 0 else -0.9), 0.95), (0.12, 0.12, 0.14), verts=12)
+            box((0.6, 0.12, 0.8), (mx, o[1] + yy - (1.2 if row == 0 else -1.2), 1.45), (0.12, 0.12, 0.14), bevel=0.05)
+    box((3.5, 1.4, 1.5), (o[0] - 11.5, o[1] + 3.0, 0.75), (0.3, 0.22, 0.16), bevel=0.03)  # quầy
+    box((1.0, 0.1, 0.7), (o[0] - 11.5, o[1] + 2.7, 1.9), (0.3, 0.7, 0.95), bevel=0)
+    for k in range(-2, 3):
+        box((3.2, 0.25, 0.08), (o[0] + k * 6, o[1] + 4.5, 5.9), (0.95, 0.98, 1.0), bevel=0)
+    for k in range(3):  # áp phích game trên tường
+        box((1.6, 0.06, 2.2), (o[0] - 6 + k * 6, o[1] + 8.33, 4.0), ((0.5, 0.2, 0.5), (0.2, 0.3, 0.6), (0.6, 0.3, 0.15))[k], bevel=0)
+    box((40, 20, 0.3), (o[0], o[1] + 3, 6.1), (0.14, 0.14, 0.16), bevel=0)
+
+    def dyn(opts, lt, dur):
+        return dict(kind='lamp', bg=(0.02, 0.03, 0.05), light=(o[0], o[1] + 4.5, 5.8), dark=True, hot=[])
+    return dict(stage_y=1.4, floor_z=0.0, cam=(o[0], o[1] - 7.4, 2.3), look=(o[0], o[1] + 4.5, 1.9), dyn=dyn)
+
+
+def nghia_dia3(o, coll):
+    """nghĩa địa ven khu trọ ban đêm: nền cỏ đất, nhiều hàng mộ xây (bia đứng, bậc), vài cây, đèn đường xa, dãy nhà trọ sáng đèn phía sau."""
+    box((120, 60, 0.2), (o[0], o[1] + 25, -0.1), (0.14, 0.16, 0.12), bevel=0)
+    box((120, 2.4, 0.04), (o[0], o[1] + 0.6, 0.01), (0.3, 0.27, 0.22), bevel=0)  # lối đi
+    r = random.Random(13)
+    for row in range(6):
+        yy = 3.2 + row * 2.8
+        for k in range(14):
+            xx = -18 + k * 2.8 + (row % 2) * 1.4 + r.uniform(-0.3, 0.3)
+            c = ((0.5, 0.5, 0.48), (0.42, 0.44, 0.45), (0.56, 0.52, 0.46))[r.randrange(3)]
+            box((1.5, 2.1, 0.35), (o[0] + xx, o[1] + yy, 0.17), c, bevel=0.03)
+            box((1.1, 1.6, 0.25), (o[0] + xx, o[1] + yy, 0.45), c, bevel=0.03)
+            box((1.0, 0.22, 1.1 + r.uniform(0, 0.4)), (o[0] + xx, o[1] + yy + 1.0, 0.9), (0.36, 0.36, 0.36), bevel=0.04)
+    for (xx, yy) in ((-12, 9), (10, 14), (-3, 20), (16, 6)):
+        cyl(0.3, 6, (o[0] + xx, o[1] + yy, 3), (0.22, 0.18, 0.14), verts=8)
+        sphere(2.6, (o[0] + xx, o[1] + yy, 6.8), (0.08, 0.13, 0.08), scale=(1.2, 1.1, 0.9))
+    for k in range(8):
+        house(o, -32 + k * 9, 30 + r.uniform(0, 3), w=7, d=4, h=3.6, lit=True, seed=20 + k)
+    lp = streetlight(o, -9.0, 22.0, 8.0, face=1)
+
+    def dyn(opts, lt, dur):
+        return dict(kind='night', bg=(0.02, 0.03, 0.05), light=lp, dark=True, hot=[])
+    return dict(stage_y=0.4, floor_z=0.0, cam=(o[0], o[1] - 8.2, 2.3), look=(o[0], o[1] + 4.0, 1.7), dyn=dyn)
+
+
+BUILDERS.update(rung_tram3=rung_tram3, day_tro3=day_tro3, quan_net3=quan_net3, nghia_dia3=nghia_dia3)
