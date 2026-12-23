@@ -286,6 +286,7 @@ def build_extra(name, B):
         if B.get('ban_thu'): ban_thu(*B.get('ban_xy', (.6, .9))); phen_ve(*B.get('phen_xy', (-3.3, 1.3)))
         if B.get('den_tre'): den_tre(B)
         if B.get('gop'): gop_lang(B)
+        if B.get('pha'): pha_hoai(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -499,6 +500,7 @@ def animate_tre(tt, b3):
     show = {'chai': bool(b3.get('chai')), 'chai_treo': bool(b3.get('chai_treo')), 'ong': bool(b3.get('ong')),
             'may_guong': bool(b3.get('may_guong')), 'day_dien': bool(b3.get('day_dien'))}
     show['gop'] = bool(b3.get('gop')); show['phen_rach'] = bool(b3.get('phen_rach'))
+    for g in PHA_G: show[g] = bool(b3.get(g))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -538,3 +540,78 @@ def gop_lang(B):
     px, py = B.get('phen_xy', (-3.3, 1.3))
     box((.55, .07, .45), (px + .55, py, 1.4), DEN, grp='phen_rach')
     for k in range(3): box((.03, .08, .12), (px + .28 + k * .2, py, 1.15), (.80, .70, .48), rot=(0, .6, 0), grp='phen_rach')
+
+
+# ---------- 23/12 lượt 10:23 (tập 23 «Cỗ máy bị phá hoại»): máy phát bị phá, dây bị cắt, dấu chân, chuông ống tre, hộp khoá ----------
+PHA_G = ('may_vo', 'day_cat', 'dau_chan', 'dep', 'chuong', 'hop_may', 'phen_xoa', 'mo_nam')
+GAI = (.70, .62, .44)
+
+
+def pha_hoai(B):
+    """B.pha=1 (set 'xuong', cùng den_tre=1). Khóa b3 (mỗi khóa hiện 1 nhóm):
+    may_vo 1  – máy phát bị phá: giá gỗ đổ, máy lật dưới đất, cuộn dây bung, dây mây đứt rủ; bánh gỗ to + trục guồng vẫn còn
+                (dùng THAY may_guong – đừng bật cả hai);
+    day_cat 1 – dây điện bị cắt ở cọc tre, đoạn dây rủ xuống đất (dùng THAY day_dien);
+    dau_chan 1 – dấu chân lạ từ bụi tre (9.2, 2.4) tới giá máy (6.0, 4.3);  dep 1 – chiếc dép quai rơi tại (7.0, 2.2);
+    chuong 1  – dây gai căng thấp (z .25) quanh guồng qua 4 cọc (4.6,3.2)(6.6,3.0)(8.6,3.1)(9.6,4.0) + chùm ống tre báo động ở cọc (6.6,3.0);
+    hop_may 1 – hộp gỗ có khoá bao máy phát trên giá + 5 cọc tre vót nhọn quanh giá (bật cùng may_guong);
+    phen_xoa 1 – phên vẽ đã lau, chỉ còn hình guồng xay thóc;  mo_nam 1 – lưỡi cuốc buộc dây có thỏi nam châm đỏ hút dính, trên bờ lạch (5.3, 3.85)."""
+    gx, py, mx, mz = 7.6, 4.55, 6.0, .78
+    g = 'may_vo'
+    cyl(.07, .5, (gx, py + .2, 1.7), GO2, rot=(1.5708, 0, 0), grp=g, v=10)
+    torus_(.5, .035, (gx, py, 1.7), GO, rot=(1.5708, 0, 0), grp=g)
+    for k in range(4): box((.04, .04, 1.0), (gx, py, 1.7), GO2, rot=(0, k * .785, 0), grp=g)
+    box((.5, .5, .76), (mx + .1, py + .3, .3), GO2, rot=(0, 1.2, .3), grp=g)              # giá gỗ đổ nghiêng
+    box((.42, .3, .04), (mx - .55, py - .3, .05), MIT, rot=(.4, .2, .6), grp=g)            # đế máy lật
+    for sx in (-.17, .17): box((.04, .05, .26), (mx - .55 + sx, py - .38, .12), MIT, rot=(1.1, 0, .6), grp=g)
+    cyl(.065, .08, (mx - .7, py - .5, .07), DONG, rot=(0, 1.5708, .4), grp=g)
+    rnd = random.Random(23)
+    for k in range(6):                                                                     # dây đồng bung
+        torus_(rnd.uniform(.08, .2), .006, (mx - .3 + rnd.uniform(-.5, .5), py - .5 + rnd.uniform(-.3, .3), .02), DONG,
+               rot=(rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), 0), grp=g)
+    line((gx, py, 2.2), (gx - .4, py - .2, .05), .012, (.55, .40, .22), grp=g)             # dây mây đứt rủ
+    line((gx, py, 1.2), (gx - .9, py - .4, .04), .012, (.55, .40, .22), grp=g)
+    g = 'day_cat'
+    cx, cy, cz = B.get('chai_treo_xyz', (-.1, 4.6, 1.75))
+    cyl(.05, 2.3, (5.0, 3.6, 1.15), TRE, grp=g, v=8)
+    line((5.0, 3.6, 2.2), (4.0, 3.8, 2.3), .008, (.35, .25, .15), grp=g)
+    line((4.0, 3.8, 2.3), (cx, cy, cz + .95), .008, (.35, .25, .15), grp=g)
+    line((5.0, 3.6, 2.2), (5.3, 3.4, .03), .008, (.35, .25, .15), grp=g)                   # đầu dây bị cắt rủ
+    line((mx, py + .1, mz + .3), (mx - .3, py - .4, .03), .008, (.35, .25, .15), grp=g)
+    g = 'dau_chan'
+    pts = [(9.2, 2.4), (8.7, 2.7), (8.2, 3.0), (7.7, 3.3), (7.2, 3.6), (6.7, 3.9), (6.3, 4.1), (5.6, 3.9), (5.4, 3.5)]
+    for k, (fx, fy) in enumerate(pts):
+        side = .09 if k % 2 else -.09
+        ball(.12, (fx + side * .5, fy + side, .02), (.28, .20, .12), scale=(1.5, .7, .08), grp=g, smooth=False)
+    g = 'dep'
+    box((.27, .1, .025), (7.0, 2.2, .02), (.22, .16, .10), rot=(0, 0, .5), grp=g)
+    torus_(.05, .012, (6.98, 2.19, .05), (.55, .12, .10), rot=(1.2, 0, .5), grp=g)
+    g = 'chuong'
+    cc = [(4.6, 3.2), (6.6, 3.0), (8.6, 3.1), (9.6, 4.0)]
+    for x_, y_ in cc: cyl(.035, 1.0, (x_, y_, .5), TRE, grp=g, v=6)
+    for a, b in zip(cc, cc[1:]): line((a[0], a[1], .25), (b[0], b[1], .25), .006, GAI, grp=g)
+    x_, y_ = cc[1]
+    box((.5, .04, .04), (x_, y_, 1.0), TRE, grp=g)
+    for k in range(4): cyl(.03, .3, (x_ - .2 + k * .13, y_, .78), (.62, .70, .34), grp=g, v=8)
+    g = 'hop_may'
+    hz = mz + .25
+    for sx in (-.3, .3): box((.03, .48, .5), (mx + sx, py + .1, hz), GO, grp=g)
+    box((.6, .03, .5), (mx, py + .34, hz), GO, grp=g)
+    for k in range(5): box((.08, .03, .5), (mx - .24 + k * .12, py - .14, hz), GO, grp=g)  # nan chắn trước
+    box((.66, .54, .04), (mx, py + .1, hz + .27), GO2, grp=g)
+    box((.08, .03, .1), (mx, py - .17, hz + .12), SAT, grp=g)                               # ổ khoá
+    for k in range(5):
+        a = -.4 + k * .55
+        x_, y_ = mx + .75 * math.cos(a + 3.6), py + .1 + .75 * math.sin(a + 3.6)
+        cyl(.035, .9, (x_, y_, .45), TRE, grp=g, v=6); cone(.035, .002, .15, (x_, y_, .97), TRE, grp=g, v=6)
+    g = 'phen_xoa'
+    px, py2 = B.get('phen_xy', (-3.3, 1.3))
+    box((1.66, .02, 1.1), (px, py2 - .045, 1.05), (.84, .76, .56), grp=g)
+    f = py2 - .06
+    torus_(.2, .014, (px - .1, f, 1.15), DEN, rot=(1.5708, 0, 0), grp=g)
+    for k in range(4): box((.012, .01, .4), (px - .1, f, 1.15), DEN, rot=(0, k * .785, 0), grp=g)
+    box((.3, .01, .014), (px + .25, f, 1.15), DEN, grp=g); box((.16, .01, .2), (px + .45, f, 1.0), DEN, grp=g)
+    g = 'mo_nam'
+    box((.22, .14, .02), (5.3, 3.85, .03), SAT, rot=(0, 0, .3), grp=g)
+    box((.14, .05, .05), (5.32, 3.84, .07), (.80, .16, .12), rot=(0, 0, .3), grp=g)
+    line((5.2, 3.8, .03), (4.6, 3.3, .02), .006, GAI, grp=g)
