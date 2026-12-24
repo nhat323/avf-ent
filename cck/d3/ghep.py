@@ -371,12 +371,21 @@ def frame3d(t, sc):
     """ảnh nền 3D (numpy) + meta nội suy giữa 2 khung 15 fps."""
     kf = t * FPS3D
     k = int(kf); fr = kf - k
+    want = sc.get('i') if isinstance(sc, dict) else None
+    ok = lambda X: X is not None and (want is None or X[1].get('scene') == want)
     A = load3d(k)
-    if A is None:
-        for d in range(1, 6):
-            A = load3d(k - d) or load3d(k + d)
+    if not ok(A):  # 25/12: khung đầu cảnh mới có thể còn thuộc cảnh trước -> tìm khung cùng cảnh gần nhất
+        A0, A = A, None
+        for d in range(1, 8):
+            for kk in (k + d, k - d):
+                X = load3d(kk)
+                if ok(X):
+                    A = X
+                    break
             if A:
                 break
+        if A is None:
+            A = A0
     if A is None:
         return None, None
     B = load3d(k + 1)
@@ -479,7 +488,7 @@ def make_frame(spec, scenes, t, end_at, total):
     sc = scenes[i]
     if sc.get('type', 'stage') != 'stage':
         return cck.make_frame(spec, scenes, t, end_at, total)
-    img3, metas = frame3d(t, sc)
+    img3, metas = frame3d(t, dict(sc, i=i))
     if img3 is None:
         print(f'  thieu khung 3D t={t:.2f} -> may 2D', flush=True)
         return cck.make_frame(spec, scenes, t, end_at, total)
