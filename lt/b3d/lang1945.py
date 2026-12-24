@@ -289,6 +289,7 @@ def build_extra(name, B):
         if B.get('pha'): pha_hoai(B)
         if B.get('xom'): xom_dien(B)
         if B.get('cong'): cong_chia(B)
+        if B.get('cho'): cho_ngheo(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -505,6 +506,7 @@ def animate_tre(tt, b3):
     for g in PHA_G: show[g] = bool(b3.get(g))
     show.update(_xom_show(b3))
     for g in CONG_G: show[g] = bool(b3.get(g))
+    for g in CHO_G: show[g] = bool(b3.get(g))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -734,3 +736,88 @@ def cong_chia(B):
         a, rr = rnd.uniform(0, 6.28), rnd.uniform(0, .28)
         col = (.95, .94, .88) if k % 3 else THOC
         ball(rnd.uniform(.012, .025), (gx + rr * math.cos(a), gy + rr * math.sin(a), .05), col, scale=(1.4, 1, .6), grp='gao_vo', smooth=False)
+
+
+# ---------- 25/12 lượt 00:23 (tập 26 «Chợ của người nghèo»): chợ bãi bồi bên bến gốc gạo – dựng ở góc riêng x≈-60 cùng cảnh 'xuong' ----------
+CHO_G = ('cho_leu', 'cho_hang', 'cho_dau', 'cho_ro', 'cho_vang')
+MET = (.78, .64, .40); GAO = (.95, .94, .88); KHOAI = (.62, .36, .40); MUOI = (.97, .97, .95); DAUPHU = (.96, .90, .68); HOA_GAO = (.86, .18, .12)
+
+
+def cay_gao(x, y, h=7.0):
+    """cây gạo già: thân to xám, cành ngang, chùm hoa đỏ"""
+    cyl(.42, h, (x, y, h / 2), (.48, .44, .40), v=14)
+    cone(.9, .42, .7, (x, y, .35), (.44, .40, .36), v=14)
+    rnd = random.Random(260)
+    for k in range(5):
+        a = k * 1.256 + .3; z = h * (.55 + .09 * k); L = 2.4 - .25 * k
+        line((x, y, z), (x + L * math.cos(a), y + L * .6 * math.sin(a), z + .7), .09, (.46, .42, .38))
+        for j in range(5):
+            o = ball(rnd.uniform(.22, .36), (x + L * math.cos(a) + rnd.uniform(-.5, .5), y + L * .6 * math.sin(a) + rnd.uniform(-.4, .4), z + .8 + rnd.uniform(-.2, .4)),
+                     HOA_GAO if j % 2 == 0 else (.40, .52, .24), scale=(1, 1, .8))
+            SWAY.append((o, o.location.copy(), rnd.uniform(0, 6.28)))
+
+
+def cho_ngheo(B):
+    """B.cho=1 (set 'xuong'): CHỢ BÃI BỒI ở góc riêng X0 = B.cho_x (mặc định -60) – máy quay chỉ cần cộng X0 vào x (như xóm x≈60).
+    Toạ độ địa phương (cộng X0): lối chợ (chỗ đứng) y -0.8..1.5; 4 lều tre mặt trước y≈2.3 tại x -4.5, -1.5, 1.5, 4.5 (rộng 2.4, sâu 1.6);
+    cây gạo già (-7.5, 4.6); sông y ≥ 7 (nước), bến gỗ x 4..5 y 6..9, đò (6.4, 9.0); cột ĐẤU CHUNG tại (0.0, 1.95) cao 2.2.
+    Khóa b3 (mỗi khóa hiện 1 nhóm, không bật thì là bãi đất trống + cây gạo + bến):
+    cho_leu 1 – 4 lều tre mái lá + chõng tre dưới lều;
+    cho_hang 1 – mẹt hàng đầy trên chõng (rổ, gạo, khoai, rau, muối, đậu phụ) + quang gánh dưới đất;
+    cho_vang 1 – hàng thưa (phiên vắng: chỉ 2 mẹt + 1 gánh; dùng THAY cho_hang);
+    cho_dau 1 – cột đấu chung: ống bương đấu khắc vạch treo ở cột + phên giá nhỏ (thẻ tre) bên cạnh; đặc tả dac_ta(0, 1.95, 1.3, 1.6, .2, 40);
+    cho_ro 1 – chồng rổ đan cao trước lều 4 (x 4.5, y 1.75) – hàng mẹ bé Tí; đặc tả dac_ta(4.5, 1.75, .5, 1.6, .6, 38)."""
+    X = B.get('cho_x', -60)
+    box((50, 90, .2), (X - 5, 10, -.1), DAT)
+    box((26, 2.6, .025), (X, .35, .012), (.74, .60, .40))                                  # lối chợ nện
+    box((60, 30, .05), (X - 5, 7.0 + 15, .0), NUOC)                                        # sông
+    box((60, .8, .06), (X - 5, 6.6, .01), (.62, .56, .42))                                 # mép bãi cát
+    for i in range(10): bui_tre(X - 24 + i * 5.0, 28 + (i % 3), n=5, hmax=8, seed=260 + i)
+    rnd = random.Random(26)
+    for i in range(120):
+        gx, gy = rnd.uniform(X - 20, X + 20), rnd.uniform(-12, 6)
+        if -1.2 < gy < 1.9 or (abs(gx - X) < 7 and 1.9 <= gy < 4.4): continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    cay_gao(X - 7.5, 4.6)
+    for k in range(6): cyl(.08, 1.4, (X + 4.1 + (k % 2) * .9, 6.2 + (k // 2) * 1.3, .4), GO2, v=8)   # cọc bến
+    box((1.1, 3.4, .08), (X + 4.55, 7.5, .75), GO)                                         # sàn bến
+    box((1.0, 4.2, .3), (X + 6.4, 9.0, .15), GO2, bevel=.1)                                 # đò
+    box((.8, 1.4, .5), (X + 6.4, 9.3, .45), TRANH, rot=(0, 0, 0), bevel=.15)                # mui đò
+    nha_nho(X - 13, 4.6, seed=261); nha_nho(X + 12.5, 4.4, seed=262)
+    dong_rom(X + 9.5, 2.6)
+    H = 2.25
+    for k, lx in enumerate((-4.5, -1.5, 1.5, 4.5)):
+        cx, cy = X + lx, 3.1
+        for dx in (-1.1, 1.1):
+            for dy in (-.75, .75):
+                cyl(.045, H + (.15 if dy > 0 else 0), (cx + dx, cy + dy, (H + (.15 if dy > 0 else 0)) / 2), TRE, grp='cho_leu', v=8)
+        box((2.7, 2.0, .1), (cx, cy, H + .12), LA2 if k % 2 else TRANH, rot=(-.12, 0, 0), grp='cho_leu', bevel=.04)
+        box((2.2, .9, .08), (cx, cy - .35, .55), (.70, .60, .38), grp='cho_leu')            # mặt chõng
+        for dx in (-1.0, 1.0):
+            for dy in (-.75, .05): cyl(.03, .55, (cx + dx, cy + dy, .27), TRE, grp='cho_leu', v=6)
+        goods = ((GAO, KHOAI, LA3), (MUOI, DAUPHU, GAO), (LA3, KHOAI, MUOI), (MET, GAO, LA3))[k]
+        for j, col in enumerate(goods):
+            mx = cx - .7 + j * .7
+            cyl(.3, .03, (mx, cy - .35, .61), MET, grp='cho_hang', v=18)
+            if col == DAUPHU:
+                for q in range(4): box((.12, .12, .06), (mx - .08 + (q % 2) * .16, cy - .43 + (q // 2) * .16, .66), DAUPHU, grp='cho_hang')
+            else:
+                cone(.26, .04, .1, (mx, cy - .35, .67), col, grp='cho_hang', v=14)
+            if j == 1: cyl(.3, .03, (mx, cy - .35, .61), MET, grp='cho_vang', v=18); cone(.2, .03, .07, (mx, cy - .35, .66), col, grp='cho_vang', v=14)
+    for k, gx in enumerate((-6.4, -3.0, 3.0, 6.6)):                                         # quang gánh dưới đất
+        for dx in (-.35, .35):
+            cone(.2, .24, .22, (X + gx + dx, 2.0, .11), THUNG, grp='cho_hang' if k else 'cho_vang', v=12)
+        cyl(.025, 1.3, (X + gx, 2.0, .34), TRE, rot=(0, 1.5708, 0), grp='cho_hang' if k else 'cho_vang', v=6)
+    ox, oy = X + 0.0, 1.95                                                                  # cột đấu chung
+    cyl(.07, 2.2, (ox, oy, 1.1), GO, grp='cho_dau', v=10)
+    box((.6, .06, .06), (ox, oy, 2.05), GO, grp='cho_dau')
+    cyl(.09, .36, (ox + .22, oy - .05, 1.55), TRE, grp='cho_dau', v=12)                    # ống bương đấu
+    for q in range(4): torus_(.093, .006, (ox + .22, oy - .05, 1.42 + q * .08), (.18, .16, .12), grp='cho_dau')
+    line((ox + .22, oy - .05, 1.73), (ox + .22, oy, 2.02), .006, DEN, grp='cho_dau')
+    box((.5, .03, .6), (ox - .32, oy - .08, 1.25), (.80, .70, .48), grp='cho_dau')         # phên giá nhỏ
+    for q in range(4):
+        box((.12, .02, .08), (ox - .44, oy - .1, 1.45 - q * .13), (.92, .85, .62), grp='cho_dau')
+        for w_ in range(1 + q % 3): box((.012, .012, .08), (ox - .3 + w_ * .05, oy - .1, 1.45 - q * .13), THAN, grp='cho_dau')
+    for q in range(7):                                                                      # chồng rổ đan
+        for c_ in range(2):
+            cone(.24, .17, .14, (X + 4.3 + c_ * .5, 1.75, .07 + q * .1), (.74, .62, .36) if q % 2 else (.68, .56, .32), grp='cho_ro', v=14)
