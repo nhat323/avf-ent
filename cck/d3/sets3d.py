@@ -771,3 +771,146 @@ def nghia_dia3(o, coll):
 
 
 BUILDERS.update(rung_tram3=rung_tram3, day_tro3=day_tro3, quan_net3=quan_net3, nghia_dia3=nghia_dia3)
+
+
+# ================================================================== 25/12: vụ Yók Đôn (bối cảnh mới)
+LAT = (0.42, 0.26, 0.16); LAT_L = (0.52, 0.34, 0.21); KHOP_L = (0.46, 0.36, 0.18); KHOP_G = (0.3, 0.34, 0.14); DIEU_G = (0.1, 0.2, 0.09)
+
+
+def dieu(p, x, y, seed=0, s=1.0):
+    """cây điều: gốc thấp phân nhánh, tán rộng sẫm sát đất."""
+    r = random.Random(seed)
+    objs = [cyl(0.16 * s, 1.5 * s, (p[0] + x, p[1] + y, 0.75 * s), (0.28, 0.2, 0.13), verts=7)]
+    for k in range(5):
+        a = k * 1.25 + r.uniform(-0.3, 0.3)
+        objs.append(sphere((1.0 + r.uniform(0, 0.5)) * s, (p[0] + x + math.cos(a) * 1.1 * s, p[1] + y + math.sin(a) * 0.9 * s,
+                    (2.0 + r.uniform(0, 0.8)) * s), DIEU_G if k % 2 else (0.13, 0.24, 0.1), scale=(1.3, 1.2, 0.75)))
+    join(objs)
+
+
+def khop(p, x, y, h=9.0, seed=0, z0=0.0):
+    """cây rừng khộp mùa khô: thân thẳng sẫm, tán thưa lá to vàng nâu."""
+    r = random.Random(seed)
+    objs = [cyl(0.2 + r.uniform(0, 0.08), h, (p[0] + x, p[1] + y, z0 + h / 2), (0.2, 0.16, 0.12), verts=8)]
+    for k in range(4):
+        objs.append(sphere(1.2 + r.uniform(0, 0.8), (p[0] + x + r.uniform(-1.4, 1.4), p[1] + y + r.uniform(-1, 1), z0 + h * (0.7 + 0.1 * k)),
+                    KHOP_L if r.random() < 0.55 else KHOP_G, scale=(1.4, 1.2, 0.6)))
+    join(objs)
+
+
+def ray_dieu3(o, coll):
+    """đồi rừng khộp cạnh rẫy điều (VQG Yók Đôn, mùa khô): đất đỏ sỏi, lá khô to, lối mòn xe máy chạy ngang, hàng điều tán sẫm bên trái,
+    rừng khộp thân thẳng tán vàng nâu phủ sườn đồi phía sau-phải, một cây lớn ở giữa-phải có cành ngang thấp.
+    opts: tod sang|trua|chieu|dusk, tree (khoanh vàng quanh gốc cây lớn), tape, marks, bike 'dung'."""
+    box((160, 90, 0.2), (o[0], o[1] + 35, -0.1), LAT, bevel=0)
+    r = random.Random(33)
+    for k in range(380):  # lá khộp khô + sỏi
+        box((0.6, 0.4, 0.01), (o[0] + r.uniform(-15, 15), o[1] + r.uniform(-7, 16), 0.005 + r.uniform(0, 0.01)),
+            (0.5, 0.38, 0.2) if k % 3 else (0.34, 0.22, 0.12), bevel=0, rot=(0, 0, r.uniform(0, 3.1)))
+    box((160, 2.6, 0.04), (o[0], o[1] + 1.4, 0.01), LAT_L, bevel=0)  # lối mòn
+    for k in range(-20, 21):
+        box((1.6, 0.12, 0.02), (o[0] + k * 3.4, o[1] + 1.1 + 0.3 * (k % 2), 0.035), (0.4, 0.25, 0.15), bevel=0)
+    # sườn đồi phía sau-phải
+    sphere(1.0, (o[0] + 16, o[1] + 34, -3), (0.36, 0.27, 0.15), scale=(34, 18, 9))
+    sphere(1.0, (o[0] - 20, o[1] + 44, -4), (0.33, 0.26, 0.15), scale=(30, 14, 8))
+    for k in range(40):  # điều bên trái, nhiều hàng
+        x = -20 + (k % 8) * 3.2 + r.uniform(-0.4, 0.4)
+        y = 4.0 + (k // 8) * 3.0 + r.uniform(-0.3, 0.3)
+        if x > -1.5:
+            continue
+        dieu(o, x, y, seed=500 + k, s=0.9 + r.uniform(0, 0.2))
+    for k in range(55):  # rừng khộp sau-phải + xa
+        x = r.uniform(-6, 30); y = r.uniform(7.5, 36)
+        if abs(x - 3.0) < 2.5 and y < 9:
+            continue
+        zz = max(0.0, (y - 14) * 0.25) if x > 4 else 0.0
+        khop(o, x, y, h=8 + r.uniform(0, 4), seed=600 + k, z0=zz)
+    for k in range(6):  # cây rìa hai bên (ngoài khung chính)
+        khop(o, (-1) ** k * r.uniform(10, 14), r.uniform(-1.0, 2.5), h=9 + r.uniform(0, 3), seed=700 + k)
+    # cây lớn có cành ngang thấp (nơi phát hiện) – không vẽ gì treo trên cây
+    kx, ky = o[0] + 3.0, o[1] + 5.5
+    cyl(0.34, 10, (kx, ky, 5), (0.22, 0.17, 0.12), verts=10)
+    cyl(0.12, 3.4, (kx - 1.4, ky, 2.9), (0.22, 0.17, 0.12), rot=(0, math.pi / 2 - 0.25, 0), verts=7)
+    for k in range(5):
+        sphere(1.6 + r.uniform(0, 0.6), (kx + r.uniform(-1.6, 1.6), ky + r.uniform(-1, 1), 8.6 + r.uniform(0, 1.6)), KHOP_L if k % 2 else KHOP_G,
+               scale=(1.4, 1.2, 0.6))
+    for k in range(16):  # cỏ tranh khô
+        sphere(0.3 + r.uniform(0, 0.25), (o[0] + r.uniform(-12, 12), o[1] + r.uniform(2.6, 8), 0.2), (0.6, 0.5, 0.26), scale=(1.4, 1, 0.8))
+    for k in range(12):
+        sphere(0.3 + r.uniform(0, 0.3), (o[0] + r.uniform(-12, 12), o[1] - 2.2 + r.uniform(-0.5, 0.5), 0.15), (0.5, 0.42, 0.22), scale=(1.5, 1, 0.5))
+    col = cur_coll()
+    var = {nm: Group('rd_' + nm, col) for nm in ('tree', 'tape', 'marks', 'bike')}
+    with var['tree']:
+        cyl(1.1, 0.02, (kx, ky, 0.03), YEL, verts=32)
+    with var['tape']:
+        tape(o, kx - o[0] - 3.6, kx - o[0] + 3.6, 2.6, 1.0)
+        for xx in (kx - o[0] - 3.6, kx - o[0] + 3.6):
+            cyl(0.06, 1.0, (o[0] + xx, o[1] + 2.7, 0.5), (0.85, 0.4, 0.1), verts=8)
+        box((7.2, 0.03, 0.14), (kx, o[1] + 2.7, 1.0), YEL, bevel=0)
+    with var['marks']:
+        for (xx, yy) in ((-1.6, -1.0), (1.2, -1.2), (2.0, 0.6)):
+            marker((kx, ky, 0), xx, yy)
+    with var['bike']:
+        moto(o, -1.8, 1.6, 0.0, face=1, col=(0.12, 0.12, 0.14))
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'trua')
+        var['tree'].show(bool(opts.get('tree')))
+        var['tape'].show(bool(opts.get('tape')))
+        var['marks'].show(bool(opts.get('marks')))
+        var['bike'].show(opts.get('bike') in ('dung', 'chay'))
+        bg = {'trua': (0.52, 0.55, 0.56), 'sang': (0.5, 0.52, 0.58), 'chieu': (0.5, 0.44, 0.38), 'dusk': (0.24, 0.19, 0.2)}.get(tod, (0.52, 0.55, 0.56))
+        light = {'chieu': (o[0] + 40, o[1] + 30, 12), 'dusk': (o[0] + 45, o[1] + 35, 6), 'sang': (o[0] - 40, o[1] + 30, 10)}.get(tod, (o[0] + 18, o[1] + 30, 30))
+        return dict(kind='sun', bg=bg, light=light, dark=tod == 'dusk', hot=[])
+    return dict(stage_y=0.0, floor_z=0.0, cam=(o[0], o[1] - 8.6, 2.3), look=(o[0], o[1] + 3.0, 1.7), dyn=dyn)
+
+
+def lang_tn3(o, coll):
+    """nhà rẫy Tây Nguyên (Ea Súp): nhà xây tường vàng nhạt, mái tôn, hiên cột, cửa gỗ, sân đất đỏ, hàng cà phê hai bên, trụ tiêu phía sau,
+    hàng rào thấp, xe máy dựng. opts: tod ngay|sang|chieu|dem."""
+    box((90, 50, 0.2), (o[0], o[1] + 18, -0.1), LAT, bevel=0)
+    box((90, 2.6, 0.04), (o[0], o[1] + 1.2, 0.01), LAT_L, bevel=0)  # đường đất trước nhà
+    hx, hy = o[0] + 1.0, o[1] + 12.5
+    box((12, 6, 4.0), (hx, hy, 2.0), (0.7, 0.62, 0.44), bevel=0.04)
+    box((13.6, 8.6, 0.2), (hx, hy - 1.0, 4.4), (0.4, 0.44, 0.5), bevel=0, rot=(0.12, 0, 0))
+    box((12, 2.6, 0.14), (hx, hy - 3.9, 3.5), (0.36, 0.4, 0.46), bevel=0)  # mái hiên
+    for xx in (-5.4, -1.8, 3.8, 5.6):
+        cyl(0.12, 3.4, (hx + xx, hy - 5.0, 1.7), (0.6, 0.58, 0.54), verts=8)
+    box((12, 2.4, 0.16), (hx, hy - 4.0, 0.08), (0.5, 0.48, 0.44), bevel=0)  # nền hiên
+    box((2.0, 0.12, 2.9), (hx, hy - 2.95, 1.55), WOOD, bevel=0.02)
+    col = cur_coll()
+    var = {'lit': Group('tn_lit', col), 'dark': Group('tn_dark', col)}
+    for xx in (-3.8, 3.8):
+        box((1.6, 0.1, 1.3), (hx + xx, hy - 2.95, 2.1), (0.25, 0.2, 0.15), bevel=0)
+        with var['lit']:
+            box((1.3, 0.08, 1.0), (hx + xx, hy - 2.92, 2.1), WIN_LIT, bevel=0)
+        with var['dark']:
+            box((1.3, 0.08, 1.0), (hx + xx, hy - 2.92, 2.1), WIN_D, bevel=0)
+    sphere(0.16, (hx, hy - 4.6, 3.3), LAMP)
+    r = random.Random(17)
+    for side in (-1, 1):  # cà phê hai bên
+        for row in range(3):
+            for k in range(6):
+                x = side * (9 + k * 2.2) + r.uniform(-0.3, 0.3); y = 3.5 + row * 2.6 + r.uniform(-0.3, 0.3)
+                sphere(1.0 + r.uniform(0, 0.25), (o[0] + x, o[1] + y, 1.0), (0.1, 0.22, 0.1) if (k + row) % 2 else (0.12, 0.26, 0.12), scale=(1, 1, 1.15))
+    for k in range(14):  # trụ tiêu phía sau
+        x = -18 + k * 2.8; y = 16 + (k % 2) * 1.5
+        cyl(0.25, 5.5, (o[0] + x, o[1] + y, 2.75), (0.1, 0.24, 0.1), verts=8)
+    for k in range(8):
+        khop(o, -26 + k * 7.5 + r.uniform(-1, 1), 24 + r.uniform(0, 5), h=8 + r.uniform(0, 3), seed=800 + k)
+    for k in range(-12, 13):  # rào thấp
+        cyl(0.05, 1.1, (o[0] + k * 1.5, o[1] + 2.9, 0.55), WOOD_D, verts=5)
+    box((38, 0.05, 0.06), (o[0], o[1] + 2.9, 0.9), WOOD_D, bevel=0)
+    moto(o, 7.0, 5.0, 0.0, face=-1, col=(0.2, 0.25, 0.5))
+    cyl(0.5, 1.1, (hx - 7.5, hy - 4.2, 0.55), (0.25, 0.32, 0.5), verts=14)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'ngay')
+        night = tod == 'dem'
+        var['lit'].show(night or tod == 'sang'); var['dark'].show(not (night or tod == 'sang'))
+        bg = {'dem': (0.02, 0.03, 0.05), 'sang': (0.4, 0.42, 0.5), 'chieu': (0.5, 0.44, 0.38)}.get(tod, (0.5, 0.54, 0.57))
+        return dict(kind='night' if night else 'sun', bg=bg, light=(hx, hy - 4.6, 3.3) if night else (o[0] + 25, o[1] - 10, 22), dark=night, hot=[])
+    return dict(stage_y=0.6, floor_z=0.0, cam=(o[0], o[1] - 8.0, 2.3), look=(o[0], o[1] + 4.0, 1.8), dyn=dyn)
+
+
+BUILDERS.update(ray_dieu3=ray_dieu3, lang_tn3=lang_tn3)
