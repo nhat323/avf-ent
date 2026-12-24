@@ -49,11 +49,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow4_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow4_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722466737274326290",
     "request_id": "4be0cd3d16fe4711b5c11f912972e2c3",
-    "dem_song": "0 3567.61 (22/12 20:00), s1 ->3620.70 (21:30), s2 phang a 3585.64 (00:30) b 3612.26 (09:30) c 3583.20 (23/12 12:00, hoi 0.71), (i) ->3612.59 (16:00, 5 nhip), cho (ii) Fibo 0.5-0.618 = 3597.9-3594.4; TP1 (iii)=1.0(i), TP2 1.618(i)"
+    "dem_song": "0 3567.61 (22/12 20:00), s1 ->3620.70 (21:30), s2 phang a 3585.64 (00:30) b 3612.26 (09:30) c 3583.20 (23/12 12:00, hoi 0.71), (i) ->3612.59 (16:00, 5 nhip), cho (ii) Fibo 0.5-0.618 = 3597.9-3594.4; TP1 (iii)=1.0(i), TP2 1.618(i)",
+    "ket_qua": "khop nen 19:30 23/12 (low 3595.66), dinh SL 3582 nen 20:30 (low 3575.26) - khong dang ket qua"
    }
   ],
   "crow5": [
@@ -104,11 +105,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow5_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261223/crow5_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7722466804991560968",
     "request_id": "3742f9d0048343bb8b5ea2726a2d0eae",
-    "ly_do": "quet SSL 3585.64 xuong LL 3583.2 (12:00), CHoCH tren 3606.98 luc 14:30, OB nen 13:00 3589.47-3598.87, FVG 3597.51-3600.49, EQ 3597.9 (dai 3583.2-3612.59), BSL 2 dinh 3612.3-3612.6, BSL 3620.7"
+    "ly_do": "quet SSL 3585.64 xuong LL 3583.2 (12:00), CHoCH tren 3606.98 luc 14:30, OB nen 13:00 3589.47-3598.87, FVG 3597.51-3600.49, EQ 3597.9 (dai 3583.2-3612.59), BSL 2 dinh 3612.3-3612.6, BSL 3620.7",
+    "ket_qua": "nen 20:30 23/12 cham ca entry 3595 lan SL 3582 (low 3575.26) -> tinh SL, khong dang ket qua"
    }
   ]
  }
