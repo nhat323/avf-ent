@@ -1,0 +1,61 @@
+{
+ "ngay": "20261224",
+ "keo": {
+  "crow4": [
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3616,
+     3619
+    ],
+    "sl": 3604,
+    "tp": [
+     3647,
+     3662
+    ],
+    "gio_dang": "24/12 10:56",
+    "nen_cuoi": "24/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722714101679656213",
+    "request_id": "84918513e6d44b4192d2f8ed2065c915",
+    "dem_song": "0 3568.75 (23/12 22:00), s1 5 nhip (i 3611.02 00:30, ii 3601.92 01:30) ->3626.34 (05:00), s2 3605.07 (08:00, hoi 0.37), (i) cua 3 ->3635.31 (09:30), cho (ii) Fibo 0.5-0.618 = 3620.2-3616.6; TP1 (iii)=1.0(i), TP2 song 3 = 1.0 song 1 (3662.7)"
+   }
+  ],
+  "crow5": [
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "buy",
+    "entry": [
+     3613,
+     3616
+    ],
+    "sl": 3603,
+    "tp": [
+     3638,
+     3650
+    ],
+    "gio_dang": "24/12 10:57",
+    "nen_cuoi": "24/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7722714266008079622",
+    "request_id": "9d7ccdbd6a864abfa2094b013636b020",
+    "ly_do": "quet SSL 3575 xuong LL 3568.75 (22:00 23/12), CHoCH tren 3612.6 (02:30), BOS tren 3626.34 (09:30) len HH 3635.31, HL 3605.07, OB nen 08:00 3605.07-3615.72, FVG 3615.72-3620.56, EQ 3620.19, BSL 3635.31"
+   }
+  ]
+ }
+}
