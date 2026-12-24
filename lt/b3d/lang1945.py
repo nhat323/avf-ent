@@ -288,6 +288,7 @@ def build_extra(name, B):
         if B.get('gop'): gop_lang(B)
         if B.get('pha'): pha_hoai(B)
         if B.get('xom'): xom_dien(B)
+        if B.get('cong'): cong_chia(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -503,6 +504,7 @@ def animate_tre(tt, b3):
     show['gop'] = bool(b3.get('gop')); show['phen_rach'] = bool(b3.get('phen_rach'))
     for g in PHA_G: show[g] = bool(b3.get(g))
     show.update(_xom_show(b3))
+    for g in CONG_G: show[g] = bool(b3.get(g))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -682,3 +684,53 @@ def _xom_show(b3):
         d['xc%d_sang' % i] = bool(on) and i in xd
         d['xc%d_tat' % i] = bool(on) and i not in xd
     return d
+
+
+# ---------- 24/12 lượt 10:23 (tập 25 «Không còn làm thuê»): bảng công trước lán + thúng thóc chia ở xóm + lưỡi cuốc nứt ----------
+CONG_G = ('cong', 'cong_them', 'chia', 'cuoc_nut', 'gao_vo')
+THAN = (.16, .13, .11); THUNG = (.66, .52, .28); THOC = (.86, .72, .36)
+
+
+def cong_chia(B):
+    """B.cong=1 (set 'xuong'). Khóa b3 (mỗi khóa hiện 1 nhóm):
+    cong 1      – BẢNG CÔNG: phên tre 1.6×1.0 m trên 2 cột, mái tranh nhỏ, tại b3d.cong_xy (mặc định (4.7, 1.3)), mặt quay về -y;
+                  6 hàng (mỗi hàng 1 thẻ tre tên treo đầu hàng) vạch than đếm sản phẩm; đặc tả: dac_ta(x, y, 1.25, 1.7, .1, 36);
+    cong_them 1 – thêm vạch than ở cả 6 hàng (bảng đầy hơn, dùng cùng cong);
+    chia 1      – 6 thúng thóc xếp hàng ở xóm (cộng X0 = xom_x): x -2.5..2.5, y 2.05 (trước hiên nhà 2) + 1 thúng chung có nắp
+                  (kho phòng đói) tại (-3.6, 2.2); người đứng y ≤ 1.2;
+    cuoc_nut 1  – lưỡi cuốc có vết nứt trên đe (-1.9, 4.4) + 1 lưỡi lành bên cạnh; đặc tả dac_ta(-1.9, 4.4, .8, 1.3, .5, 40);
+    gao_vo 1    – nong gạo đặt dưới đất tại b3d.gao_xy (mặc định (3.2, 0.0)): gạo vỡ vụn trắng đục xen thóc; đặc tả dac_ta(3.2, 0, .05, 1.2, .9, 40)."""
+    x, y = B.get('cong_xy', (4.7, 1.3))
+    for dx in (-.85, .85): cyl(.05, 1.95, (x + dx, y, .975), TRE, grp='cong', v=8)
+    box((1.6, .05, 1.0), (x, y, 1.3), (.80, .70, .48), grp='cong')
+    for k in range(9): box((.012, .052, 1.0), (x - .72 + k * .18, y - .005, 1.3), (.70, .60, .40), grp='cong')     # nan tre dọc
+    box((2.0, .55, .08), (x, y - .05, 1.98), TRANH, rot=(.25, 0, 0), grp='cong')
+    rows = (7, 5, 9, 4, 6, 8); more = (4, 5, 3, 6, 4, 3)
+    for r_, (n, m) in enumerate(zip(rows, more)):
+        z = 1.7 - r_ * .155
+        box((.11, .02, .1), (x - .68, y - .04, z), (.92, .85, .62), grp='cong')                # thẻ tên
+        cyl(.004, .05, (x - .68, y - .04, z + .07), DEN, grp='cong', v=4)
+        for k in range(n + m):
+            g = 'cong' if k < n else 'cong_them'
+            cx = x - .54 + k * .07 + (k // 5) * .05
+            if cx > x + .76: break
+            box((.014, .012, .1), (cx, y - .035, z), THAN, grp=g)
+            if k % 5 == 4: box((.32, .012, .012), (cx - .14, y - .036, z), THAN, rot=(0, .45, 0), grp=g)
+    X = B.get('xom_x', 60)
+    for k in range(6):
+        tx = X - 2.5 + k * 1.0
+        cone(.24, .3, .32, (tx, 2.05, .16), THUNG, grp='chia', v=16)
+        cone(.29, .05, .12 + .02 * (k % 3), (tx, 2.05, .38), THOC, grp='chia', v=16)
+    cone(.32, .38, .46, (X - 3.6, 2.2, .23), THUNG, grp='chia', v=16)
+    cone(.42, .1, .16, (X - 3.6, 2.2, .53), TRANH, grp='chia', v=16)
+    bx, by = -1.9, 4.4
+    box((.22, .16, .02), (bx + .05, by - .02, .79), SAT, rot=(0, 0, .2), grp='cuoc_nut')
+    for k in range(4): box((.04, .02, .025), (bx + .0 + k * .03, by - .03 - k * .025, .80), THAN, rot=(0, 0, 1.1 - .3 * k), grp='cuoc_nut')
+    box((.22, .16, .02), (bx - .25, by + .02, .79), (.55, .56, .58), rot=(0, 0, -.15), grp='cuoc_nut')
+    gx, gy = B.get('gao_xy', (3.2, 0.0))
+    cyl(.34, .04, (gx, gy, .02), THUNG, grp='gao_vo', v=20)
+    rnd = random.Random(25)
+    for k in range(40):
+        a, rr = rnd.uniform(0, 6.28), rnd.uniform(0, .28)
+        col = (.95, .94, .88) if k % 3 else THOC
+        ball(rnd.uniform(.012, .025), (gx + rr * math.cos(a), gy + rr * math.sin(a), .05), col, scale=(1.4, 1, .6), grp='gao_vo', smooth=False)
