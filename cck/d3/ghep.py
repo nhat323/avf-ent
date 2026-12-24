@@ -210,6 +210,122 @@ def ins_danh_sach(ctx, t, o):
 ve.INSERTS.update({'mu_bh': ins_mu_bh, 'rang': ins_rang, 'danh_sach': ins_danh_sach})
 
 
+# ------------------------------------------------------------------ 25/12 vụ Yók Đôn
+def _star(ctx, x, y, r, rot=0.0):
+    pts = []
+    for q in range(10):
+        a = rot - math.pi / 2 + q * math.pi / 5
+        rr_ = r if q % 2 == 0 else r * 0.42
+        pts.append((x + rr_ * math.cos(a), y + rr_ * math.sin(a)))
+    return pts
+
+
+def ins_day_nit(ctx, t, o):
+    """Chiếc dây nịt dù màu xanh, khóa kim loại trắng dập nổi ngôi sao, trong túi niêm phong vật chứng. popts close."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 780)
+    s = (1.3 if o.get('close') else 1.0) * (1.0 + 0.04 * min(1.0, t / 4.0))
+    ctx.scale(s, s); ctx.rotate(-0.06)
+    ve.rr(ctx, -330, -360, 660, 720, 24); ve.fs(ctx, (200, 206, 210), ve.OUT, 5, a=0.28)
+    ve.box(ctx, -330, -360, 660, 58, (170, 40, 36), ve.OUT, 4)
+    # dây dù cuộn chữ S
+    ctx.move_to(-260, -200); ctx.curve_to(260, -260, 280, -20, 0, 0); ctx.curve_to(-280, 20, -240, 250, 150, 230)
+    ctx.set_source_rgb(0.05, 0.06, 0.07); ctx.set_line_width(84); ctx.stroke()
+    ctx.move_to(-260, -200); ctx.curve_to(260, -260, 280, -20, 0, 0); ctx.curve_to(-280, 20, -240, 250, 150, 230)
+    ctx.set_source_rgb(0.16, 0.4, 0.55); ctx.set_line_width(70); ctx.stroke()
+    for q in range(3):
+        ctx.move_to(-260, -200 - 18 + q * 18); ctx.curve_to(260, -260 - 18 + q * 18, 280, -20 - 18 + q * 18, 0, -18 + q * 18)
+        ctx.set_source_rgba(0.08, 0.26, 0.38, 0.6); ctx.set_line_width(3); ctx.stroke()
+    # khóa kim loại trắng
+    ctx.save(); ctx.translate(170, 230); ctx.rotate(-0.1)
+    ve.rr(ctx, -95, -70, 190, 140, 22); ve.fs(ctx, (222, 224, 226), ve.OUT, 6)
+    ve.rr(ctx, -70, -48, 140, 96, 16); ve.fs(ctx, (196, 198, 202), (150, 152, 156), 3)
+    ve.poly(ctx, _star(ctx, 0, 2, 36), (236, 238, 240), (120, 122, 126), 3)
+    ctx.restore()
+    k = min(1.0, t / 1.2)
+    ctx.save(); ctx.translate(170, 230); ctx.scale(1.0, 0.75); ctx.arc(0, 0, 150, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_ao_thun(ctx, t, o):
+    """Áo thun xanh da trời cổ bẻ ngắn tay + quần vải đen trải trên bàn giám định, thước đo dọc bên phải (không người)."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    ve.box(ctx, -420, -460, 840, 920, (70, 74, 80), ve.OUT, 5)
+    # áo
+    ctx.save(); ctx.translate(-120, -170)
+    ve.poly(ctx, [(-150, -150), (-60, -175), (60, -175), (150, -150), (250, -60), (190, 10), (140, -30), (140, 210), (-140, 210),
+                  (-140, -30), (-190, 10), (-250, -60)], (120, 176, 214), ve.OUT, 6)
+    ve.poly(ctx, [(-60, -175), (0, -110), (60, -175), (40, -190), (0, -150), (-40, -190)], (100, 156, 196), ve.OUT, 4)
+    ve.line(ctx, 0, -110, 0, -40, ve.OUT, 4)
+    for yy in (-90, -60):
+        ve.circ(ctx, 0, yy, 6, (230, 230, 226), ve.OUT, 2)
+    ctx.restore()
+    # quần đen
+    ctx.save(); ctx.translate(-120, 230)
+    ve.poly(ctx, [(-130, -80), (130, -80), (150, 200), (30, 200), (0, 20), (-30, 200), (-150, 200)], (34, 34, 38), ve.OUT, 6)
+    ve.line(ctx, -120, -50, 120, -50, (60, 60, 66), 4)
+    ctx.restore()
+    # thước dọc
+    ve.box(ctx, 250, -420, 70, 840, (226, 200, 110), ve.OUT, 4)
+    for q in range(29):
+        L = 34 if q % 5 == 0 else 18
+        ve.line(ctx, 250, -400 + q * 28.5, 250 + L, -400 + q * 28.5, ve.OUT, 3)
+    k = min(1.0, t / 1.5)
+    ve.line(ctx, 230, 400, 230, 400 - 760 * k, (240, 90, 70), 6)
+    ctx.restore()
+
+
+def ins_noi_com(ctx, t, o):
+    """Chiếc nồi cơm điện gia đình trên mặt bàn gỗ (dây điện cuộn), đèn đỏ nhỏ."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 800)
+    s = 1.0 + 0.04 * min(1.0, t / 4.0); ctx.scale(s, s)
+    ctx.save(); ctx.scale(1.0, 0.3); ctx.arc(0, 860, 330, 0, 6.3); ctx.restore(); ctx.set_source_rgba(0, 0, 0, 0.35); ctx.fill()
+    ve.rr(ctx, -280, -120, 560, 380, 90); ve.fs(ctx, (232, 230, 224), ve.OUT, 7)
+    ve.rr(ctx, -300, -190, 600, 120, 60); ve.fs(ctx, (214, 212, 206), ve.OUT, 6)
+    ve.rr(ctx, -80, -250, 160, 70, 24); ve.fs(ctx, (60, 60, 66), ve.OUT, 5)
+    ve.rr(ctx, -150, 40, 300, 120, 20); ve.fs(ctx, (200, 80, 70), ve.OUT, 5)
+    ve.circ(ctx, 90, 100, 14, (255, 70, 50) if int(t * 2) % 2 == 0 else (150, 40, 30), ve.OUT, 3)
+    for q in range(3):
+        ve.line(ctx, -120, 70 + q * 26, 40, 70 + q * 26, (240, 210, 200), 5)
+    ctx.move_to(280, 200); ctx.curve_to(420, 240, 380, 360, 250, 340); ctx.curve_to(120, 320, 200, 420, 340, 400)
+    ctx.set_source_rgb(0.1, 0.1, 0.11); ctx.set_line_width(12); ctx.stroke()
+    ctx.restore()
+
+
+def ins_giay_chay(ctx, t, o):
+    """Đống tro giấy trên nền đất đỏ: mảnh giấy cháy dở cong mép, than còn đỏ, khói mỏng bốc lên."""
+    import random
+    ve.ins_backdrop(ctx, 'desk')
+    ve.vgrad(ctx, -400, -400, 1880, 2700, (96, 58, 36), (36, 22, 14))
+    rnd = random.Random(11)
+    ctx.save(); ctx.translate(540, 820)
+    ctx.save(); ctx.scale(1.0, 0.4); ctx.arc(0, 0, 330, 0, 6.3); ctx.restore(); ve.fs(ctx, (40, 38, 36), None)
+    for q in range(14):
+        x = rnd.uniform(-240, 240); y = rnd.uniform(-90, 90); a = rnd.uniform(0, 3.1)
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a)
+        w = rnd.uniform(70, 140); h = rnd.uniform(40, 80)
+        ve.poly(ctx, [(-w / 2, -h / 2), (w / 2, -h / 2 + 8), (w / 2 - 12, h / 2), (-w / 2 + 6, h / 2 - 6)],
+                (226, 216, 190) if q % 3 == 0 else (60, 56, 52), (20, 18, 16), 3)
+        if q % 3 == 0:
+            ve.line(ctx, -w / 2 + 12, 0, w / 2 - 20, 0, (140, 130, 116), 4)
+            ve.line(ctx, -w / 2, h / 2 - 6, w / 2 - 12, h / 2, (230, 120, 40), 4)
+        ctx.restore()
+    for q in range(16):
+        x = rnd.uniform(-200, 200); y = rnd.uniform(-60, 60)
+        ve.circ(ctx, x, y, rnd.uniform(4, 9), (255, 120 + int(60 * math.sin(t * 3 + q)), 40), None)
+    for q in range(8):
+        k = (t * 0.18 + q / 8.0) % 1.0
+        ctx.set_source_rgba(0.55, 0.55, 0.58, 0.28 * (1 - k)); ctx.new_sub_path()
+        ctx.arc(-60 + 50 * math.sin(q * 2 + t * 0.6), -60 - k * 520, 40 + 90 * k, 0, 6.3); ctx.fill()
+    ctx.restore()
+
+
+ve.INSERTS.update({'day_nit': ins_day_nit, 'ao_thun': ins_ao_thun, 'noi_com': ins_noi_com, 'giay_chay': ins_giay_chay})
+
+
 # ------------------------------------------------------------------ khung 3D
 _CACHE = {}
 
