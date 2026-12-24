@@ -22,11 +22,38 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722714101679656213",
     "request_id": "84918513e6d44b4192d2f8ed2065c915",
-    "dem_song": "0 3568.75 (23/12 22:00), s1 5 nhip (i 3611.02 00:30, ii 3601.92 01:30) ->3626.34 (05:00), s2 3605.07 (08:00, hoi 0.37), (i) cua 3 ->3635.31 (09:30), cho (ii) Fibo 0.5-0.618 = 3620.2-3616.6; TP1 (iii)=1.0(i), TP2 song 3 = 1.0 song 1 (3662.7)"
+    "dem_song": "0 3568.75 (23/12 22:00), s1 5 nhip (i 3611.02 00:30, ii 3601.92 01:30) ->3626.34 (05:00), s2 3605.07 (08:00, hoi 0.37), (i) cua 3 ->3635.31 (09:30), cho (ii) Fibo 0.5-0.618 = 3620.2-3616.6; TP1 (iii)=1.0(i), TP2 song 3 = 1.0 song 1 (3662.7)",
+    "ket_qua": "khong khop (day sau dang 3632.26 luc 11:00), nen 12:00 len 3647.64 qua TP1 3647 -> het hieu luc"
+   },
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3630,
+     3633
+    ],
+    "sl": 3625,
+    "tp": [
+     3662,
+     3688
+    ],
+    "gio_dang": "24/12 18:55",
+    "nen_cuoi": "24/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow4_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7722837758733045010",
+    "request_id": "b881124467b74bbe8bd49970f08ce02e",
+    "dem_song": "0 3568.75 (23/12 22:00), s1 ->3626.34 (05:00), s2 3605.07 (08:00), s3 5 nhip: i 3635.31 (09:30), ii 3625.55 (10:00), iii 3662.09 (13:00), iv 3649.37 (14:00), v 3663.22 (16:00); s4 dang hoi (thap 3642.99 luc 17:30); cho s4 Fibo 0.5-0.618 cua s3 = 3634.1-3627.3; SL duoi dinh s1 3626.34 (s4 khong chong s1); TP1 dinh s3, TP2 s5 = 1.0 s1"
    }
   ],
   "crow5": [
@@ -50,11 +77,38 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7722714266008079622",
     "request_id": "9d7ccdbd6a864abfa2094b013636b020",
-    "ly_do": "quet SSL 3575 xuong LL 3568.75 (22:00 23/12), CHoCH tren 3612.6 (02:30), BOS tren 3626.34 (09:30) len HH 3635.31, HL 3605.07, OB nen 08:00 3605.07-3615.72, FVG 3615.72-3620.56, EQ 3620.19, BSL 3635.31"
+    "ly_do": "quet SSL 3575 xuong LL 3568.75 (22:00 23/12), CHoCH tren 3612.6 (02:30), BOS tren 3626.34 (09:30) len HH 3635.31, HL 3605.07, OB nen 08:00 3605.07-3615.72, FVG 3615.72-3620.56, EQ 3620.19, BSL 3635.31",
+    "ket_qua": "khong khop (day sau dang 3632.26), nen 11:30 len 3641.93 qua TP1 3638 -> het hieu luc"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "buy",
+    "entry": [
+     3628,
+     3631
+    ],
+    "sl": 3623,
+    "tp": [
+     3650,
+     3662
+    ],
+    "gio_dang": "24/12 18:55",
+    "nen_cuoi": "24/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261224/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7722837809819585800",
+    "request_id": "6f9c22d6184840d8a7122618f8112b7f",
+    "ly_do": "HL 3605.07, BOS tren 3635.31 luc 11:00, HL 3625.55 (10:00), 2 dinh 3662.09/3663.22 (BSL), hoi ve EQ 3644.39 cua 3625.55-3663.22, SSL 3643-3644, OB nen 10:00 3625.55-3634.65 (discount), SL duoi HL"
    }
   ]
  }
