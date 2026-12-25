@@ -291,6 +291,7 @@ def build_extra(name, B):
         if B.get('cong'): cong_chia(B)
         if B.get('cho'): cho_ngheo(B)
         if B.get('von'): tre_von(B)
+        if B.get('ruong'): ruong_thu(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -509,6 +510,7 @@ def animate_tre(tt, b3):
     for g in CONG_G: show[g] = bool(b3.get(g))
     for g in CHO_G: show[g] = bool(b3.get(g))
     for g in TREV_G: show[g] = bool(b3.get(g))
+    show.update(_ruong_show(b3))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -873,3 +875,113 @@ def tre_von(B):
         box((w_, h_, .12), (hx + dx, hy + dy, .06), (.56, .44, .30), grp='ngam')            # bờ đất đắp
     for k in range(6):
         cyl(.05, 1.8, (hx - 1.2 + k * .45, hy + (.25 if k % 2 else -.2), .08), TRE_XANH if k % 2 else TRE_VANG, rot=(0, 1.35, .25), grp='ngam', v=8)
+
+
+# ---------- 26/12 lượt 00:23 (tập 28 «Cánh đồng thử nghiệm»): ruộng thử ở góc riêng x≈125 + đồ chọn/ngâm giống ở xóm ----------
+RUONG_G = ('luong', 'luong_ma', 'ma_cu', 'ma_moi', 'day_cang', 'bien', 'do_luong', 'bo_chan',
+           'chau', 'hat_noi', 'trung', 'noi', 'u_mam', 'nong_giong')
+BUN_R = (.46, .38, .25); NUOC_R = (.42, .58, .52); BO = (.60, .50, .31); MA = (.40, .66, .26); MA2 = (.62, .66, .30); MA3 = (.26, .52, .18)
+KHO = (.86, .74, .50); LUA = (.98, .52, .14)
+
+
+def _ruong_show(b3):
+    d = {g: bool(b3.get(g)) for g in RUONG_G}
+    lon = bool(b3.get('lon')); kho = bool(b3.get('kho'))
+    d['ma_cu'] = bool(b3.get('ma_cu')) and not lon; d['ma_cu_lon'] = bool(b3.get('ma_cu')) and lon
+    d['ma_moi'] = bool(b3.get('ma_moi')) and not lon; d['ma_moi_lon'] = bool(b3.get('ma_moi')) and lon
+    d['luong'] = bool(b3.get('luong')) or bool(b3.get('luong_ma'))
+    d['r_nuoc'] = not kho; d['r_kho'] = kho
+    return d
+
+
+def ruong_thu(B):
+    """B.ruong=1 (set 'xuong'): RUỘNG THỬ NGHIỆM ở góc riêng X0 = B.ruong_x (mặc định 125) – máy quay cộng X0 vào x (như xóm +60, chợ -60).
+    Toạ độ địa phương (cộng X0): bờ đường lớn (chỗ đứng) y -0.8..1.5; bờ ruộng trước y 1.75; THỬA A (cách cũ) x -4.8..-0.2, THỬA B (cách mới)
+    x 0.2..4.8, y 1.9..5.6 (người lội ruộng đứng trong thửa được – mặt nước phẳng); luống mạ x -12.6..-6.6 y 2.3..5.1; bãi cạn trồng đỗ x 5.6..12.6;
+    mương ngang y 6.2..6.9 (đầu mương x -16 có bờ chặn khi bo_chan); ruộng xa y 7..26.
+    Khóa b3: luong 1 (luống đất mạ), luong_ma 1 (mạ xanh trên luống), ma_cu 1 (A cấy dày lộn xộn), ma_moi 1 (B cấy thưa thẳng hàng),
+    lon 1 (mạ đã lớn: A vàng gầy, B xanh đậm to), day_cang 1 (dây căng + 2 cọc cấy thẳng hàng ở B, y 2.6), bien 1 (2 thẻ tre đầu thửa x ±1.0 y 1.72: A 1 vạch, B 2 vạch),
+    do_luong 1 (hàng đỗ ở bãi cạn), kho 1 (ruộng + mương cạn nứt nẻ), bo_chan 1 (bờ đất chặn đầu mương).
+    Ở XÓM (cộng xom_x): chau 1 (chậu gỗ nước muối (4.0, 2.0) + thúng thóc + hũ muối), hat_noi 1 (lớp hạt lép nổi), trung 1 (quả trứng nổi),
+    noi 1 (bếp ba hòn + nồi nước + lửa (-4.6, 2.15) trước nhà 1), u_mam 1 (rổ lót lá chuối ủ mầm (-5.8, 2.3)), nong_giong 1 (nong thóc giống (-1.4, 2.3)).
+    Đặc tả: chậu dac_ta(X0+4.0, 2.0, .3, 1.3, .7, 40); thửa A/B dac_ta(R±2.5, 3.2, .1, 3.2, 1.6, 30); luống mạ dac_ta(R-9.6, 3.6, .1, 3.0, 1.4, 32)."""
+    X = B.get('ruong_x', 125); XO = B.get('xom_x', 60)
+    box((50, 90, .2), (X, 10, -.1), DAT)
+    box((30, 2.4, .06), (X, .35, .03), (.74, .60, .40))                                   # bờ đường lớn
+    box((50, 25, .04), (X, 1.7 + 12.5, .02), BUN_R)                                        # lòng ruộng
+    for i in range(12): bui_tre(X - 24 + i * 4.4, 29 + (i % 3), n=5, hmax=8, seed=280 + i)
+    nha_nho(X - 16, 31, seed=281); nha_nho(X + 15, 30, seed=282); cay(X + 21, 27, seed=283); cay(X - 22, 26, seed=284)
+    rnd = random.Random(28)
+    for i in range(110):                                                                   # cỏ ven đường
+        gx, gy = rnd.uniform(X - 22, X + 22), rnd.uniform(-12, -1.1)
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    # mặt nước các thửa (r_nuoc) + mặt khô nứt (r_kho)
+    pads = [(-21, -14.2, 1.9, 5.6), (-14, -5.2, 1.9, 5.6), (-4.8, -.2, 1.9, 5.6), (.2, 4.8, 1.9, 5.6), (13.2, 21, 1.9, 5.6)]
+    for yy in (7.1, 12.2, 17.3, 22.4):
+        for xx in (-21, -14, -7, 0, 7, 14):
+            pads.append((xx + .15, xx + 6.85, yy, yy + 4.8))
+    for x0, x1, y0, y1 in pads:
+        box((x1 - x0, y1 - y0, .012), (X + (x0 + x1) / 2, (y0 + y1) / 2, .046), NUOC_R, grp='r_nuoc')
+        box((x1 - x0, y1 - y0, .012), (X + (x0 + x1) / 2, (y0 + y1) / 2, .046), KHO, grp='r_kho')
+        if y0 < 6:
+            for k in range(int((x1 - x0) * 2.2)):                                          # vết nứt
+                cx_, cy_ = rnd.uniform(x0 + .2, x1 - .2), rnd.uniform(y0 + .2, y1 - .2)
+                box((rnd.uniform(.4, .9), .07, .012), (X + cx_, cy_, .056), (.30, .21, .13), rot=(0, 0, rnd.uniform(0, 3.14)), grp='r_kho')
+    # bờ ruộng
+    for y in (1.75, 5.8, 6.95, 12.05, 17.15, 22.25):
+        box((44, .32, .2), (X, y, .1), BO, bevel=.04)
+    for x, y0, y1 in ((-14.1, 1.8, 5.8), (-5.0, 1.8, 5.8), (0, 1.8, 5.8), (5.0, 1.8, 5.8), (13.1, 1.8, 5.8)):
+        box((.3, y1 - y0, .18), (X + x, (y0 + y1) / 2, .09), BO, bevel=.04)
+    for yy in (7.1, 12.2, 17.3):
+        for xx in (-14, -7, 0, 7, 14):
+            box((.26, 4.9, .16), (X + xx, yy + 2.45, .08), BO)
+    # mương ngang
+    box((44, .7, .012), (X, 6.37, .05), NUOC_R, grp='r_nuoc'); box((44, .7, .012), (X, 6.37, .05), KHO, grp='r_kho')
+    box((.9, 1.0, .35), (X - 16, 6.37, .17), (.52, .40, .26), grp='bo_chan', bevel=.12)
+    # bãi cạn trồng đỗ
+    box((7.8, 3.7, .05), (X + 9.1, 3.75, .05), DAT2)
+    for r_ in range(11):
+        for k in range(9):
+            ball(.1, (X + 5.8 + r_ * .65, 2.15 + k * .4, .13), LA if k % 2 else LA3, scale=(1, 1, .8), grp='do_luong', smooth=False)
+    # luống mạ
+    for k, ly in enumerate((2.6, 3.7, 4.8)):
+        box((6.0, .65, .12), (X - 9.6, ly, .07), (.50, .40, .26), grp='luong', bevel=.05)
+        box((5.9, .58, .06), (X - 9.6, ly, .15), MA, grp='luong_ma')
+        for q in range(14): cone(.05, .01, .16, (X - 12.4 + q * .43, ly + rnd.uniform(-.2, .2), .22), MA3, grp='luong_ma', v=5)
+    # mạ cấy
+    for i in range(9):
+        for j in range(8):
+            px, py = X - 4.5 + i * .5 + rnd.uniform(-.13, .13), 2.15 + j * .46 + rnd.uniform(-.13, .13)
+            cone(.045, .008, .2, (px, py, .14), MA, grp='ma_cu', v=5)
+            cone(.05, .008, .3, (px, py, .19), MA2, grp='ma_cu_lon', v=5)
+    for i in range(6):
+        for j in range(6):
+            px, py = X + .6 + i * .76, 2.25 + j * .6
+            cone(.055, .008, .22, (px, py, .15), MA, grp='ma_moi', v=5)
+            cone(.12, .01, .5, (px, py, .29), MA3, grp='ma_moi_lon', v=6)
+            for a in (-.35, .35): cone(.07, .008, .36, (px + a * .25, py, .22), MA3, rot=(0, a, 0), grp='ma_moi_lon', v=5)
+    for x in (.35, 4.65): cyl(.025, .7, (X + x, 2.6, .35), TRE, grp='day_cang', v=6)
+    line((X + .35, 2.6, .3), (X + 4.65, 2.6, .3), .006, (.92, .88, .76), grp='day_cang')
+    for k, x in enumerate((-1.0, 1.0)):
+        cyl(.03, 1.0, (X + x, 1.72, .5), TRE, grp='bien', v=6)
+        box((.32, .03, .22), (X + x, 1.69, .9), (.92, .85, .62), grp='bien')
+        for w_ in range(k + 1): box((.03, .012, .15), (X + x - .05 + w_ * .1, 1.67, .9), THAN, grp='bien')
+    # ---- đồ chọn / ngâm giống ở xóm ----
+    cx_, cy_ = XO + 4.0, 2.0
+    cyl(.4, .32, (cx_, cy_, .16), GO2, grp='chau', v=24)
+    cyl(.36, .02, (cx_, cy_, .3), NUOC_R, grp='chau', v=24)
+    cone(.26, .3, .32, (cx_ + .8, cy_ + .1, .16), THUNG, grp='chau', v=14); cyl(.27, .02, (cx_ + .8, cy_ + .1, .32), THOC, grp='chau', v=14)
+    cyl(.12, .26, (cx_ - .65, cy_ + .2, .13), SET2, grp='chau', v=12); cyl(.1, .02, (cx_ - .65, cy_ + .2, .27), MUOI, grp='chau', v=12)
+    cyl(.33, .012, (cx_, cy_, .315), (.82, .72, .44), grp='hat_noi', v=24)
+    for k in range(30):
+        a = rnd.uniform(0, 6.28); rr = rnd.uniform(0, .3)
+        ball(.018, (cx_ + rr * math.cos(a), cy_ + rr * math.sin(a), .325), (.70, .60, .34), scale=(1.6, 1, .6), grp='hat_noi', smooth=False)
+    ball(.05, (cx_ + .08, cy_ - .1, .32), (.97, .95, .90), scale=(1, 1, 1.3), grp='trung')
+    nx, ny = XO - 4.6, 2.15
+    for a in (0, 2.1, 4.2): ball(.1, (nx + .2 * math.cos(a), ny + .2 * math.sin(a), .08), DA, scale=(1, 1, 1.2), grp='noi', smooth=False)
+    ball(.24, (nx, ny, .34), SET2, scale=(1, 1, .8), grp='noi'); cyl(.17, .03, (nx, ny, .52), DEN, grp='noi', v=16)
+    for a in (0, 1.6, 3.2, 4.7): cone(.06, .0, .22, (nx + .07 * math.cos(a), ny + .07 * math.sin(a), .12), LUA, grp='noi', v=6)
+    ux, uy = XO - 5.8, 2.3
+    cone(.3, .2, .16, (ux, uy, .08), (.74, .62, .36), grp='u_mam', v=14)
+    for a in range(5): box((.5, .16, .01), (ux + .05 * math.cos(a), uy, .17 + a * .005), LA, rot=(0, 0, a * .6), grp='u_mam')
+    cyl(.5, .03, (XO - 1.4, 2.3, .03), MET, grp='nong_giong', v=22); cyl(.45, .02, (XO - 1.4, 2.3, .05), THOC, grp='nong_giong', v=22)
