@@ -239,7 +239,7 @@ P2S = [
  ]),
 ]
 
-TITLES = ['Tiền chuộc giữa rừng', 'Một trăm ba mươi mốt giờ']
+TITLES = ['Tiền chuộc giữa rừng', 'Người thứ sáu']
 COVERS = ['Vụ bắt cóc phu trầm ở biên giới Quảng Trị', 'Hai bị cáo lĩnh án tử hình']
 PARTS_S = (P1S, P2S)
 PARTS = [[dict(mood=m, say=' '.join(s for s, _ in L)) for m, L in pt] for pt in PARTS_S]
