@@ -290,6 +290,7 @@ def build_extra(name, B):
         if B.get('xom'): xom_dien(B)
         if B.get('cong'): cong_chia(B)
         if B.get('cho'): cho_ngheo(B)
+        if B.get('von'): tre_von(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -507,6 +508,7 @@ def animate_tre(tt, b3):
     show.update(_xom_show(b3))
     for g in CONG_G: show[g] = bool(b3.get(g))
     for g in CHO_G: show[g] = bool(b3.get(g))
+    for g in TREV_G: show[g] = bool(b3.get(g))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -821,3 +823,53 @@ def cho_ngheo(B):
     for q in range(7):                                                                      # chồng rổ đan
         for c_ in range(2):
             cone(.24, .17, .14, (X + 4.3 + c_ * .5, 1.75, .07 + q * .1), (.74, .62, .36) if q % 2 else (.68, .56, .32), grp='cho_ro', v=14)
+
+
+# ---------- 25/12 lượt 10:23 (tập 27 «Một đồng vốn, mười người làm»): tre mua bằng vốn góp – đống tre ở bến chợ, tre/nan/rổ ở xóm, hố bùn ngâm tre ----------
+TREV_G = ('tre_ben', 'tre_xom', 'nan', 'ro_xep', 'ngam')
+TRE_XANH = (.50, .62, .30); TRE_VANG = (.80, .72, .42); BUN = (.28, .22, .16); NAN = (.86, .76, .50)
+
+
+def _dong_tre(cx, cy, L, grp, seed, rows=(6, 5, 3), r=.055):
+    rnd = random.Random(seed)
+    for row, n in enumerate(rows):
+        for i in range(n):
+            y = cy + (i - (n - 1) / 2) * 2 * r
+            z = r + row * 2 * r * .87
+            l = L * rnd.uniform(.9, 1.05)
+            cyl(r * rnd.uniform(.85, 1.1), l, (cx + rnd.uniform(-.15, .15), y, z), TRE_XANH if (i + row) % 3 else TRE_VANG, rot=(0, 1.5708, 0), grp=grp, v=8)
+    for dx in (-L * .3, L * .3):                                                            # 2 vòng lạt buộc
+        box((.04, len(rows) and rows[0] * 2 * r + .04, .04), (cx + dx, cy, 2 * r * len(rows) * .87 + .01), (.62, .50, .28), grp=grp)
+
+
+def tre_von(B):
+    """B.von=1 (set 'xuong'; dùng cùng cho=1 và xom=1). Khóa b3 (mỗi khóa hiện 1 nhóm):
+    tre_ben 1 – đống tre (14 cây nằm dọc x, buộc lạt) sau lều 4 ở chợ bãi bồi gần bến: tâm (CX+7.6, 5.2), x 5.8..9.4, cao ~.3;
+                đặc tả dac_ta(CX+7.6, 5.2, .2, 2.6, .8, 34);
+    tre_xom 1 – đống tre trong xóm trước nhà 2: tâm (X0-.5, 2.3), x -2.2..1.2 + 3 cây chẻ đôi bên cạnh (X0+1.6..);
+    nan 1     – bó nan, nong nan phơi, rổ đang đan dưới đất ở xóm (X0+2.2, 2.25);
+    ro_xep 1  – 6 chồng rổ thành phẩm ở xóm x X0+3.7..5.3, y 2.2/2.55 (cao dần khi kèm ro_nhieu – chưa dùng);
+    ngam 1    – hố bùn ngâm tre trước nhà 1 trong xóm: tâm (X0-8.6, -1.7) 3.2×1.3, đầu tre nhô lên; đặc tả dac_ta(X0-8.6, -1.7, .1, 2.4, 1.0, 34).
+    Chỗ đứng: xóm y 0..1.4 (hố ngâm thì người đứng y ≥ -.6 phía sau hố hoặc x ngoài -10.4..-6.8)."""
+    CX = B.get('cho_x', -60); X = B.get('xom_x', 60)
+    _dong_tre(CX + 7.6, 5.2, 3.6, 'tre_ben', 271)
+    _dong_tre(X - .5, 2.3, 3.4, 'tre_xom', 272, rows=(5, 4, 2))
+    for k in range(3):                                                                      # tre chẻ đôi (nửa ống)
+        box((2.2, .09, .03), (X + 1.6 + k * .02, 1.95 + k * .14, .02), TRE_VANG, rot=(0, 0, .04 * k), grp='tre_xom')
+    for k in range(4):                                                                      # bó nan
+        for j in range(9):
+            box((.95, .012, .01), (X + 2.0, 2.05 + k * .12 + j * .009, .01 + (j % 3) * .01), NAN, grp='nan')
+    cyl(.5, .03, (X + 2.6, 2.45, .02), MET, grp='nan', v=20)                                # nong phơi nan
+    for j in range(8): box((.9, .02, .012), (X + 2.6, 2.1 + j * .1, .04), NAN, grp='nan')
+    cone(.24, .17, .12, (X + 1.7, 1.75, .06), (.74, .62, .36), grp='nan', v=14)            # rổ đang đan
+    for j in range(6): line((X + 1.7, 1.75, .02), (X + 1.7 + .3 * math.cos(j), 1.75 + .3 * math.sin(j), .22), .006, NAN, grp='nan')
+    for c_ in range(3):
+        for r_ in range(2):
+            for q in range(5 + (c_ + r_) % 3):
+                cone(.24, .17, .14, (X + 3.7 + c_ * .55, 2.2 + r_ * .35, .07 + q * .1), (.74, .62, .36) if q % 2 else (.68, .56, .32), grp='ro_xep', v=14)
+    hx, hy = X - 8.6, -1.7
+    box((3.2, 1.3, .04), (hx, hy, .02), BUN, grp='ngam')
+    for dx, dy, w_, h_ in ((0, .72, 3.4, .14), (0, -.72, 3.4, .14), (1.68, 0, .14, 1.3), (-1.68, 0, .14, 1.3)):
+        box((w_, h_, .12), (hx + dx, hy + dy, .06), (.56, .44, .30), grp='ngam')            # bờ đất đắp
+    for k in range(6):
+        cyl(.05, 1.8, (hx - 1.2 + k * .45, hy + (.25 if k % 2 else -.2), .08), TRE_XANH if k % 2 else TRE_VANG, rot=(0, 1.35, .25), grp='ngam', v=8)
