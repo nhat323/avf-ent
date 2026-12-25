@@ -326,6 +326,132 @@ def ins_giay_chay(ctx, t, o):
 ve.INSERTS.update({'day_nit': ins_day_nit, 'ao_thun': ins_ao_thun, 'noi_com': ins_noi_com, 'giay_chay': ins_giay_chay})
 
 
+# ------------------------------------------------------------------ 26/12 vụ 5 phu trầm (Quảng Trị)
+def ins_go_tram(ctx, t, o):
+    """Mấy mảnh gỗ trầm sẫm vân nhựa đen trên tấm vải, khói hương mảnh bốc lên."""
+    import random
+    ve.ins_backdrop(ctx, 'desk')
+    rnd = random.Random(5)
+    ctx.save(); ctx.translate(540, 800)
+    s = 1.0 + 0.05 * min(1.0, t / 4.0); ctx.scale(s, s)
+    ve.rr(ctx, -360, -300, 720, 600, 30); ve.fs(ctx, (150, 40, 36), ve.OUT, 5, a=0.85)
+    for q, (x, y, w, h, a) in enumerate(((-150, -90, 250, 90, -0.3), (120, -40, 200, 76, 0.25), (-40, 120, 300, 100, 0.1), (190, 150, 150, 60, -0.5))):
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a)
+        ve.poly(ctx, [(-w / 2, -h / 2 + 10), (-w / 4, -h / 2), (w / 2, -h / 2 + 18), (w / 2 - 14, h / 2), (-w / 3, h / 2 - 6), (-w / 2, h / 4)],
+                (118, 84, 50), ve.OUT, 5)
+        for k in range(5):
+            yy = -h / 2 + 14 + k * (h - 24) / 4.0
+            ctx.move_to(-w / 2 + 16, yy); ctx.curve_to(-w / 6, yy - 12, w / 6, yy + 12, w / 2 - 20, yy - 4)
+            ctx.set_source_rgba(0.12, 0.07, 0.04, 0.85); ctx.set_line_width(5 + rnd.uniform(0, 5)); ctx.stroke()
+        ctx.restore()
+    for q in range(4):
+        k = (t * 0.15 + q / 4.0) % 1.0
+        ctx.set_source_rgba(0.75, 0.75, 0.78, 0.22 * (1 - k)); ctx.new_sub_path()
+        ctx.arc(-40 + 40 * math.sin(q * 1.7 + t * 0.5), -180 - k * 420, 20 + 60 * k, 0, 6.3); ctx.fill()
+    ctx.restore()
+
+
+def ins_ban_do2(ctx, t, o):
+    """Bản đồ địa hình vùng biên Việt – Lào: núi, sông suối, đường biên chấm gạch đỏ dọc. mode 'dan' (vệt dẫn đi sâu vào rừng sát đường biên),
+    'bien' (đường biên nhấp nháy, hai ô VIỆT NAM / LÀO bằng màu), 'lao' (vệt chạy sâu sang phía Lào, ghim đỏ ở xa)."""
+    m = o.get('mode', 'dan')
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 780)
+    ve.box(ctx, -380, -460, 760, 920, (206, 202, 176), ve.OUT, 6)
+    ctx.save(); ctx.rectangle(-380, -460, 760, 920); ctx.clip()
+    # vùng Lào (trái) tô nhạt khác màu
+    ctx.move_to(-380, -460); ctx.line_to(-40, -460)
+    for q in range(12):
+        ctx.line_to(-40 + 60 * math.sin(q * 1.3), -460 + q * 84)
+    ctx.line_to(-380, 460); ctx.close_path(); ctx.set_source_rgba(0.72, 0.68, 0.5, 0.55); ctx.fill()
+    for q in range(9):  # đường đồng mức núi
+        cx, cy = (-220 + (q * 137) % 480, -330 + (q * 211) % 640)
+        for k in range(4):
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(1.0, 0.7); ctx.new_sub_path(); ctx.arc(0, 0, 30 + k * 26, 0, 6.3); ctx.restore()
+            ctx.set_source_rgba(0.45, 0.38, 0.22, 0.45); ctx.set_line_width(3); ctx.stroke()
+    ctx.move_to(380, -200); ctx.curve_to(150, -120, 120, 120, -380, 260)  # suối
+    ctx.set_source_rgb(0.36, 0.55, 0.7); ctx.set_line_width(10); ctx.stroke()
+    # đường biên chấm gạch
+    blink = 1.0 if m != 'bien' else (0.82 + 0.18 * math.sin(t * 4))
+    ctx.move_to(-40, -460)
+    for q in range(12):
+        ctx.line_to(-40 + 60 * math.sin(q * 1.3), -460 + q * 84)
+    ctx.set_dash([26, 14]); ctx.set_source_rgba(0.75, 0.12, 0.1, blink); ctx.set_line_width(9); ctx.stroke(); ctx.set_dash([])
+    pts = [(300, 300), (180, 160), (90, 40), (40, -60)] if m == 'dan' else [(60, 60), (-80, -20), (-200, -150), (-300, -320)]
+    if m in ('dan', 'lao'):
+        k = min(1.0, t / 2.2)
+        n = len(pts) - 1
+        ctx.move_to(*pts[0])
+        for i in range(1, n + 1):
+            f = min(1.0, max(0.0, k * n - (i - 1)))
+            if f <= 0:
+                break
+            ax, ay = pts[i - 1]; bx, by = pts[i]
+            ctx.line_to(ax + (bx - ax) * f, ay + (by - ay) * f)
+        ctx.set_source_rgb(0.12, 0.12, 0.14); ctx.set_line_width(8); ctx.set_dash([18, 12]); ctx.stroke(); ctx.set_dash([])
+        ve.circ(ctx, pts[0][0], pts[0][1], 18, (230, 200, 90), ve.OUT, 4)
+        if k > 0.98:
+            ex, ey = pts[-1]
+            ve.circ(ctx, ex, ey, 24, (180, 40, 36), ve.OUT, 4)
+            ve.line(ctx, ex, ey + 24, ex, ey + 70, ve.OUT, 6)
+    ctx.restore()
+    ctx.restore()
+
+
+def ins_day_troi(ctx, t, o):
+    """Đoạn dây thừng đã tuột nút, nằm lỏng trên nền lá rừng (không người)."""
+    import random
+    ve.ins_backdrop(ctx, 'desk')
+    ve.vgrad(ctx, -400, -400, 1880, 2700, (60, 54, 36), (26, 24, 18))
+    rnd = random.Random(9)
+    for q in range(60):
+        x = rnd.uniform(80, 1000); y = rnd.uniform(380, 1180)
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rnd.uniform(0, 3.1)); ctx.scale(1.0, 0.45)
+        ctx.new_sub_path(); ctx.arc(0, 0, rnd.uniform(18, 34), 0, 6.3); ctx.restore()
+        c = ((96, 76, 44), (70, 60, 36), (84, 96, 52))[q % 3]
+        ctx.set_source_rgba(c[0] / 255, c[1] / 255, c[2] / 255, 0.9); ctx.fill()
+    k = min(1.0, t / 1.6)
+    path = [(180, 900), (380, 760 - 30 * k), (520, 860), (620, 700 + 40 * k), (760, 820), (900, 640)]
+    for lw, c in ((26, (20, 16, 10)), (18, (176, 150, 100))):
+        ctx.move_to(*path[0])
+        for i in range(1, len(path) - 1, 2):
+            ctx.curve_to(path[i][0], path[i][1], path[i][0], path[i][1], path[i + 1][0], path[i + 1][1])
+        ctx.line_to(*path[-1])
+        ctx.set_source_rgb(c[0] / 255, c[1] / 255, c[2] / 255); ctx.set_line_width(lw); ctx.stroke()
+    for q in range(16):  # sợi xoắn
+        x = 200 + q * 44; y = 860 - q * 12
+        ve.line(ctx, x - 8, y - 6, x + 8, y + 6, (130, 108, 70), 4)
+    # nút lỏng ở giữa, khoanh vàng
+    ctx.save(); ctx.translate(560, 800); ctx.scale(1.0, 0.7); ctx.new_sub_path(); ctx.arc(0, 0, 54, 0, 6.3); ctx.restore()
+    ctx.set_source_rgb(0.69, 0.59, 0.39); ctx.set_line_width(14); ctx.stroke()
+    ctx.save(); ctx.translate(560, 800); ctx.scale(1.0, 0.75); ctx.new_sub_path(); ctx.arc(0, 0, 150, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+
+
+def ins_danh_sach5(ctx, t, o):
+    """Tờ danh sách năm dòng tên (che mờ), mỗi dòng một bông cúc trắng – tưởng niệm, không ảnh người."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 760)
+    ve.box(ctx, -320, -400, 640, 800, (234, 230, 218), ve.OUT, 6)
+    ve.box(ctx, -320, -400, 640, 84, (40, 40, 44), ve.OUT, 4)
+    for q in range(5):
+        y = -240 + q * 130
+        a = min(1.0, max(0.0, (t - q * 0.35) / 0.5))
+        for k in range(10):
+            ang = k * math.pi / 5
+            ctx.save(); ctx.translate(-220 + 22 * math.cos(ang), y + 22 * math.sin(ang)); ctx.scale(1.0, 0.55); ctx.rotate(0)
+            ctx.new_sub_path(); ctx.arc(0, 0, 16, 0, 6.3); ctx.restore()
+            ctx.set_source_rgba(0.96, 0.96, 0.94, a); ctx.fill_preserve(); ctx.set_source_rgba(0.5, 0.5, 0.48, a); ctx.set_line_width(2); ctx.stroke()
+        ve.circ(ctx, -220, y, 11, (220, 190, 80), None)
+        w = 300 + (q * 61) % 120
+        ctx.set_source_rgba(0.3, 0.29, 0.27, a); ve.rr(ctx, -160, y - 14, w, 28, 12); ctx.fill()
+        ctx.set_source_rgba(0.55, 0.54, 0.5, a); ve.rr(ctx, -160 + w + 20, y - 12, 70, 24, 10); ctx.fill()
+    ctx.restore()
+
+
+ve.INSERTS.update({'go_tram': ins_go_tram, 'ban_do2': ins_ban_do2, 'day_troi': ins_day_troi, 'danh_sach5': ins_danh_sach5})
+
+
 # ------------------------------------------------------------------ khung 3D
 _CACHE = {}
 
