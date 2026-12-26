@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -292,6 +292,7 @@ def build_extra(name, B):
         if B.get('cho'): cho_ngheo(B)
         if B.get('von'): tre_von(B)
         if B.get('ruong'): ruong_thu(B)
+        if B.get('tuoi'): tuoi_nuoc(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -511,6 +512,7 @@ def animate_tre(tt, b3):
     for g in CHO_G: show[g] = bool(b3.get(g))
     for g in TREV_G: show[g] = bool(b3.get(g))
     show.update(_ruong_show(b3))
+    if TUOI_W or GROUPS.get('con'): animate_tuoi(tt, b3)
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -985,3 +987,164 @@ def ruong_thu(B):
     cone(.3, .2, .16, (ux, uy, .08), (.74, .62, .36), grp='u_mam', v=14)
     for a in range(5): box((.5, .16, .01), (ux + .05 * math.cos(a), uy, .17 + a * .005), LA, rot=(0, 0, a * .6), grp='u_mam')
     cyl(.5, .03, (XO - 1.4, 2.3, .03), MET, grp='nong_giong', v=22); cyl(.45, .02, (XO - 1.4, 2.3, .05), THOC, grp='nong_giong', v=22)
+
+
+# ---------- 26/12 lượt 10:23 (tập 29 «Nước không còn là vấn đề»): bến tưới (guồng tưới ống bương, máng, kè, gầu dai, guồng đạp) ở góc riêng x≈190 ----------
+TUOI_G = ('con', 'ong_thang', 'ong_nghieng', 'nuoc_do', 'nuoc_vao', 'mang', 'nuoc_mang', 'mang_ro', 'mang_sua', 'ke', 'gau', 'ranh',
+          'dap', 'mang_r', 'khung_cui')
+NUOC_S = (.30, .50, .52); BOT = (.92, .95, .95); SET_SET = (.56, .42, .26)
+TUOI_W, FOAM = [], []
+
+
+def _con_tuoi(x, y, zc, r, grp='con'):
+    """guồng tưới (cọn) – vành tre bán kính r, trục theo y tại (x, y, zc); 12 ống bương buộc ở mép trước (y-.55): ong_thang | ong_nghieng"""
+    bpy.ops.object.empty_add(location=(x, y, zc)); hub = bpy.context.object
+    kids = [cyl(.13, 1.3, (x, y, zc), GO2, rot=(1.5708, 0, 0), grp=grp, v=10)]
+    for sy in (-.5, .5):
+        kids.append(torus_(r, .05, (x, y + sy, zc), TRE, rot=(1.5708, 0, 0), grp=grp))
+        for k in range(12):
+            a = k * math.pi / 6
+            kids.append(box((.05, .05, r * 2), (x, y + sy, zc), TRE, rot=(0, a, 0), grp=grp))
+    for k in range(12):
+        a = k * math.pi / 6 + math.pi / 12
+        px, pz = x + r * math.sin(a), zc + r * math.cos(a)
+        kids.append(box((.4, 1.1, .05), (px, y, pz), TRE, rot=(0, a, 0), grp=grp))                 # cánh hứng dòng
+        for g, tilt in (('ong_thang', 0.0), ('ong_nghieng', .55)):
+            # ống bương: nằm tiếp tuyến với vành; ong_nghieng chúc miệng lệch thêm
+            kids.append(cyl(.075, .62, (x + (r + .08) * math.sin(a), y - .62, zc + (r + .08) * math.cos(a)), (.58, .64, .30),
+                            rot=(0, a + 1.5708 + tilt, 0), grp=g, v=10))
+    bpy.context.view_layer.update()
+    for o in kids:
+        o.parent = hub; o.matrix_parent_inverse = hub.matrix_world.inverted()
+    TUOI_W.append(hub)
+    for sy in (-.95, .95):                                                                           # 2 giá chữ A đỡ trục
+        for dx in (-.7, .7):
+            line((x + dx, y + sy, -.85), (x, y + sy, zc + .1), .07, GO, grp=grp)
+    return hub
+
+
+def _mang(pts, r=.11, grp='mang'):
+    """máng bương bổ đôi nối nhiều đoạn qua pts [(x,y,z)…]; khớp nối ở mỗi điểm giữa; cọc chéo đỡ"""
+    J = []
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, int(math.dist(a, b) / 2.4))
+        for k in range(n):
+            p = tuple(a[i] + (b[i] - a[i]) * k / n for i in range(3)); q = tuple(a[i] + (b[i] - a[i]) * (k + 1) / n for i in range(3))
+            line(p, q, r, TRE, grp=grp)
+            line((p[0], p[1], p[2] + .07), (q[0], q[1], q[2] + .07), r * .62, NUOC_R, grp='nuoc_mang')
+            J.append(q)
+            if p[2] > .3:
+                for s in (-1, 1): line((p[0] + s * .35, p[1] - .02, 0), (p[0] - s * .1, p[1], p[2] - .05), .03, GO, grp=grp)
+    for q in J[:-1]:
+        cyl(r * 1.25, .12, q, (.45, .52, .24), rot=(1.5708, 0, math.atan2(1, 0)), grp=grp, v=10)
+        ball(r * 1.35, q, (.48, .36, .24), scale=(1.1, 1, .9), grp='mang_sua', smooth=False)          # đất sét trát khớp
+        if q[2] > .25:
+            line((q[0], q[1] - .06, q[2] - .1), (q[0], q[1] - .06, .02), .012, NUOC_S, grp='mang_ro')     # nước rỉ
+            cyl(.22, .01, (q[0], q[1] - .06, .015), (.40, .30, .20), grp='mang_ro', v=12)                # vệt ướt dưới đất
+    return J
+
+
+def tuoi_nuoc(B):
+    """B.tuoi=1 (set 'xuong'): BẾN TƯỚI ở góc riêng X0 = B.tuoi_x (mặc định 190) – máy quay cộng X0 vào x (như ruộng +125).
+    Toạ độ địa phương: bờ bãi bồi (chỗ đứng) y -0.8..2.5 (đất cao, mép bờ y 3.0); sông chảy ngang theo x (trái → phải), mặt nước THẤP hơn bờ
+    (z -.75) y 3.0..7.8; bờ bên kia y ≥ 7.8 có luỹ tre. GUỒNG TƯỚI (cọn) trục theo y tại (0, 5.4), tâm z 1.15, bán kính 2.0 (đỉnh z≈3.2);
+    MÁNG bương từ đỉnh guồng (-.5, 4.35, 2.95) qua (-5.5, 3.4, 1.5) xuống (-11, 2.6, .35) rồi chạy trên bờ tới x -20 (về ruộng thử);
+    KÈ cọc phễu ở x -6..-1.3 dồn dòng vào chân guồng; GẦU DAI (gầu + 4 dây) ở (5.5, 3.25) – 2 người tát đứng (4.4, 2.2) và (6.6, 2.2);
+    RÃNH đất ướt từ gầu chạy sang trái y 2.7; GUỒNG ĐẠP chân (máng gỗ dốc từ sông lên bờ + chuỗi bàn gỗ + trục bàn đạp + tay vịn) ở x 9..12.5,
+    người đạp đứng (8.7, 1.9) và (10.1, 1.9).
+    Khóa b3: con 1 (guồng + giá), con_quay <rad/s> (.25 chậm rì, .9 đều), ong 'thang'|'nghieng' (cách buộc ống), nuoc_do 1 (nước đổ ra sau
+    rơi xuống sông), nuoc_vao 1 (nước đổ trúng máng), mang 1, nuoc_mang 1 (nước trong máng), mang_ro 1 (rò ở khớp), mang_sua 1 (đất sét trát khớp),
+    ke 1, gau 1, ranh 1, dap 1, dap_quay 1, dong 'cham'|'manh' (bọt nước trôi chậm/nhanh).
+    Ở RUỘNG (cộng ruong_x): mang_r 1 (máng bương dẫn nước đổ vào góc thửa B (4.6, 5.5)). Ở XÓM (cộng xom_x): khung_cui 1 (khung cửi cũ gãy chân (-1.4, 2.4)).
+    Đặc tả: guồng dac_ta(X0, 5.4, 1.4, 6.5, 1.0, 26); đỉnh guồng + máng dac_ta(X0-.3, 4.5, 2.9, 3.2, .4, 34); kè dac_ta(X0-3.6, 5.2, -.6, 4.2, 2.6, 30);
+    gầu dac_ta(X0+5.5, 3.6, -.3, 2.8, 2.0, 34); rãnh dac_ta(X0+2.0, 2.7, .02, 2.6, 1.6, 32); khớp máng dac_ta(X0-8.2, 3.0, .9, 2.4, .6, 36);
+    guồng đạp dac_ta(X0+10.6, 3.6, .2, 4.0, 1.8, 30)."""
+    X = B.get('tuoi_x', 190); XO = B.get('xom_x', 60); RX = B.get('ruong_x', 125)
+    box((60, 17, .2), (X, 3.0 - 8.5, -.1), DAT)                                                     # bờ bãi bồi (đất cao)
+    box((60, 40, .2), (X, 7.8 + 20, -.1), DAT)                                                      # bờ bên kia
+    box((60, 4.8, .2), (X, 5.4, -.95), BUN_R)                                                       # lòng sông
+    box((60, 4.8, .02), (X, 5.4, -.75), NUOC_S)                                                     # mặt nước
+    box((60, .1, .8), (X, 3.02, -.4), DAT2); box((60, .1, .8), (X, 7.78, -.4), DAT2)                # vách bờ
+    box((60, 2.4, .02), (X, .6, .012), (.74, .60, .40))                                             # lối đi trên bãi
+    rnd = random.Random(29)
+    for i in range(130):
+        gx, gy = rnd.uniform(X - 26, X + 26), rnd.uniform(-12, 2.9)
+        if -.6 < gy < 1.9: continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    for i in range(13): bui_tre(X - 26 + i * 4.3, 10 + (i % 3) * 1.2, n=5, hmax=8, seed=290 + i)
+    cay_gao(X - 17, 9.6); cay(X + 18, 11, seed=299); dong_rom(X + 15.5, 1.8)
+    for i in range(16):                                                                             # bọt nước trôi
+        o = box((rnd.uniform(.3, .7), .08, .015), (X, rnd.uniform(3.5, 7.4), -.735), BOT)
+        FOAM.append((o, rnd.uniform(0, 50), X))
+    # guồng tưới + máng
+    _con_tuoi(X, 5.4, 1.15, 2.0)
+    line((X + .1, 4.6, 3.05), (X - .45, 4.38, 2.98), .14, NUOC_R, grp='nuoc_vao')
+    box((.28, .3, .22), (X - .05, 4.55, 3.05), NUOC_R, grp='nuoc_vao')
+    line((X + .55, 6.05, 3.05), (X + .7, 6.15, -.72), .13, (.70, .85, .90), grp='nuoc_do')
+    line((X + .9, 5.9, 2.9), (X + 1.2, 6.0, -.72), .1, (.70, .85, .90), grp='nuoc_do')
+    cyl(.35, .02, (X + .8, 6.1, -.72), BOT, grp='nuoc_do', v=12)
+    _mang([(X - .45, 4.35, 2.95), (X - 5.5, 3.4, 1.5), (X - 11, 2.6, .3), (X - 22, 2.6, .25)])
+    # kè cọc phễu
+    for (x0, y0), (x1, y1) in (((-6.2, 3.5), (-1.3, 4.6)), ((-6.2, 7.5), (-1.3, 6.2))):
+        for k in range(11):
+            t = k / 10; px, py = X + x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            cyl(.06, 1.2, (px, py, -.35), GO, grp='ke', v=8)
+            if k % 2: ball(.16, (px + .1, py, -.68), DA, scale=(1.3, 1, .6), grp='ke', smooth=False)
+    # gầu dai
+    gx_, gy_ = X + 5.5, 3.75
+    cone(.34, .2, .32, (gx_, gy_, -.45), (.70, .56, .32), rot=(.35, 0, 0), grp='gau', v=12)
+    for hx in (-1.0, 1.0):
+        for dz in (0, .08):
+            line((gx_ + hx * .3, gy_, -.3 + dz), (gx_ + hx * 1.05, 2.25, .95 + dz), .012, (.55, .45, .30), grp='gau')
+    # rãnh đất ướt
+    box((7.4, .8, .012), (X + 1.9, 2.6, .02), (.40, .30, .20), grp='ranh')
+    box((7.2, .45, .012), (X + 1.9, 2.6, .03), (.34, .55, .62), grp='ranh')
+    for k in range(5): cyl(.35 - k * .05, .012, (X - 1.9 - k * .4, 2.6 + (k % 2) * .15, .025), (.44, .34, .22), grp='ranh', v=10)
+    # guồng đạp chân
+    a, b = (X + 12.4, 5.3, -.75), (X + 9.6, 2.75, .55)
+    line(a, b, .22, GO, grp='dap'); line((a[0], a[1], a[2] + .2), (b[0], b[1], b[2] + .2), .16, NUOC_R, grp='dap')
+    for k in range(9):
+        t = (k + .5) / 9
+        box((.06, .4, .26), (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + .32), GO2,
+            rot=(0, 0, math.atan2(b[1] - a[1], b[0] - a[0])), grp='dap')
+    for px in (8.6, 10.2):
+        cyl(.06, 1.7, (X + px, 2.75, .85), GO, grp='dap', v=8)
+    box((1.9, .07, .07), (X + 9.4, 2.55, 1.5), GO2, grp='dap')                                       # tay vịn
+    bpy.ops.object.empty_add(location=(X + 9.4, 2.75, .65)); dh = bpy.context.object
+    dk = [cyl(.09, 1.7, (X + 9.4, 2.75, .65), GO2, rot=(0, 1.5708, 0), grp='dap', v=10)]
+    for px in (8.8, 10.0):
+        for k in range(4):
+            dk.append(box((.06, .5, .06), (X + px, 2.75, .65), GO, rot=(k * .785, 0, 0), grp='dap'))
+    bpy.context.view_layer.update()
+    for o in dk: o.parent = dh; o.matrix_parent_inverse = dh.matrix_world.inverted()
+    TUOI_W.append(('dap', dh))
+    line((X + 9.3, 2.8, .5), (X + 6.8, 2.8, .1), .12, GO, grp='dap')
+    # --- ruộng thử: máng bương dẫn nước vào góc thửa B ---
+    pts = [(RX + 14.5, 6.6, .9), (RX + 9.0, 6.0, .6), (RX + 5.0, 5.45, .42)]
+    for p, q in zip(pts, pts[1:]):
+        line(p, q, .11, TRE, grp='mang_r'); line((p[0], p[1], p[2] + .07), (q[0], q[1], q[2] + .07), .07, NUOC_R, grp='mang_r')
+        for s in (-1, 1): line((q[0] + s * .3, q[1], 0), (q[0], q[1], q[2] - .05), .03, GO, grp='mang_r')
+    line((RX + 5.0, 5.45, .45), (RX + 4.7, 5.3, .06), .08, NUOC_R, grp='mang_r')
+    cyl(.35, .01, (RX + 4.6, 5.25, .06), BOT, grp='mang_r', v=12)
+    # --- xóm: khung cửi cũ, gãy một chân ---
+    kx, ky = XO - 1.4, 2.4
+    for dx, dy, h in ((-.55, -.35, .95), (.55, -.35, .95), (-.55, .35, 1.25), (.55, .35, .7)):
+        box((.07, .07, h), (kx + dx, ky + dy, h / 2), GO, grp='khung_cui', rot=(0, .25 if h < .8 else 0, 0))
+    box((1.25, .07, .07), (kx, ky - .35, .9), GO2, grp='khung_cui'); box((1.25, .08, .08), (kx, ky + .35, 1.2), GO2, grp='khung_cui')
+    for k in range(9): line((kx - .4 + k * .1, ky - .35, .9), (kx - .4 + k * .1, ky + .35, 1.2), .006, (.90, .86, .74), grp='khung_cui')
+    box((.9, .5, .02), (kx, ky, .92), (.88, .82, .66), rot=(.4, 0, 0), grp='khung_cui')
+
+
+def animate_tuoi(tt, b3):
+    show = {g: bool(b3.get(g)) for g in TUOI_G}
+    show['ong_thang'] = show['con'] and b3.get('ong', 'nghieng') == 'thang'
+    show['ong_nghieng'] = show['con'] and b3.get('ong', 'nghieng') != 'thang'
+    for g, v in show.items():
+        for o in GROUPS.get(g, []): o.hide_render = not v
+    w = float(b3.get('con_quay', 0) or 0)
+    for h in TUOI_W:
+        if isinstance(h, tuple): h[1].rotation_euler[0] = tt * (2.2 if b3.get('dap_quay') else 0.0)
+        else: h.rotation_euler[1] = tt * w
+    sp = {'cham': .25, 'manh': 1.5}.get(b3.get('dong'), .6)
+    for o, ph, X in FOAM:
+        o.location.x = X - 25 + ((ph + tt * sp) % 50)
