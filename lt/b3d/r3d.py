@@ -64,6 +64,15 @@ def place(cam_t):
     cam_data.lens = l
 
 
+# 27/12 (tập 30): cảnh có nhiều góc riêng (xóm +60, chợ -60, ruộng +125, bến +190, lán dệt +250) – mỗi khung chỉ dựng vật gần máy
+# (cách điểm nhìn theo x > 45 m thì ẩn), giữ nguyên trạng thái ẩn/hiện mà lang1945.animate đặt cho vật gần.
+bpy.context.view_layer.update()
+_OBJS = []
+for o in sc.objects:
+    if o.type != 'MESH': continue
+    _OBJS.append((o, o.matrix_world.translation.x, max(o.dimensions) / 2))
+_PREV = {o: o.hide_render for o, _, _ in _OBJS}
+CULL = float(B.get('cull', 45))
 t0 = time.time(); done = 0
 for j in range(f0, f1):
     fn = os.path.join(OUT, f'f_{j:05d}.jpg')
@@ -72,7 +81,12 @@ for j in range(f0, f1):
     place(cam3d.cam_of(spec, tl, tt))
     k_, ts_, _ = cam3d.shot_at(spec, tl, tt); sh_ = spec['shots'][k_]
     sh_.setdefault('b3', {})['_t0'] = tt - ts_          # 22/12: mốc đầu cảnh cho hoạt cảnh theo cảnh (kim la bàn…)
+    for o, _, _ in _OBJS: o.hide_render = _PREV[o]
     lang1945.animate(tt, sh_)
+    cx = cam3d.cam_of(spec, tl, tt)[1][0]
+    for o, x, hw in _OBJS:
+        _PREV[o] = o.hide_render
+        if CULL > 0 and abs(x - cx) - hw > CULL: o.hide_render = True
     r.filepath = fn
     bpy.ops.render.render(write_still=True)
     done += 1
