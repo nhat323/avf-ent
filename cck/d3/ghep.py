@@ -452,6 +452,128 @@ def ins_danh_sach5(ctx, t, o):
 ve.INSERTS.update({'go_tram': ins_go_tram, 'ban_do2': ins_ban_do2, 'day_troi': ins_day_troi, 'danh_sach5': ins_danh_sach5})
 
 
+# ------------------------------------------------------------------ 27/12 vụ thùng phuy (An Dương, Hải Phòng)
+def ins_thung_phuy(ctx, t, o):
+    """Cận chiếc thùng phuy sắt sém đen ở góc vườn lúc chạng vạng (nhìn ngang, không thấy gì bên trong), băng vàng phía sau, khói mỏng.
+    popts smoke (mặc định True)."""
+    ve.ins_backdrop(ctx, 'dark')
+    ve.vgrad(ctx, -400, -400, 1880, 2700, (52, 58, 66), (18, 20, 24))
+    ctx.save(); ctx.translate(540, 820)
+    s = 1.0 + 0.05 * min(1.0, t / 5.0); ctx.scale(s, s)
+    ctx.save(); ctx.scale(1.0, 0.25); ctx.arc(0, 1480, 380, 0, 6.3); ctx.restore(); ctx.set_source_rgba(0, 0, 0, 0.5); ctx.fill()
+    # lá chuối mờ phía sau
+    for q in range(4):
+        ctx.save(); ctx.translate(-330 + q * 220, -360 + (q % 2) * 40); ctx.rotate(-0.5 + q * 0.35)
+        ve.rr(ctx, -40, -230, 80, 460, 40); ve.fs(ctx, (34, 56, 34), None); ctx.restore()
+    # băng vàng
+    ve.box(ctx, -470, -80, 940, 34, (230, 190, 40), None)
+    for q in range(12):
+        ve.box(ctx, -460 + q * 80, -80, 34, 34, (30, 30, 30), None)
+    # thân thùng
+    ve.box(ctx, -210, -260, 420, 600, (44, 38, 34), ve.OUT, 7)
+    for yy in (-120, 160):
+        ve.box(ctx, -222, yy, 444, 26, (30, 26, 24), ve.OUT, 4)
+    for q in range(7):
+        ve.line(ctx, -170 + q * 56, -250, -176 + q * 56, 330, (70, 54, 40), 3, 0.35)
+    ctx.save(); ctx.scale(1.0, 0.22); ctx.arc(0, -260 / 0.22, 210, 0, 6.3); ctx.restore(); ve.fs(ctx, (10, 10, 10), ve.OUT, 6)
+    ctx.save(); ctx.scale(1.0, 0.22); ctx.arc(0, -260 / 0.22, 180, 0, 6.3); ctx.restore(); ve.fs(ctx, (24, 20, 18), None)
+    if o.get('smoke', True):
+        for q in range(9):
+            k = (t * 0.16 + q / 9.0) % 1.0
+            ctx.set_source_rgba(0.6, 0.6, 0.62, 0.3 * (1 - k)); ctx.new_sub_path()
+            ctx.arc(40 * math.sin(q * 1.7 + t * 0.5), -300 - k * 560, 40 + 110 * k, 0, 6.3); ctx.fill()
+    ctx.restore()
+
+
+def ins_vi_chay(ctx, t, o):
+    """Chiếc ví da sém mép và mảnh giấy tờ tùy thân cháy dở trong túi niêm phong vật chứng (không chữ, không ảnh)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 780)
+    s = 1.0 + 0.04 * min(1.0, t / 4.0); ctx.scale(s, s); ctx.rotate(-0.05)
+    ve.rr(ctx, -340, -380, 680, 760, 24); ve.fs(ctx, (200, 206, 210), ve.OUT, 5, a=0.28)
+    ve.box(ctx, -340, -380, 680, 58, (170, 40, 36), ve.OUT, 4)
+    ctx.save(); ctx.translate(-40, -60); ctx.rotate(-0.08)
+    ve.rr(ctx, -230, -150, 460, 300, 30); ve.fs(ctx, (92, 58, 36), ve.OUT, 6)
+    ve.line(ctx, 0, -150, 0, 150, (50, 32, 22), 6)
+    ve.poly(ctx, [(-230, 60), (-160, 120), (-200, 150), (-230, 150)], (22, 18, 16), None)
+    ve.poly(ctx, [(150, -150), (230, -150), (230, -70), (190, -110)], (22, 18, 16), None)
+    ctx.restore()
+    ctx.save(); ctx.translate(120, 210); ctx.rotate(0.12)
+    ve.poly(ctx, [(-150, -80), (130, -90), (150, 70), (20, 95), (-60, 60), (-150, 80)], (214, 204, 176), ve.OUT, 4)
+    ve.poly(ctx, [(20, 95), (150, 70), (150, 100), (10, 120)], (40, 34, 30), None)
+    ve.box(ctx, -120, -55, 90, 110, (170, 164, 150), None)
+    for q in range(3):
+        ve.line(ctx, -10, -40 + q * 34, 100 - q * 20, -40 + q * 34, (140, 132, 116), 6)
+    ctx.restore()
+    k = min(1.0, t / 1.2)
+    ctx.save(); ctx.translate(120, 210); ctx.scale(1.0, 0.7); ctx.arc(0, 0, 210, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_cam_quay(ctx, t, o):
+    """Màn hình camera an ninh cửa hàng điện thoại nhìn chéo từ trên: quầy kính, tủ máy, một khách đứng trước quầy (bóng tối, không rõ mặt)
+    đưa chiếc điện thoại, người bán phía sau quầy."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    ve.rr(ctx, -440, -380, 880, 640, 26); ve.fs(ctx, (26, 28, 32), ve.OUT, 7)
+    ve.rr(ctx, -410, -350, 820, 520, 10); ve.fs(ctx, (78, 82, 84), None)
+    ve.box(ctx, -410, -350, 820, 150, (96, 100, 104), None)  # tường sau + tủ
+    for q in range(8):
+        ve.box(ctx, -390 + q * 100, -330, 80, 110, (60, 66, 72), (120, 126, 130), 2)
+        ve.box(ctx, -370 + q * 100, -300, 40, 60, (30, 34, 38), None)
+    ve.poly(ctx, [(-300, -40), (300, -40), (340, 60), (-340, 60)], (150, 160, 166), (200, 206, 210), 3)  # quầy kính
+    ve.box(ctx, -340, 60, 680, 50, (66, 70, 74), None)
+    ctx.save(); ctx.translate(80, -110)  # người bán sau quầy
+    ve.circ(ctx, 0, -40, 26, (60, 62, 66), None); ve.rr(ctx, -40, -14, 80, 90, 18); ve.fs(ctx, (70, 90, 110), None); ctx.restore()
+    k = min(1.0, t / 1.6)
+    ctx.save(); ctx.translate(-120, 150)  # khách đứng trước quầy (nhìn từ sau lưng)
+    ve.circ(ctx, 0, -120, 30, (36, 38, 42), None); ve.rr(ctx, -46, -92, 92, 130, 20); ve.fs(ctx, (30, 32, 36), None)
+    ve.line(ctx, 30, -70, 70 + 40 * k, -130 - 40 * k, (30, 32, 36), 18)
+    ve.rr(ctx, 70 + 40 * k, -160 - 40 * k, 26, 44, 6); ve.fs(ctx, (180, 200, 220), None)
+    ctx.restore()
+    yy = -350 + (t * 240) % 520
+    ve.line(ctx, -410, yy, 410, yy, (150, 220, 200), 3, 0.25)
+    ve.circ(ctx, 380, -324, 10, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    ve.box(ctx, -410, 186, 820, 54, (16, 18, 22), (70, 74, 80), 3)
+    ctx.restore()
+
+
+def ins_ban_do_hp(ctx, t, o):
+    """Bản đồ miền Bắc giản lược (không chữ): bờ biển phía đông, ba điểm Hải Phòng (giữa), Móng Cái (đông bắc), Sơn La (tây).
+    popts mode 'hp' (chỉ điểm Hải Phòng nhấp nháy) | 'mc' (đường đỏ từ Hải Phòng vươn về Móng Cái, dấu hỏi) | 'sl' (đường xe chạy từ
+    Móng Cái qua Hải Phòng lên Sơn La)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 770)
+    ve.box(ctx, -400, -440, 800, 880, (206, 202, 184), ve.OUT, 6)
+    ctx.move_to(400, -440); ctx.line_to(400, 440); ctx.line_to(60, 440); ctx.curve_to(120, 260, 150, 140, 210, 40)
+    ctx.curve_to(270, -60, 300, -200, 400, -300); ctx.close_path(); ve.fs(ctx, (150, 182, 198), None)  # biển
+    for q in range(6):
+        ve.line(ctx, -400, -380 + q * 140, 120, -400 + q * 150, (186, 182, 162), 3)
+    for q in range(5):  # núi phía tây
+        ve.poly(ctx, [(-380 + q * 60, -200 + q * 30), (-330 + q * 60, -290 + q * 30), (-280 + q * 60, -200 + q * 30)], (170, 166, 140), None)
+    HP, MC, SL = (150, 90), (330, -250), (-300, -60)
+    mode = o.get('mode', 'hp')
+    red = (176, 40, 36)
+    if mode == 'mc':
+        k = ve.ease(min(1.0, t / 2.0))
+        ve.line(ctx, HP[0], HP[1], HP[0] + (MC[0] - HP[0]) * k, HP[1] + (MC[1] - HP[1]) * k, red, 9)
+    elif mode == 'sl':
+        ve.line(ctx, MC[0], MC[1], HP[0], HP[1], (120, 110, 100), 7)
+        k = ve.ease(min(1.0, t / 2.4))
+        ve.line(ctx, HP[0], HP[1], HP[0] + (SL[0] - HP[0]) * k, HP[1] + (SL[1] - HP[1]) * k, red, 10)
+        bx, by = HP[0] + (SL[0] - HP[0]) * k, HP[1] + (SL[1] - HP[1]) * k
+        ve.rr(ctx, bx - 30, by - 14, 60, 28, 8); ve.fs(ctx, (230, 230, 226), ve.OUT, 3)
+    for (x, y), on in ((HP, True), (MC, mode in ('mc', 'sl')), (SL, mode == 'sl')):
+        if on:
+            pul = 1.0 + 0.25 * abs(math.sin(t * 3)) if (x, y) == (HP if mode == 'hp' else (MC if mode == 'mc' else SL)) else 1.0
+            ve.circ(ctx, x, y, 22 * pul, red, ve.OUT, 4)
+    ctx.restore()
+
+
+ve.INSERTS.update({'thung_phuy': ins_thung_phuy, 'vi_chay': ins_vi_chay, 'cam_quay': ins_cam_quay, 'ban_do_hp': ins_ban_do_hp})
+
+
 # ------------------------------------------------------------------ khung 3D
 _CACHE = {}
 
