@@ -171,7 +171,7 @@ P = [
   dict(say='Nhưng một guồng chỉ đủ cho hai sào. Ruộng các nhà trong xóm vẫn khô.', b3=dict(R109), c3=goc.can(RX - .6, .7, lech=.7),
        cast=[C('ong', R(-.6, .7), face=-1, expr='sad', act=[[0, 'lac']])], kb=K('cận ông lão lo', 'ông lắc đầu', mt='ngày', am='')),
   dict(say='Bác Thọ đóng thêm một chiếc guồng đạp chân, đặt ở đoạn sông nước chảy chậm.', b3=dict(TD), c3=goc.trung(TX + 9.4, 1.6, lech=-.8, xa=5.0),
-       cast=[C('tho', T(7.4, 1.4), expr='happy', act=[[0, 'gat']]), C('toi', T(11.6, 1.3), face=-1, expr='normal')], kb=K('bác Thọ bên guồng đạp', 'bác vỗ máng gỗ', 'Tràng', 'ngày 110', '')),
+       cast=[C('tho', T(8.3, 1.4), expr='happy', act=[[0, 'gat']]), C('toi', T(10.5, 1.3), face=-1, expr='normal')], kb=K('bác Thọ bên guồng đạp', 'bác vỗ máng gỗ', 'Tràng', 'ngày 110', '')),
   dict(say='Máng gỗ dài đặt dốc từ sông lên bờ. Trong lòng máng là một chuỗi bàn gỗ nối bằng chốt.', b3=dict(TD), c3=goc.dac_ta(TX + 10.6, 3.6, .2, 4.0, 1.8, 30),
        cast=[], kb=K('đặc tả guồng đạp', 'chuỗi bàn gỗ trong máng', mt='ngày', am='')),
   dict(say='Hai người đạp trục ở đầu trên. Chuỗi bàn gỗ chạy vòng, gạt nước theo máng lên bờ.', b3=dict(TD), c3=goc.trung(TX + 9.4, 1.9, lech=.9, xa=4.6),
