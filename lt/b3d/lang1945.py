@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear(); DET_W.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -293,6 +293,7 @@ def build_extra(name, B):
         if B.get('von'): tre_von(B)
         if B.get('ruong'): ruong_thu(B)
         if B.get('tuoi'): tuoi_nuoc(B)
+        if B.get('det'): det_vai(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -513,6 +514,7 @@ def animate_tre(tt, b3):
     for g in TREV_G: show[g] = bool(b3.get(g))
     show.update(_ruong_show(b3))
     if TUOI_W or GROUPS.get('con'): animate_tuoi(tt, b3)
+    if GROUPS.get('det_lan') or GROUPS.get('kc_lanh'): show.update(_det_show(b3)); animate_det(tt, b3)
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -1148,3 +1150,174 @@ def animate_tuoi(tt, b3):
     sp = {'cham': .25, 'manh': 1.5}.get(b3.get('dong'), .6)
     for o, ph, X in FOAM:
         o.location.x = X - 25 + ((ph + tt * sp) % 50)
+
+
+# ---------- 27/12 lượt 00:23 (tập 30 «Xưởng dệt của người phụ nữ»): LÁN DỆT ở góc riêng x≈250 + khung cửi ở xóm + vải ở chợ ----------
+DET_G = ('det_lan', 'k1', 'k2', 'k3', 'vai_cuon', 'thoi_bay', 'thoi_roi', 'xa1', 'xa2', 'xa_tay', 'bong', 'cung', 'ngam_gai', 'gai_bo',
+         'phoi_soi', 'phoi_vai', 'nhuom', 'vai_chong', 'det_den', 'kc_gay', 'kc_lanh', 'cho_vai')
+DET_W = []
+SOI = (.94, .92, .84); GAI_X = (.36, .56, .24); VAI_MOC = (.88, .82, .66); VAI_NAU = (.46, .28, .16); BONG = (.97, .97, .95)
+
+
+def _khung_cui(x, y, grp, gay=False, vai=None, thoi=None):
+    """khung cửi gỗ (rộng 1.3 theo x, sâu 1.0 theo y): người dệt ngồi phía TRƯỚC (y - .9). Trục cuộn vải trước (y-.45, z .7),
+    trục sợi sau (y+.45, z .95), go (y), lược (y-.2), dải sợi dọc giữa hai trục; ghế ngồi (y-.85). gay=True: một chân gãy, khung nghiêng."""
+    for dx, dy, h in ((-.62, -.45, .95), (.62, -.45, .95), (-.62, .45, 1.6), (.62, .45, 1.6 if not gay else .7)):
+        box((.07, .07, h), (x + dx, y + dy, h / 2), GO, grp=grp, rot=(0, .25 if gay and h < .8 else 0, 0))
+    for dy in (-.45, .45): box((.07, 1.0, .07), (x - .62, y, .9 if dy < 0 else .9), GO2, grp=grp) if dy < 0 else None
+    box((.07, 1.0, .07), (x + .62, y, .9), GO2, grp=grp)
+    cyl(.05, 1.3, (x, y - .45, .72), GO2, rot=(0, 1.5708, 0), grp=grp, v=10)                    # trục cuộn vải
+    cyl(.06, 1.3, (x, y + .45, .95), GO2, rot=(0, 1.5708, 0), grp=grp, v=10)                    # trục sợi
+    box((1.3, .07, .07), (x, y + .45, 1.58 if not gay else 1.2), GO2, grp=grp)                  # xà trên
+    if not gay:
+        box((1.05, .9, .004), (x, y, .86), SOI, rot=(-.26, 0, 0), grp=grp)                      # lớp sợi dọc
+        for k in range(10): line((x - .45 + k * .1, y - .45, .76), (x - .45 + k * .1, y + .45, .99), .004, (.80, .76, .66), grp=grp, v=4)
+        box((1.1, .05, .3), (x, y, 1.15), (.70, .56, .36), grp=grp)                             # go (khung nhấc sợi)
+        line((x - .55, y, 1.32), (x - .55, y + .45, 1.58), .008, (.55, .45, .30), grp=grp)
+        line((x + .55, y, 1.32), (x + .55, y + .45, 1.58), .008, (.55, .45, .30), grp=grp)
+        box((1.15, .06, .12), (x, y - .2, .9), GO, grp=grp)                                      # lược (khổ)
+        box((.08, .5, .05), (x - .3, y + .25, .08), GO2, grp=grp); box((.08, .5, .05), (x + .3, y + .25, .08), GO2, grp=grp)   # bàn đạp go
+        box((1.0, .3, .06), (x, y - .9, .42), GO, grp=grp)                                       # ghế ngồi dệt
+        for dx in (-.4, .4): box((.06, .25, .42), (x + dx, y - .9, .21), GO2, grp=grp)
+        if vai: cyl(.09, 1.05, (x, y - .45, .72), VAI_MOC, rot=(0, 1.5708, 0), grp=vai, v=14)  # vải đã dệt cuộn ở trục trước
+        if thoi:
+            box((2.4, .14, .05), (x, y - .25, .84), GO, grp=thoi)                               # ray thoi rộng ra hai bên
+            for sx in (-1, 1):
+                box((.42, .18, .16), (x + sx * 1.0, y - .25, .92), GO2, grp=thoi)               # hộp thoi hai đầu
+                line((x + sx * .95, y - .25, 1.0), (x, y - .5, 1.5), .006, (.55, .45, .30), grp=thoi, v=4)   # dây giật
+            cyl(.03, .14, (x, y - .5, 1.43), GO2, grp=thoi, v=8)                                # tay giật
+            box((.2, .05, .045), (x + .95, y - .25, 1.02), (.62, .40, .20), grp=thoi)           # con thoi gỗ ổi bịt sắt
+    else:
+        box((1.0, .5, .02), (x, y, .92), (.88, .82, .66), rot=(.4, 0, 0), grp=grp)
+        for k in range(9): line((x - .4 + k * .1, y - .35, .9), (x - .4 + k * .1, y + .35, 1.15), .006, (.90, .86, .74), grp=grp)
+
+
+def _xa_quay(x, y, grp, tay=False):
+    """guồng xe sợi: bánh tre to r .42 (mặt phẳng xz) trên giá, dây truyền sang con suốt nhỏ ở x+.85 (bánh to – suốt nhỏ quay nhanh).
+    tay=True: chỉ có con suốt tay + nắm bông (xe tay kiểu cũ)."""
+    if tay:
+        cyl(.012, .3, (x, y, .5), GO, rot=(0, .5, 0), grp=grp, v=6); ball(.12, (x - .15, y, .62), BONG, grp=grp)
+        return
+    box((1.3, .12, .08), (x + .35, y, .1), GO2, grp=grp)
+    for dx in (-.08, .08): box((.05, .05, .7), (x + dx * 0, y + dx, .45), GO, grp=grp)
+    bpy.ops.object.empty_add(location=(x, y, .62)); hub = bpy.context.object
+    kids = [torus_(.42, .025, (x, y, .62), TRE, rot=(1.5708, 0, 0), grp=grp), cyl(.05, .14, (x, y, .62), GO2, rot=(1.5708, 0, 0), grp=grp, v=8)]
+    for k in range(8): kids.append(box((.02, .02, .84), (x, y, .62), TRE, rot=(0, k * .3927, 0), grp=grp))
+    kids.append(box((.03, .03, .2), (x + .2, y - .1, .78), GO2, grp=grp))                    # tay quay
+    bpy.context.view_layer.update()
+    for o in kids: o.parent = hub; o.matrix_parent_inverse = hub.matrix_world.inverted()
+    DET_W.append((grp, hub))
+    box((.05, .05, .45), (x + .85, y, .3), GO, grp=grp)
+    cyl(.018, .32, (x + .85, y, .55), GO2, rot=(0, 1.5708, 0), grp=grp, v=6)                # con suốt
+    cyl(.035, .1, (x + .9, y, .55), SOI, rot=(0, 1.5708, 0), grp=grp, v=10)                 # sợi quấn suốt
+    line((x, y, 1.04), (x + .85, y, .58), .005, (.55, .45, .30), grp=grp, v=4)
+    line((x, y, .2), (x + .85, y, .52), .005, (.55, .45, .30), grp=grp, v=4)
+    ball(.12, (x + 1.15, y, .5), BONG, grp=grp)
+
+
+def det_vai(B):
+    """B.det=1 (set 'xuong'): LÁN DỆT ở góc riêng X0 = B.det_x (mặc định 250) – máy quay cộng X0 vào x.
+    Toạ độ địa phương: lối đất (chỗ đứng) y -0.8..1.6; LÁN tre mở mặt trước: cột trước y 1.9 ở x ±5.2, mái tranh y 1.6..5.6, phên sau y 5.2;
+    3 KHUNG CỬI trong lán tại (-3, 3.2), (0, 3.2), (3, 3.2) – người dệt ngồi (x, 2.3) pose 'ngoi' (không có vật nào trước người);
+    ngoài lán bên trái: guồng xe sợi xa1 (-7.8, 2.4) (người xe ngồi (-6.6, 1.7) face -1), xa2 (-9.8, 2.4) (người (-8.6, 1.7)); cán bông + cung bật
+    bông (-12.6, 2.6); hố ngâm gai (-16.5, 2.9); bãi gai dại x -27..-19 y 1.9..6 (luôn có); bên phải: chõng vải (6.7, 2.2), sào phơi sợi trắng
+    x 8.3..11.7 y 2.5 (z 1.8), sào phơi vải nâu y 3.6, nồi nhuộm nâu trên bếp ba hòn (13.6, 2.4); đèn chai treo giữa lán (0, 2.2, z sợi 2.0).
+    Khóa b3: det_lan 1 (lán), det_k [1,2,3] (khung nào có), vai_cuon 1 (vải cuộn ở trục trước các khung), thoi_bay 1 (ray + hộp thoi ở khung 2),
+    thoi_roi 1 (con thoi văng xuống đất (1.5, 1.9)), xa 1|2 (số guồng xe sợi), xa_quay 1 (bánh xe quay), xa_tay 1 (con suốt tay kiểu cũ tại (-7.8, 2.4)),
+    bong 1 (cán bông 2 trục + đống bông), cung 1 (cung bật bông treo), ngam_gai 1, gai_bo 1 (bó thân gai vừa cắt (-14.5, 2.5)), phoi_soi 1,
+    phoi_vai 1, nhuom 1, vai_chong 1 (chồng vải trên chõng), det_den 1 (đèn chai treo – quầng dùng b3.dens [[X0, 2.2, 2.0, r]]).
+    Ở XÓM (cộng xom_x): kc_gay 1 (khung cửi cũ gãy chân (-1.4, 2.4)), kc_lanh 1 (đã sửa, cùng chỗ). Ở CHỢ (cộng cho_x): cho_vai 1 (vải + áo trên chõng lều 2 (-1.5))."""
+    X = B.get('det_x', 250); XO = B.get('xom_x', 60); CX = B.get('cho_x', -60)
+    box((70, 90, .2), (X, 10, -.1), DAT)
+    box((40, 2.6, .025), (X, .4, .012), (.74, .60, .40))
+    box((70, 30, .02), (X, 34, .01), (.55, .62, .32))
+    for i in range(14): bui_tre(X - 30 + i * 4.4, 13 + (i % 3) * 1.2, n=5, hmax=8, seed=300 + i)
+    cay(X + 18, 9, seed=301); cay(X - 30, 9, seed=302); dong_rom(X + 17, 2.6); nha_nho(X + 22, 6.0, seed=303)
+    rnd = random.Random(30)
+    for i in range(130):
+        gx, gy = rnd.uniform(X - 32, X + 26), rnd.uniform(-12, 8)
+        if -1.0 < gy < 1.9 or (X - 18 < gx < X + 15 and 1.9 <= gy < 6.5): continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    for i in range(70):                                                                          # bãi gai dại: bụi thân thẳng, nhiều lá nhỏ
+        gx, gy = X + rnd.uniform(-27, -19), rnd.uniform(2.0, 6.0); h = rnd.uniform(.9, 1.5)
+        cyl(.018, h, (gx, gy, h / 2), (.40, .52, .26), v=5)
+        for k in range(4):
+            a = k * 2.1 + i
+            ball(rnd.uniform(.14, .19), (gx + .07 * math.cos(a), gy + .05 * math.sin(a), h * (.5 + k * .16)), GAI_X if k % 2 else LA, scale=(1.25, 1.0, .95), smooth=False)
+    # lán dệt
+    for px, py, h in ((-5.2, 1.9, 2.3), (5.2, 1.9, 2.3), (-5.2, 5.2, 3.0), (5.2, 5.2, 3.0), (0, 5.2, 3.0)):
+        cyl(.07, h, (X + px, py, h / 2), TRE, grp='det_lan', v=8)
+    box((10.4, .08, .08), (X, 1.9, 2.3), TRE, grp='det_lan')
+    box((11.4, 4.6, .32), (X, 3.5, 2.72), TRANH, rot=(.2, 0, 0), grp='det_lan', bevel=.1)
+    box((11.6, .5, .4), (X, 1.25, 2.3), TRANH2, rot=(.2, 0, 0), grp='det_lan', bevel=.12)               # diềm mái tranh trước
+    box((10.4, .06, 2.6), (X, 5.25, 1.3), (.76, .64, .40), grp='det_lan')                      # phên sau
+    for k in range(14): box((.02, .07, 2.6), (X - 5 + k * .77, 5.2, 1.3), (.64, .52, .30), grp='det_lan')
+    box((10.4, 3.5, .02), (X, 3.5, .015), (.62, .50, .34), grp='det_lan')                      # nền lán nện
+    for i, kx in enumerate((-3.0, 0.0, 3.0)):
+        _khung_cui(X + kx, 3.2, 'k%d' % (i + 1), vai='vai_cuon', thoi='thoi_bay' if i == 1 else None)
+    box((.34, .09, .07), (X + 1.5, 1.9, .04), (.62, .40, .20), rot=(0, 0, .5), grp='thoi_roi')
+    chai(X, 2.2, 1.85, h=.3, r=.075, g='det_den', treo=True)
+    line((X, 2.2, 2.5), (X, 1.9, 2.3), .006, DEN, grp='det_den')
+    # xe sợi, bông, gai
+    _xa_quay(X - 7.8, 2.4, 'xa1'); _xa_quay(X - 9.8, 2.4, 'xa2'); _xa_quay(X - 7.8, 2.4, 'xa_tay', tay=True)
+    bx = X - 12.6
+    box((.9, .4, .06), (bx, 2.6, .75), GO, grp='bong')
+    for dx in (-.4, .4): box((.06, .35, .75), (bx + dx, 2.6, .37), GO2, grp='bong')
+    for dz in (.85, .95): cyl(.035, .8, (bx, 2.55, dz), GO2, rot=(0, 1.5708, 0), grp='bong', v=8)     # hai trục cán
+    box((.04, .04, .25), (bx + .45, 2.45, .95), GO2, grp='bong')
+    for k in range(9): ball(rnd.uniform(.12, .2), (bx + 1.0 + rnd.uniform(-.3, .3), 2.4 + rnd.uniform(-.2, .3), .1), BONG, grp='bong')
+    cyl(.32, .3, (bx - 1.0, 2.5, .15), (.74, .62, .36), grp='bong', v=14)                              # rổ bông hạt
+    for k in range(5): ball(.1, (bx - 1.0 + rnd.uniform(-.15, .15), 2.5 + rnd.uniform(-.15, .15), .33), BONG, grp='bong')
+    cx_, cz_ = bx + 1.0, 1.25                                                                          # cung bật bông: cần tre cong + dây
+    pts = [(cx_ + .9 * math.sin(a), 2.6, cz_ + .9 * math.cos(a) - .9 + .35) for a in [(-.75 + k * .1875) for k in range(9)]]
+    for p_, q_ in zip(pts, pts[1:]): line(p_, q_, .025, TRE, grp='cung', v=6)
+    line(pts[0], pts[-1], .005, (.55, .45, .30), grp='cung', v=4)
+    for px_ in (cx_ - .9, cx_ + .9): cyl(.035, 2.3, (px_, 2.95, 1.15), TRE, grp='cung', v=6)
+    box((1.9, .05, .05), (cx_, 2.95, 2.3), TRE, grp='cung')
+    line((cx_, 2.95, 2.3), (cx_, 2.6, pts[4][2]), .006, (.55, .45, .30), grp='cung', v=4)
+    gx = X - 16.5
+    box((2.6, 1.2, .02), (gx, 2.9, .02), (.26, .30, .24), grp='ngam_gai')
+    box((2.8, .12, .14), (gx, 2.25, .07), DAT2, grp='ngam_gai'); box((2.8, .12, .14), (gx, 3.55, .07), DAT2, grp='ngam_gai')
+    for k in range(7): cyl(.02, 2.3, (gx, 2.5 + k * .12, .05), (.42, .50, .26), rot=(0, 1.5708, 0), grp='ngam_gai', v=5)
+    for k in range(3):
+        for j in range(6): cyl(.022, 1.7, (X - 14.5 + k * .35, 2.4 + j * .05, .05 + (j % 2) * .04), GAI_X, rot=(0, 1.5708, .1 * k), grp='gai_bo', v=5)
+    # phơi + nhuộm
+    for px in (8.2, 11.8):
+        cyl(.04, 2.0, (X + px, 2.5, 1.0), TRE, grp='phoi_soi', v=6); cyl(.04, 2.0, (X + px, 3.6, 1.0), TRE, grp='phoi_vai', v=6)
+    cyl(.025, 3.8, (X + 10, 2.5, 1.9), TRE, rot=(0, 1.5708, 0), grp='phoi_soi', v=6)
+    for k in range(16): line((X + 8.5 + k * .2, 2.5, 1.88), (X + 8.5 + k * .2 + .03, 2.5, 1.0 + (k % 3) * .12), .028, SOI, grp='phoi_soi', v=6)
+    cyl(.025, 3.8, (X + 10, 3.6, 1.9), TRE, rot=(0, 1.5708, 0), grp='phoi_vai', v=6)
+    for k in range(3): box((.95, .02, 1.3), (X + 8.7 + k * 1.15, 3.6, 1.24), VAI_NAU if k != 1 else (.54, .34, .20), grp='phoi_vai')
+    for a in range(3): ball(.12, (X + 13.6 + .3 * math.cos(a * 2.1), 2.4 + .3 * math.sin(a * 2.1), .08), DA, smooth=False, grp='nhuom')
+    cyl(.38, .45, (X + 13.6, 2.4, .42), (.30, .24, .20), grp='nhuom', v=16)
+    cyl(.34, .02, (X + 13.6, 2.4, .65), (.34, .16, .08), grp='nhuom', v=16)
+    for k in range(4): ball(.09, (X + 14.4 + k * .16, 2.0, .06), (.50, .30, .18), scale=(1.2, 1, .8), grp='nhuom')   # củ nâu
+    box((1.6, .7, .06), (X + 6.7, 2.2, .5), (.70, .60, .38), grp='vai_chong')
+    for dx in (-.7, .7):
+        for dy in (-.3, .3): cyl(.03, .5, (X + 6.7 + dx, 2.2 + dy, .25), TRE, grp='vai_chong', v=6)
+    for k in range(6): box((.55, .4, .07), (X + 6.4 + (k // 3) * .65, 2.2, .57 + (k % 3) * .075), VAI_MOC if k % 2 else VAI_NAU, grp='vai_chong')
+    # xóm: khung cửi cũ (gãy) / đã sửa
+    _khung_cui(XO - 1.4, 2.4, 'kc_gay', gay=True)
+    _khung_cui(XO - 1.4, 2.4, 'kc_lanh')
+    box((.08, .08, .7), (XO - 1.4 + .62, 2.4 + .45, 1.15), (.56, .34, .18), grp='kc_lanh')             # chân mới gỗ lim nối
+    # chợ: vải + áo trên chõng lều 2
+    vx = CX - 1.5
+    for k in range(6): box((.5, .38, .07), (vx - .5 + (k // 3) * .6, 2.75, .62 + (k % 3) * .075), VAI_NAU if k % 2 else VAI_MOC, grp='cho_vai')
+    box((.6, .03, .7), (vx + .55, 3.75, 1.45), VAI_NAU, grp='cho_vai')                                 # áo treo cột lều
+    box((.95, .03, .25), (vx + .55, 3.75, 1.75), VAI_NAU, grp='cho_vai')
+
+
+def _det_show(b3):
+    k = b3.get('det_k') or []
+    d = {g: bool(b3.get(g)) for g in DET_G}
+    for i in (1, 2, 3): d['k%d' % i] = bool(b3.get('det_lan')) and i in k
+    d['vai_cuon'] = d['vai_cuon'] and bool(k)
+    d['thoi_bay'] = d['thoi_bay'] and 2 in k
+    n = int(b3.get('xa', 0) or 0); d['xa1'] = n >= 1; d['xa2'] = n >= 2
+    d['det_den_sang'] = d['det_den'] and bool(b3.get('dem')); d['det_den_tat'] = d['det_den'] and not b3.get('dem')
+    return d
+
+
+def animate_det(tt, b3):
+    w = 3.0 if b3.get('xa_quay') else 0.0
+    for g, hub in DET_W: hub.rotation_euler[1] = tt * w
