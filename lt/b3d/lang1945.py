@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear(); DET_W.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear(); DET_W.clear(); VAN_HUB.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -294,6 +294,7 @@ def build_extra(name, B):
         if B.get('ruong'): ruong_thu(B)
         if B.get('tuoi'): tuoi_nuoc(B)
         if B.get('det'): det_vai(B)
+        if B.get('van'): van_chuyen(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -515,6 +516,9 @@ def animate_tre(tt, b3):
     show.update(_ruong_show(b3))
     if TUOI_W or GROUPS.get('con'): animate_tuoi(tt, b3)
     if GROUPS.get('det_lan') or GROUPS.get('kc_lanh'): show.update(_det_show(b3)); animate_det(tt, b3)
+    if VAN_HUB:
+        for g in VAN_G: show[g] = bool(b3.get(g))
+        animate_van(tt, b3)
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
@@ -1321,3 +1325,190 @@ def _det_show(b3):
 def animate_det(tt, b3):
     w = 3.0 if b3.get('xa_quay') else 0.0
     for g, hub in DET_W: hub.rotation_euler[1] = tt * w
+
+
+# ---------- 27/12 lượt 10:23 (tập 31 «Con đường vận chuyển»): ĐƯỜNG ĐI TỈNH ở góc riêng x≈360 + đai sắt bánh xe ở xưởng ----------
+VAN_G = ('van_cut', 'van_cut_hang', 'van_kien', 'van_dap', 'van_dap_hang', 'xe_gay', 'bun', 'lat', 'be_chim', 'be_noi', 'tram', 'cut_di', 'dap_di',
+         'banh_go', 'dai_sat', 've_xe')
+VAN_HUB = {}
+LA_CHUOI = (.36, .56, .26); AO_TOI = (.50, .40, .22); NGOI = (.70, .30, .20); VOI = (.92, .84, .58); BUN2 = (.30, .24, .17)
+
+
+def _hub(x, y, z, kids):
+    bpy.ops.object.empty_add(location=(x, y, z)); h = bpy.context.object
+    bpy.context.view_layer.update()
+    for o in kids: o.parent = h; o.matrix_parent_inverse = h.matrix_world.inverted()
+    return h
+
+
+def _kien(x, y, z, grp, n=3, wet=False, w=.55):
+    """kiện vải nâu gói lá chuối buộc lạt (mỗi kiện .55×.4×.18)"""
+    out = []
+    for k in range(n):
+        out.append(box((w, .4, .17), (x, y, z + .09 + k * .18), (.24, .36, .18) if wet else (LA_CHUOI if k % 2 else (.42, .60, .30)), grp=grp))
+        out.append(box((.04, .42, .19), (x - w * .25, y, z + .09 + k * .18), (.70, .60, .36), grp=grp))
+        out.append(box((.04, .42, .19), (x + w * .25, y, z + .09 + k * .18), (.70, .60, .36), grp=grp))
+    return out
+
+
+def _xe_cut(x, y, grp, hang=None, gay=False):
+    """xe cút kít một bánh theo trục x: bánh gỗ r .32 ở đầu (x+.6), thùng tre trên bánh, 2 càng dài ra sau tới tay cầm (x-1.0, z .7), 2 chân (x-.45).
+    gay=True: bánh nứt nằm đất, thùng chúi xuống bùn. Trả về list vật (để gắn hub khi cần chạy)."""
+    o = []
+    if gay:
+        o.append(torus_(.3, .045, (x + 1.1, y - .5, .05), GO, rot=(0, 0, 0), grp=grp))
+        o.append(box((.05, .5, .04), (x + 1.1, y - .5, .07), GO2, rot=(0, 0, .6), grp=grp))
+        for dy in (-.25, .25): o.append(box((1.7, .06, .06), (x, y + dy, .3), GO, rot=(0, .32, 0), grp=grp))
+        o.append(box((.8, .62, .28), (x + .45, y, .2), (.66, .54, .30), rot=(0, .32, 0), grp=grp))
+        if hang:
+            for k in range(3): o.append(box((.55, .4, .17), (x + .2 + k * .35, y + .55, .09 + (k % 2) * .06), LA_CHUOI, rot=(0, 0, .3 * k), grp=hang))
+        return o
+    o.append(torus_(.3, .05, (x + .6, y, .32), GO, rot=(1.5708, 0, 0), grp=grp))
+    o.append(cyl(.05, .14, (x + .6, y, .32), GO2, rot=(1.5708, 0, 0), grp=grp, v=8))
+    for k in range(4): o.append(box((.03, .03, .6), (x + .6, y, .32), GO2, rot=(0, k * .785, 0), grp=grp))
+    for dy in (-.27, .27):
+        o.append(box((1.75, .06, .06), (x - .2, y + dy, .5), GO, rot=(0, .12, 0), grp=grp))         # càng
+        o.append(box((.05, .05, .4), (x - .45, y + dy, .22), GO2, grp=grp))                         # chân
+    o.append(box((.9, .64, .05), (x + .25, y, .58), (.70, .58, .34), grp=grp))                      # sàn thùng
+    for dy in (-.33, .33): o.append(box((.9, .03, .22), (x + .25, y + dy, .7), TRE, grp=grp))
+    if hang: o += _kien(x + .1, y, .6, hang, n=3) + _kien(x + .52, y, .6, hang, n=2, w=.34)
+    return o
+
+
+def _xe_dap(x, y, grp, hang=None):
+    """xe đạp cũ làm XE THỒ theo trục x (đầu xe ở x+): 2 bánh r .34, khung chéo, ghi đông nối cây tre dài 1.4 m chĩa ra sau-trái
+    (người đi bộ bên cạnh cầm lái), cọc tre đứng ở yên sau; kiện vải treo hai bên khung."""
+    o = []
+    for dx in (-.55, .55):
+        o.append(torus_(.33, .025, (x + dx, y, .35), (.16, .15, .14), rot=(1.5708, 0, 0), grp=grp))
+        for k in range(6): o.append(box((.008, .008, .64), (x + dx, y, .35), (.55, .55, .55), rot=(0, k * .52, 0), grp=grp))
+    F = (.22, .30, .30)
+    for p, q in (((x - .55, y, .35), (x - .1, y, .85)), ((x - .1, y, .85), (x + .45, y, .9)), ((x - .2, y, .4), (x + .45, y, .9)),
+                 ((x - .55, y, .35), (x - .2, y, .4)), ((x - .2, y, .4), (x - .1, y, .85)), ((x + .45, y, .9), (x + .55, y, .35))):
+        o.append(line(p, q, .022, F, grp=grp))
+    o.append(line((x + .45, y, .9), (x + .42, y, 1.05), .02, F, grp=grp))
+    o.append(box((.04, .55, .03), (x + .42, y, 1.06), F, grp=grp))                                 # ghi đông
+    o.append(box((.22, .1, .05), (x - .12, y, .9), DEN, grp=grp))                                   # yên
+    o.append(line((x + .42, y - .26, 1.06), (x - .9, y - .55, 1.18), .025, TRE, grp=grp))           # cây tre lái
+    o.append(line((x - .3, y, .85), (x - .38, y, 1.55), .025, TRE, grp=grp))                        # cọc tre yên sau
+    if hang:
+        for sy in (-.3, .3):
+            for k in range(3): o.append(box((.42, .2, .26), (x - .25 + k * .35, y + sy, .62 + (k == 1) * .05), LA_CHUOI if k % 2 else (.42, .60, .30), grp=hang))
+            o.append(box((.9, .2, .22), (x + .05, y + sy, 1.0), LA_CHUOI, grp=hang))
+        o += _kien(x - .05, y, .9, hang, n=2, w=.6)
+    return o
+
+
+def _nha_ngoi(x, y, w=5.0, d=3.6, h=2.6, tang=1, seed=0):
+    """nhà phố tỉnh: tường vôi vàng, mái ngói đỏ, cửa bức bàn gỗ, mặt trước y - d/2"""
+    H = h * tang
+    box((w, d, H), (x, y, H / 2), VOI)
+    box((w + .1, d + .1, .3), (x, y, .15), (.62, .58, .52))
+    for k in range(3): box((.9, .1, 1.9), (x - 1.4 + k * 1.4, y - d / 2 - .02, .95), GO2 if k != 1 else GO)
+    if tang > 1:
+        for k in range(3): box((.7, .1, .9), (x - 1.4 + k * 1.4, y - d / 2 - .02, h + 1.2), (.40, .56, .52))
+        box((w + .3, .5, .12), (x, y - d / 2 - .2, h), (.62, .58, .52))
+    s = .45
+    for sg in (-1, 1):
+        box((w + .6, d / 2 / math.cos(s) + .4, .16), (x, y + sg * d / 4, H + d / 4 * math.tan(s)), NGOI, rot=(-sg * s, 0, 0), bevel=.03)
+    box((w + .6, .2, .2), (x, y, H + d / 2 * math.tan(s) + .05), (.58, .24, .16))
+
+
+def van_chuyen(B):
+    """B.van=1 (set 'xuong'): ĐƯỜNG ĐI TỈNH ở góc riêng X0 = B.van_x (mặc định 360) – máy quay cộng X0 vào x.
+    Toạ độ địa phương: ĐƯỜNG ĐẤT chạy theo x, chỗ đứng y -0.8..1.6 (dài x -40..50).
+    TRÁI – bến sông: sông y ≥ 6.2 (người đứng bờ y 3..5), cọc + sàn bến (-12, 6.8), đò ông lái đò (-10.2, 8.4), bè tre buộc sát (-7.6, 8.4).
+    GIỮA – bãi tập kết: xe cút kít A (-3, 2.4), B (-.6, 2.4) (càng chĩa -x), đống kiện vải (1.7, 2.4), xe đạp thồ (4.0, 2.4) đầu xe +x.
+    PHẢI – khúc trũng x 7..14 (bùn y .2..2.6), xe gãy (10.5, 2.0); quán nước ven đường (20.5, 3.4) + cột cây số (17.2, 1.95) + cây đa (24, 5.2).
+    XA – phố tỉnh x 28..48: 4 nhà ngói mặt trước y≈2.6 (x 30, 35.5, 41 – hiệu buôn 2 tầng, 46.5), đường lát đá.
+    Khóa b3: van_cut 1 (2 xe cút kít trống), van_cut_hang 1 (kiện vải trên xe), van_kien 1 (đống kiện), van_dap 1 (xe thồ trống), van_dap_hang 1 (kiện vải treo hai bên), xe_gay 1,
+    bun 1 (vũng bùn), lat 1 (đường đắp: đá ong + tre bổ đôi + đất nện phủ khúc trũng – dùng THAY bun), be_chim 1 (bè chìm, kiện ướt sẫm), be_noi 1 (bè có phao ống bương, kiện bọc áo tơi),
+    tram 1 (quán nước + chõng + ấm), cut_di [x0, y, v] (xe cút kít có hàng chạy theo x, v m/s từ đầu cảnh), dap_di [x0, y, v] (xe thồ chạy).
+    Ở XƯỞNG (toạ độ xưởng gốc): banh_go 1 (bánh gỗ mít dựng cạnh đe (-1.3, 4.3)), dai_sat 1 (đai sắt nung đỏ trên đe (-1.9, 4.4)), ve_xe 1 (hình xe một bánh vẽ than trên sân trước lán, x .25..1.8 y -.2...4 – người đứng y ≥ .9)."""
+    X = B.get('van_x', 360)
+    box((100, 90, .2), (X + 5, 10, -.1), DAT)
+    box((92, 2.6, .025), (X + 5, .4, .012), (.74, .60, .40))                                       # đường đất
+    box((22, 2.8, .03), (X + 38, .4, .02), (.66, .64, .60))                                       # đường lát đá phố tỉnh
+    box((34, 30, .05), (X - 18, 6.2 + 15, .0), NUOC)                                              # sông (trái)
+    box((34, .7, .06), (X - 18, 5.9, .01), (.62, .56, .42))
+    box((60, 30, .02), (X + 20, 38, .01), (.55, .62, .32))
+    for i in range(9): bui_tre(X - 34 + i * 4.5, 26 + (i % 3), n=5, hmax=8, seed=310 + i)
+    for i in range(5): bui_tre(X + 5 + i * 4.4, 10 + (i % 2) * 1.5, n=5, hmax=7, seed=320 + i)
+    rnd = random.Random(31)
+    for i in range(110):
+        gx, gy = rnd.uniform(X - 30, X + 26), rnd.uniform(-12, 5.6)
+        if -1.0 < gy < 3.2: continue
+        if X - 6 < gx < X + 6 and gy < 4: continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    # bến + đò + bè
+    for k in range(6): cyl(.08, 1.4, (X - 12.4 + (k % 2) * .9, 6.4 + (k // 2) * 1.1, .4), GO2, v=8)
+    box((1.1, 3.0, .08), (X - 11.95, 7.4, .75), GO)
+    box((4.2, 1.1, .32), (X - 10.2, 8.4, .16), GO2, bevel=.12)                                    # đò (theo x)
+    box((1.5, .9, .55), (X - 10.6, 8.4, .5), TRANH, bevel=.18)                                    # mui
+    cyl(.03, 2.6, (X - 12.0, 8.4, 1.3), GO, v=6)                                                  # sào
+    for nm, z, wet in (('be_chim', .0, True), ('be_noi', .14, False)):
+        for k in range(9): cyl(.085, 3.6, (X - 7.6, 7.85 + k * .14, z), TRE if not wet else (.40, .48, .26), rot=(0, 1.5708, 0), grp=nm, v=8)
+        for dx in (-1.4, 0, 1.4): box((.06, 1.35, .05), (X - 7.6 + dx, 8.4, z + .1), (.70, .60, .36), grp=nm)
+        if wet:
+            for k in range(4): _kien(X - 8.7 + k * .7, 8.4, .02, nm, n=1 + k % 2, wet=True)
+        else:
+            for sy in (-.72, .72): cyl(.14, 3.8, (X - 7.6, 8.4 + sy, .1), (.62, .66, .34), rot=(0, 1.5708, 0), grp=nm, v=12)   # phao ống bương
+            box((2.6, 1.0, .06), (X - 7.6, 8.4, .3), (.70, .60, .36), grp=nm)                     # sàn cao
+            for k in range(4):
+                for q in _kien(X - 8.6 + k * .66, 8.4, .33, nm, n=2): pass
+                box((.6, .44, .06), (X - 8.6 + k * .66, 8.4, .72), AO_TOI, grp=nm)                # áo tơi phủ
+        line((X - 9.4, 8.4, .3 + z), (X - 8.1, 8.4, .25 + z), .02, (.70, .60, .36), grp=nm)       # dây buộc vào đò
+    # bãi tập kết
+    _xe_cut(X - 3.0, 2.4, 'van_cut', hang='van_cut_hang'); _xe_cut(X - .6, 2.4, 'van_cut', hang='van_cut_hang')
+    for k in range(4): _kien(X + 1.2 + (k % 2) * .62, 2.3 + (k // 2) * .5, 0, 'van_kien', n=4 - k // 2)
+    _xe_dap(X + 4.0, 2.4, 'van_dap', hang='van_dap_hang')
+    # khúc trũng
+    for k in range(9):
+        box((rnd.uniform(.9, 1.6), rnd.uniform(.6, 1.1), .02), (X + 7.6 + k * .75, rnd.uniform(.4, 2.2), .03), BUN2 if k % 2 else (.36, .30, .22), rot=(0, 0, rnd.uniform(-.3, .3)), grp='bun')
+    box((7.6, 2.4, .03), (X + 10.6, 1.3, .025), (.40, .33, .24), grp='bun')
+    _xe_cut(X + 10.5, 2.0, 'xe_gay', hang='xe_gay', gay=True)
+    box((7.6, 3.0, .06), (X + 10.6, 1.1, .04), (.70, .58, .40), grp='lat')                       # đất nện mới
+    for k in range(22): box((.12, 2.9, .05), (X + 7.0 + k * .34, 1.1, .08), TRE_VANG if k % 2 else (.74, .66, .40), grp='lat')
+    for k in range(30): ball(rnd.uniform(.06, .12), (X + rnd.uniform(7, 14.2), rnd.uniform(-.3, 2.5), .1), (.66, .36, .22), scale=(1.3, 1, .5), smooth=False, grp='lat')
+    for sy in (-.45, 2.65): box((7.6, .2, .14), (X + 10.6, sy, .07), DAT2, grp='lat')            # bờ đất ven đường
+    # quán nước + cột cây số + cây đa
+    qx, qy = X + 20.5, 3.4
+    for dx in (-1.2, 1.2):
+        for dy in (-.8, .8): cyl(.05, 2.2 + (.2 if dy > 0 else 0), (qx + dx, qy + dy, 1.1), TRE, grp='tram', v=8)
+    box((2.9, 2.1, .12), (qx, qy, 2.4), TRANH, rot=(-.12, 0, 0), grp='tram', bevel=.05)
+    box((2.0, .8, .07), (qx, qy - .3, .5), (.70, .60, .38), grp='tram')
+    for dx in (-.9, .9): cyl(.03, .5, (qx + dx, qy - .3, .25), TRE, grp='tram', v=6)
+    cyl(.12, .2, (qx - .3, qy - .3, .64), (.40, .30, .22), grp='tram', v=12)                      # ấm
+    for k in range(3): cyl(.06, .06, (qx + .1 + k * .2, qy - .4, .57), (.88, .86, .80), grp='tram', v=10)   # bát
+    box((.3, .22, .6), (X + 17.2, 1.95, .3), (.95, .95, .92))
+    cyl(.15, .22, (X + 17.2, 1.95, .62), (.82, .18, .14), rot=(1.5708, 0, 0), v=16)               # cột cây số đầu đỏ
+    cay(X + 24.0, 5.2, h=5.5, r=2.4, seed=330)
+    # phố tỉnh
+    _nha_ngoi(X + 30.0, 4.4, seed=1); _nha_ngoi(X + 35.5, 4.4, seed=2); _nha_ngoi(X + 41.0, 4.6, w=5.4, d=4.0, tang=2, seed=3); _nha_ngoi(X + 46.5, 4.4, seed=4)
+    box((2.6, .08, .5), (X + 41.0, 2.5, 2.25), (.80, .14, .10))                                    # biển hiệu (không chữ)
+    for k in range(4): cyl(.06, 2.6, (X + 39.0 + k * .66 * (1 if k < 2 else 1) + (k > 1) * 1.6, 2.4, 1.3), GO2, v=8)
+    # xe chạy
+    VAN_HUB['_x'] = X
+    VAN_HUB['cut_di'] = _hub(X, 2.0, 0, _xe_cut(X, 2.0, 'cut_di', hang='cut_di'))
+    VAN_HUB['dap_di'] = _hub(X, 2.0, 0, _xe_dap(X, 2.0, 'dap_di', hang='dap_di'))
+    # xưởng (toạ độ gốc)
+    torus_(.34, .05, (-1.3, 4.0, .38), GO, rot=(1.5708, 0, .3), grp='banh_go')
+    cyl(.06, .16, (-1.3, 4.0, .38), GO2, rot=(1.5708, 0, .3), grp='banh_go', v=8)
+    for k in range(4): box((.03, .03, .64), (-1.3, 4.0, .38), GO2, rot=(0, k * .785, .3), grp='banh_go')
+    torus_(.3, .03, (-1.9, 4.4, .95), (1.0, .42, .12), rot=(0, 0, 0), grp='dai_sat')
+    # hình xe một bánh vẽ than trên sân trước lán: bánh tròn (1.4, .1) r .32, thùng, hai càng ra sau tới x .2
+    pts = [(1.4 + .32 * math.cos(a / 12 * 6.283), .1 + .32 * math.sin(a / 12 * 6.283), .025) for a in range(13)]
+    for p_, q_ in zip(pts, pts[1:]): line(p_, q_, .03, THAN, grp='ve_xe', v=4)
+    for dy in (-.14, .14): line((1.5, .1 + dy, .025), (.25, .1 + dy * 1.8, .025), .03, THAN, grp='ve_xe', v=4)
+    for a, b in (((1.0, -.2), (1.8, -.2)), ((1.8, -.2), (1.8, .4)), ((1.8, .4), (1.0, .4)), ((1.0, .4), (1.0, -.2))):
+        line((a[0], a[1], .025), (b[0], b[1], .025), .03, THAN, grp='ve_xe', v=4)
+
+
+def animate_van(tt, b3):
+    for k in ('cut_di', 'dap_di'):
+        h = VAN_HUB.get(k)
+        v = b3.get(k)
+        if h is None: continue
+        if v:
+            x0, y, sp = v; X = VAN_HUB.get('_x', 360)
+            h.location = (X + x0 + sp * (tt - b3.get('_t0', tt)), y, 0)
