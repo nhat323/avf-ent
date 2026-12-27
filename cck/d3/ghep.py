@@ -574,6 +574,109 @@ def ins_ban_do_hp(ctx, t, o):
 ve.INSERTS.update({'thung_phuy': ins_thung_phuy, 'vi_chay': ins_vi_chay, 'cam_quay': ins_cam_quay, 'ban_do_hp': ins_ban_do_hp})
 
 
+# ------------------------------------------------------------------ 28/12: vụ đốt lán đêm giao thừa (Sóc Sơn)
+def ins_duong_tho(ctx, t, o):
+    """Sơ đồ pháp y giản lược (không chữ, không cơ thể người thật): khí quản + hai phế quản như cây ống trên nền giấy.
+    popts mode 'so' (hai sơ đồ cạnh nhau: trái có muội, phải sạch) | 'khoi' (một sơ đồ, muội đen bám dần + giọt máu đỏ hồng) |
+    'sach' (một sơ đồ sạch, giọt máu đỏ sẫm bình thường, khoanh vàng)."""
+    ve.ins_backdrop(ctx, 'desk')
+    mode = o.get('mode', 'so')
+    ctx.save(); ctx.translate(540, 780)
+    ve.box(ctx, -400, -430, 800, 860, (226, 222, 206), ve.OUT, 6)
+    for q in range(10):
+        ve.line(ctx, -380, -400 + q * 86, 380, -400 + q * 86, (204, 200, 184), 2)
+
+    def tree(cx, cy, sc, soot):
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc)
+        wall, inner = (196, 120, 116), (238, 196, 190)
+        ve.rr(ctx, -42, -300, 84, 300, 30); ve.fs(ctx, wall, ve.OUT, 5)
+        for q in range(7):
+            ve.line(ctx, -40, -280 + q * 40, 40, -280 + q * 40, (170, 96, 92), 4)
+        for sgn in (-1, 1):
+            ctx.save(); ctx.rotate(sgn * 0.6)
+            ve.rr(ctx, -34, -20, 68, 230, 26); ve.fs(ctx, wall, ve.OUT, 5)
+            ctx.restore()
+        ve.rr(ctx, -18, -296, 36, 296, 16); ve.fs(ctx, inner, None)
+        if soot > 0:
+            import random
+            r = random.Random(7)
+            for q in range(int(40 * soot)):
+                yy = -290 + r.uniform(0, 1) ** 0.7 * 300
+                ctx.set_source_rgba(0.06, 0.05, 0.05, 0.75); ctx.new_sub_path()
+                ctx.arc(r.uniform(-16, 16), yy, r.uniform(3, 9), 0, 6.3); ctx.fill()
+        ctx.restore()
+
+    def drop(cx, cy, col, ring=False):
+        ctx.move_to(cx, cy - 70); ctx.curve_to(cx + 50, cy - 10, cx + 46, cy + 46, cx, cy + 50)
+        ctx.curve_to(cx - 46, cy + 46, cx - 50, cy - 10, cx, cy - 70); ve.fs(ctx, col, ve.OUT, 5)
+        if ring:
+            k = min(1.0, t / 1.2)
+            ctx.new_sub_path(); ctx.arc(cx, cy, 90, 0, 6.3 * k)
+            ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+
+    if mode == 'so':
+        tree(-190, 80, 0.85, 1.0); tree(190, 80, 0.85, 0.0)
+        drop(-190, 300, (232, 70, 96)); drop(190, 300, (120, 20, 24))
+        k = min(1.0, t / 1.0)
+        ve.line(ctx, 0, -360, 0, -360 + 720 * k, (120, 110, 96), 4)
+    elif mode == 'khoi':
+        tree(-60, 60, 1.05, min(1.0, 0.2 + t / 2.5))
+        drop(250, 200, (232, 70, 96))
+        for q in range(6):  # khói bay vào miệng ống
+            k = (t * 0.35 + q / 6.0) % 1.0
+            ctx.set_source_rgba(0.3, 0.3, 0.32, 0.45 * (1 - k)); ctx.new_sub_path()
+            ctx.arc(-60 + 30 * math.sin(q * 2.1), -420 + k * 120, 30 + 20 * k, 0, 6.3); ctx.fill()
+    else:
+        tree(-60, 60, 1.05, 0.0)
+        drop(250, 200, (120, 20, 24), ring=True)
+        k = min(1.0, t / 1.2)
+        ctx.new_sub_path(); ctx.arc(-60, -120, 170, 0, 6.3 * k)
+        ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_cam_lang(ctx, t, o):
+    """Màn hình camera an ninh của một nhà dân nhìn ra đường bê tông làng ban đêm (ảnh hồng ngoại xám xanh): cột điện, bờ ruộng,
+    xa xa đốm đèn của một chiếc lán giữa đồng; một bóng người (không rõ mặt) dắt xe đạp đi qua khung hình."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    ve.rr(ctx, -440, -380, 880, 640, 26); ve.fs(ctx, (26, 28, 32), ve.OUT, 7)
+    ve.rr(ctx, -410, -350, 820, 520, 10); ve.fs(ctx, (52, 64, 66), None)
+    ve.box(ctx, -410, -350, 820, 210, (34, 42, 46), None)               # trời đêm
+    ve.poly(ctx, [(-410, -140), (410, -150), (410, 170), (-410, 170)], (60, 74, 70), None)  # ruộng
+    for q in range(7):
+        ve.line(ctx, -410, -120 + q * 40, 410, -128 + q * 42, (70, 86, 80), 3)
+    for q in range(9):  # lũy tre xa
+        ve.circ(ctx, -380 + q * 95, -150, 46, (40, 50, 48), None)
+    ve.circ(ctx, 230, -128, 9, (250, 236, 180), None)                  # đèn lán xa
+    rg = cairo.RadialGradient(230, -128, 2, 230, -128, 60)
+    rg.add_color_stop_rgba(0, 1, 0.95, 0.7, 0.5); rg.add_color_stop_rgba(1, 1, 0.9, 0.6, 0)
+    ctx.arc(230, -128, 60, 0, 6.3); ctx.set_source(rg); ctx.fill()
+    ve.poly(ctx, [(-410, 60), (410, 20), (410, 110), (-410, 170)], (96, 104, 100), None)   # đường bê tông
+    ve.line(ctx, -300, -350, -280, 120, (24, 28, 30), 12)               # cột điện
+    k = (t * 0.12) % 1.0
+    px = -330 + 640 * k
+    py = 90 - 40 * k
+    ctx.save(); ctx.translate(px, py)                                    # bóng người dắt xe đạp
+    for wx in (-40, 50):
+        ctx.new_sub_path(); ctx.arc(wx, 0, 26, 0, 6.3); ctx.set_source_rgb(0.1, 0.11, 0.12); ctx.set_line_width(5); ctx.stroke()
+    ve.line(ctx, -40, 0, 10, -36, (20, 22, 24), 6); ve.line(ctx, 10, -36, 50, 0, (20, 22, 24), 6)
+    ve.circ(ctx, -10, -118, 18, (22, 24, 26), None)
+    ve.rr(ctx, -34, -100, 48, 80, 14); ve.fs(ctx, (22, 24, 26), None)
+    ve.line(ctx, -18, -20, -30, 20, (22, 24, 26), 12); ve.line(ctx, 2, -20, 10, 22, (22, 24, 26), 12)
+    ctx.restore()
+    yy = -350 + (t * 240) % 520
+    ve.line(ctx, -410, yy, 410, yy, (150, 220, 200), 3, 0.25)
+    ve.circ(ctx, 380, -324, 10, (220, 40, 34) if int(t * 2) % 2 == 0 else (90, 30, 30), None)
+    ve.box(ctx, -410, 186, 820, 54, (16, 18, 22), (70, 74, 80), 3)
+    for q in range(6):
+        ve.box(ctx, -390 + q * 40, 200, 26, 26, (60, 64, 70), None)
+    ctx.restore()
+
+
+ve.INSERTS.update({'duong_tho': ins_duong_tho, 'cam_lang': ins_cam_lang})
+
+
 # ------------------------------------------------------------------ khung 3D
 _CACHE = {}
 
@@ -716,7 +819,10 @@ def draw_people(ctx, sc, metas, lt, dur, lx):
         soft_shadow(ctx, sx, sy, s, lx)
         face = c.get('face', 1)
         yy = sy
-        if c.get('ride'):
+        if c.get('ride') == 'dap':
+            ve.bicycle(ctx, sx, sy, s * 0.95, face, lt)
+            yy = sy - 120 * s
+        elif c.get('ride'):
             ve.motorbike(ctx, sx, sy, s * 0.9, tuple(c.get('bike', (60, 60, 66))), face)
             yy = sy - 150 * s
         top = ve.puppet(ctx, sx, yy, c.get('who', 'canbo'), 'ride' if c.get('ride') else act,
