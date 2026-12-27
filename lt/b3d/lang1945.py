@@ -1329,7 +1329,7 @@ def animate_det(tt, b3):
 
 # ---------- 27/12 lượt 10:23 (tập 31 «Con đường vận chuyển»): ĐƯỜNG ĐI TỈNH ở góc riêng x≈360 + đai sắt bánh xe ở xưởng ----------
 VAN_G = ('van_cut', 'van_cut_hang', 'van_kien', 'van_dap', 'van_dap_hang', 'xe_gay', 'bun', 'lat', 'be_chim', 'be_noi', 'tram', 'cut_di', 'dap_di',
-         'banh_go', 'dai_sat', 've_xe')
+         'banh_go', 'dai_sat', 've_xe', 'thuyen_muoi', 'muoi_thuyen', 'muoi_bo', 'do_bien')
 VAN_HUB = {}
 LA_CHUOI = (.36, .56, .26); AO_TOI = (.50, .40, .22); NGOI = (.70, .30, .20); VOI = (.92, .84, .58); BUN2 = (.30, .24, .17)
 
@@ -1424,7 +1424,9 @@ def van_chuyen(B):
     Khóa b3: van_cut 1 (2 xe cút kít trống), van_cut_hang 1 (kiện vải trên xe), van_kien 1 (đống kiện), van_dap 1 (xe thồ trống), van_dap_hang 1 (kiện vải treo hai bên), xe_gay 1,
     bun 1 (vũng bùn), lat 1 (đường đắp: đá ong + tre bổ đôi + đất nện phủ khúc trũng – dùng THAY bun), be_chim 1 (bè chìm, kiện ướt sẫm), be_noi 1 (bè có phao ống bương, kiện bọc áo tơi),
     tram 1 (quán nước + chõng + ấm), cut_di [x0, y, v] (xe cút kít có hàng chạy theo x, v m/s từ đầu cảnh), dap_di [x0, y, v] (xe thồ chạy).
-    Ở XƯỞNG (toạ độ xưởng gốc): banh_go 1 (bánh gỗ mít dựng cạnh đe (-1.3, 4.3)), dai_sat 1 (đai sắt nung đỏ trên đe (-1.9, 4.4)), ve_xe 1 (hình xe một bánh vẽ than trên sân trước lán, x .25..1.8 y -.2...4 – người đứng y ≥ .9)."""
+    Ở XƯỞNG (toạ độ xưởng gốc): banh_go 1 (bánh gỗ mít dựng cạnh đe (-1.3, 4.3)), dai_sat 1 (đai sắt nung đỏ trên đe (-1.9, 4.4)), ve_xe 1 (hình xe một bánh vẽ than trên sân trước lán, x .25..1.8 y -.2...4 – người đứng y ≥ .9).
+    28/12 (tập 32): thuyen_muoi 1 (thuyền buồm nâu chở muối, thân 7 m theo x tại (-17.5, 8.9), buồm (-19.1, 8.9, z 1.4..4.6), mui ở x+2.1), muoi_thuyen 1 (5 thúng muối trên thuyền),
+    muoi_bo 1 (7 thúng muối trên bờ x -6.4..-2.9, y 5.1..5.5), do_bien 1 (2 cuộn vải buồm (-1.6, 5.0/5.45) + mẹt dao 5 con + 6 lưỡi câu (-.3, 5.2))."""
     X = B.get('van_x', 360)
     box((100, 90, .2), (X + 5, 10, -.1), DAT)
     box((92, 2.6, .025), (X + 5, .4, .012), (.74, .60, .40))                                       # đường đất
@@ -1487,6 +1489,25 @@ def van_chuyen(B):
     _nha_ngoi(X + 30.0, 4.4, seed=1); _nha_ngoi(X + 35.5, 4.4, seed=2); _nha_ngoi(X + 41.0, 4.6, w=5.4, d=4.0, tang=2, seed=3); _nha_ngoi(X + 46.5, 4.4, seed=4)
     box((2.6, .08, .5), (X + 41.0, 2.5, 2.25), (.80, .14, .10))                                    # biển hiệu (không chữ)
     for k in range(4): cyl(.06, 2.6, (X + 39.0 + k * .66 * (1 if k < 2 else 1) + (k > 1) * 1.6, 2.4, 1.3), GO2, v=8)
+    # 28/12 (tập 32): THUYỀN MUỐI miền biển + thúng muối + đồ đổi cho dân biển (dao, lưỡi câu, vải buồm)
+    tx, ty = X - 17.5, 8.9
+    box((7.0, 1.9, .5), (tx, ty, .25), GO2, bevel=.2, grp='thuyen_muoi')                           # thân thuyền
+    box((7.2, .12, .14), (tx, ty - .95, .52), GO, grp='thuyen_muoi')                               # mạn
+    box((2.4, 1.6, .95), (tx + 2.1, ty, .9), TRANH, bevel=.3, grp='thuyen_muoi')                   # mui
+    cyl(.06, 5.2, (tx - .4, ty, 2.85), GO, v=8, grp='thuyen_muoi')                                 # cột buồm
+    box((2.3, .04, 3.2), (tx - 1.6, ty + .05, 3.0), (.55, .38, .24), grp='thuyen_muoi')            # buồm nâu
+    for k in range(5): box((2.4, .06, .04), (tx - 1.6, ty, 1.5 + k * .75), GO2, grp='thuyen_muoi')   # nẹp buồm
+    def _thung(x, y, z, grp):
+        cyl(.27, .32, (x, y, z + .16), (.70, .58, .34), v=14, grp=grp)
+        cone(.26, .04, .2, (x, y, z + .42), (.97, .97, .95), v=14, grp=grp)
+    for k in range(5): _thung(tx - 3.0 + k * .62, ty - .3 + (k % 2) * .5, .5, 'muoi_thuyen')
+    for k in range(7): _thung(X - 6.4 + k * .58, 5.1 + (k % 2) * .42, 0, 'muoi_bo')
+    dx_, dy_ = X - 1.6, 5.0
+    cyl(.2, 1.1, (dx_, dy_, .2), (.55, .38, .24), rot=(0, 1.5708, 0), v=14, grp='do_bien')         # cuộn vải buồm
+    cyl(.2, 1.1, (dx_, dy_ + .45, .2), (.62, .46, .30), rot=(0, 1.5708, 0), v=14, grp='do_bien')
+    cyl(.42, .05, (dx_ + 1.3, dy_ + .2, .03), (.70, .58, .34), v=18, grp='do_bien')                # mẹt
+    for k in range(5): box((.34, .06, .015), (dx_ + 1.3 - .1, dy_ + .02 + k * .09, .07), (.72, .74, .78), rot=(0, 0, .2), grp='do_bien')   # dao
+    for k in range(6): torus_(.035, .008, (dx_ + 1.5 + (k % 3) * .08, dy_ + .3 + (k // 3) * .08, .07), (.80, .82, .86), grp='do_bien')     # lưỡi câu
     # xe chạy
     VAN_HUB['_x'] = X
     VAN_HUB['cut_di'] = _hub(X, 2.0, 0, _xe_cut(X, 2.0, 'cut_di', hang='cut_di'))
