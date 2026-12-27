@@ -1378,3 +1378,165 @@ def ql10_3(o, coll):
 
 
 BUILDERS.update(vuon_hp3=vuon_hp3, pho_ad3=pho_ad3, ql10_3=ql10_3)
+
+
+# ================================================================== 28/12: vụ đốt lán đêm giao thừa (Kim Lũ, Sóc Sơn, Hà Nội)
+def xe_dap(p, x, y, face=1):
+    """xe đạp cũ dựng bên bờ ruộng (không người)."""
+    objs = []
+    for dx in (-0.55, 0.55):
+        objs.append(cyl(0.36, 0.05, (p[0] + x + dx, p[1] + y, 0.36), (0.06, 0.06, 0.07), rot=(math.pi / 2, 0, 0), verts=20))
+    objs.append(box((1.1, 0.05, 0.05), (p[0] + x, p[1] + y, 0.62), (0.3, 0.12, 0.1), bevel=0, rot=(0, -0.25, 0)))
+    objs.append(box((0.05, 0.05, 0.5), (p[0] + x - 0.2, p[1] + y, 0.6), (0.3, 0.12, 0.1), bevel=0))
+    objs.append(box((0.5, 0.05, 0.05), (p[0] + x + 0.5 * face, p[1] + y, 0.95), IRON, bevel=0))
+    join(objs)
+
+
+def lan_kl3(o, coll):
+    """cánh đồng làng Bắc Bộ đêm giao thừa: bờ ruộng đất, ruộng lúa đông sẫm, chiếc lán chăn nuôi tranh tre nứa lá (cột tre, mái rạ dốc,
+    vách nứa đan, quây lưới gà phía sau), cái ao bên trái, lũy tre và mái nhà làng có đèn phía sau, cột điện.
+    opts: tod dem|dusk|sang|chieu; lan 'den' (lán nguyên, đèn trong lán sáng) | 'chay' (lán đang cháy – khối màu lửa + điểm nóng cho máy ghép
+    vẽ quầng/khói; KHÔNG có gì bên trong) | 'tro' (khung cột cháy đen, nền tro) | None; ao 'day' | 'can' (tát cạn: bùn, vũng nước, bờ lộ);
+    fw (pháo hoa giao thừa trên trời làng, nổ lần lượt theo giờ cảnh); tape; marks; lamps (đèn khám nghiệm); bike (xe đạp ở bờ ruộng)."""
+    box((120, 80, 0.2), (o[0], o[1] + 25, -0.1), (0.22, 0.24, 0.17), bevel=0)        # ruộng
+    r = random.Random(281)
+    for k in range(26):                                                               # luống ruộng
+        box((60, 0.08, 0.05), (o[0], o[1] + 3 + k * 1.6, 0.02), (0.28, 0.3, 0.2), bevel=0)
+    box((60, 1.6, 0.25), (o[0], o[1] + 0.3, 0.08), (0.3, 0.25, 0.18), bevel=0.05)    # bờ ruộng (đường sàn)
+    lx, ly = o[0] + 2.4, o[1] + 6.0
+    col = cur_coll()
+    var = {nm: Group('lk_' + nm, col) for nm in ('den', 'chay', 'tro', 'nguyen', 'day', 'can', 'tape', 'marks', 'lamps', 'bike', 'lit')}
+    fw = [[Group(f'lk_fw{i}_{j}', col) for j in range(3)] for i in range(4)]
+    # lán nguyên (dùng cho den + chay)
+    with var['nguyen']:
+        for dx in (-2.2, 2.2):
+            for dy in (-1.6, 1.6):
+                cyl(0.09, 2.6, (lx + dx, ly + dy, 1.3), (0.5, 0.46, 0.3), verts=8)
+        box((4.6, 0.08, 1.7), (lx, ly + 1.6, 0.85), (0.5, 0.44, 0.3), bevel=0)      # vách nứa sau
+        box((0.08, 3.2, 1.7), (lx - 2.2, ly, 0.85), (0.46, 0.4, 0.27), bevel=0)
+        box((0.08, 3.2, 1.7), (lx + 2.2, ly, 0.85), (0.46, 0.4, 0.27), bevel=0)
+        for k in range(9):
+            box((0.03, 0.1, 1.7), (lx - 2.0 + k * 0.5, ly + 1.55, 0.85), (0.38, 0.33, 0.22), bevel=0)
+        box((1.6, 0.08, 1.1), (lx - 1.3, ly - 1.6, 0.55), (0.46, 0.4, 0.27), bevel=0)  # vách trước thấp, cửa mở
+        box((5.4, 2.2, 0.16), (lx, ly - 0.95, 3.05), (0.5, 0.42, 0.24), bevel=0, rot=(0.55, 0, 0))   # mái rạ
+        box((5.4, 2.2, 0.16), (lx, ly + 0.95, 3.05), (0.44, 0.36, 0.2), bevel=0, rot=(-0.55, 0, 0))
+        cyl(0.07, 5.6, (lx, ly, 3.6), (0.5, 0.46, 0.3), rot=(0, math.pi / 2, 0), verts=8)
+        for k in range(8):                                                           # quây lưới gà sau lán
+            cyl(0.04, 1.1, (lx - 2.8 + k * 0.8, ly + 3.0, 0.55), (0.45, 0.42, 0.3), verts=5)
+        box((5.6, 0.02, 0.9), (lx, ly + 3.0, 0.6), (0.3, 0.3, 0.28), bevel=0)
+    with var['den']:
+        sphere(0.14, (lx, ly, 2.4), LAMP)
+        box((3.6, 0.05, 1.3), (lx + 0.4, ly + 1.52, 0.9), (0.62, 0.5, 0.3), bevel=0)   # vách sáng hắt
+    with var['chay']:
+        for k in range(14):                                                          # lưỡi lửa dựng đứng trên mái và vách
+            fx = lx - 2.3 + k * 0.36 + r.uniform(-0.15, 0.15)
+            hgt = 0.9 + r.uniform(0, 1.3)
+            c = (1.0, 0.35 + r.uniform(0, 0.15), 0.06) if k % 3 else (1.0, 0.7 + r.uniform(0, 0.2), 0.2)
+            sphere(0.28 + r.uniform(0, 0.12), (fx, ly + r.uniform(-1.2, 0.6), 2.6 + r.uniform(0, 0.8) + hgt * 0.5), c, scale=(1, 1, 1.8 + hgt))
+        for k in range(6):
+            sphere(0.2, (lx - 1.6 + k * 0.65, ly - 1.4, 1.1 + r.uniform(0, 0.5)), (1.0, 0.82, 0.35), scale=(1, 1, 2.4))
+    with var['tro']:
+        box((5.4, 4.0, 0.03), (lx, ly, 0.02), (0.05, 0.05, 0.05), bevel=0)
+        for dx, dy, a in ((-2.2, -1.6, 0.15), (2.2, -1.6, -0.25), (-2.2, 1.6, 0.0), (2.2, 1.6, 0.3)):
+            cyl(0.08, 1.4 + r.uniform(0, 0.8), (lx + dx, ly + dy, 0.8), (0.06, 0.05, 0.05), rot=(0, a, 0), verts=6)
+        for k in range(6):
+            box((r.uniform(0.6, 1.6), 0.08, 0.08), (lx + r.uniform(-2, 2), ly + r.uniform(-1.4, 1.4), 0.06), (0.08, 0.07, 0.06), bevel=0, rot=(0, 0, r.uniform(0, 3)))
+    ax, ay = o[0] - 2.9, o[1] + 3.6                                                    # cái ao
+    box((5.2, 3.6, 0.14), (ax, ay, 0.03), (0.44, 0.37, 0.26), bevel=0.2)
+    with var['day']:
+        box((4.6, 3.0, 0.05), (ax, ay, 0.11), (0.12, 0.2, 0.26), bevel=0.2)
+    with var['can']:
+        box((4.6, 3.0, 0.05), (ax, ay, 0.06), (0.36, 0.25, 0.13), bevel=0.2)
+        for k in range(5):
+            box((r.uniform(0.6, 1.4), r.uniform(0.4, 0.9), 0.03), (ax + r.uniform(-1.8, 1.8), ay + r.uniform(-1.1, 1.1), 0.09), (0.34, 0.44, 0.5), bevel=0.1)
+        cyl(0.1, 2.2, (ax - 3.4, ay - 1.2, 0.3), (0.12, 0.25, 0.4), rot=(0, 1.3, 0.4), verts=10)   # ống bơm nước
+        box((0.7, 0.5, 0.5), (ax - 4.4, ay - 1.6, 0.25), (0.25, 0.3, 0.2), bevel=0.05)              # máy bơm
+    for xx in (-18, -13, -1, 9, 15, 21):                                              # lũy tre làng
+        tre(o, xx + r.uniform(-1, 1), 17 + r.uniform(0, 3), seed=2800 + xx, n=7)
+    for k in range(7):
+        house(o, -28 + k * 9 + r.uniform(-2, 2), 26 + r.uniform(0, 3), w=6, d=4, h=4 + r.uniform(0, 2.5), lit=True, seed=2810 + k)
+    pole(o, -9.5, 9.0, 8.0, wires_to=9.0)
+    with var['lit']:
+        for k in range(7):
+            sphere(0.25, (o[0] - 28 + k * 9.2, o[1] + 23.5, 2.2), WIN_LIT)
+    with var['tape']:
+        tape(o, -0.4, 5.2, 3.2, 1.0)
+    with var['marks']:
+        for xx, yy in ((1.0, 3.6), (3.6, 3.4), (-0.6, 4.4)):
+            marker(o, xx, yy)
+    lamp_pts = [(o[0] - 0.8, o[1] + 2.6, 2.5), (o[0] + 5.6, o[1] + 3.0, 2.5)]
+    with var['lamps']:
+        for qx, qy, qz in lamp_pts:
+            for a in range(3):
+                cyl(0.03, 2.5, (qx + 0.3 * math.cos(a * 2.1), qy + 0.3 * math.sin(a * 2.1), 1.2), IRON, rot=(0.12 * math.sin(a * 2.1), -0.12 * math.cos(a * 2.1), 0), verts=5)
+            box((0.6, 0.3, 0.4), (qx, qy, qz), (0.1, 0.1, 0.1), bevel=0.04)
+            box((0.5, 0.05, 0.3), (qx, qy + 0.17, qz), LAMP, bevel=0)
+    with var['bike']:
+        xe_dap(o, -3.2, 1.3)
+    FWC = [(1.0, 0.3, 0.25), (1.0, 0.85, 0.3), (0.4, 0.8, 1.0), (1.0, 0.5, 0.9)]
+    FWP = [(-11, 34, 12), (7, 36, 14), (-2, 35, 10.5), (14, 37, 12.5)]
+    for i in range(4):
+        cx, cy, cz = FWP[i]
+        for j in range(3):
+            with fw[i][j]:
+                rad = (1.4, 3.0, 4.4)[j]
+                n = 10 + j * 4
+                for q in range(n):
+                    a = q / n * 2 * math.pi
+                    sphere(0.32 + 0.1 * (2 - j), (o[0] + cx + math.cos(a) * rad, o[1] + cy, cz + math.sin(a) * rad),
+                           tuple(min(1.0, c * (1.0 - 0.18 * j)) for c in FWC[i]))
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'dem')
+        night = tod in ('dem', 'dusk')
+        lan = opts.get('lan', 'den')
+        var['nguyen'].show(lan in ('den', 'chay')); var['den'].show(lan == 'den' and night)
+        var['chay'].show(lan == 'chay'); var['tro'].show(lan == 'tro')
+        can = opts.get('ao') == 'can'
+        var['day'].show(not can); var['can'].show(can)
+        var['tape'].show(bool(opts.get('tape'))); var['marks'].show(bool(opts.get('marks')))
+        var['lamps'].show(bool(opts.get('lamps')) and night); var['bike'].show(bool(opts.get('bike')))
+        var['lit'].show(night)
+        on = bool(opts.get('fw')) and night
+        for i in range(4):
+            ph = (lt * 0.8 + i * 0.83) % 3.3
+            for j in range(3):
+                fw[i][j].show(on and j * 0.35 <= ph < (j + 1) * 0.35)
+        hot = [(lx, ly, 2.2)] if lan == 'chay' else ([(lx, ly, 0.5)] if lan == 'tro' else [])
+        bg = {'dem': (0.02, 0.025, 0.05), 'dusk': (0.2, 0.18, 0.26), 'sang': (0.46, 0.5, 0.56), 'chieu': (0.5, 0.45, 0.4)}.get(tod, (0.5, 0.52, 0.55))
+        if night:
+            if lan == 'chay':
+                lp = (lx, ly, 2.4)
+            elif opts.get('lamps'):
+                lp = lamp_pts[1]
+            elif lan == 'den':
+                lp = (lx, ly, 2.4)
+            else:
+                lp = (o[0] - 9.5, o[1] + 9.0, 8.0)
+            return dict(kind='lamp', bg=bg, light=lp, dark=True, hot=hot)
+        return dict(kind='sun', bg=bg, light=(o[0] + 30, o[1] - 10, 22) if tod == 'sang' else (o[0] + 40, o[1] + 25, 12), dark=False, hot=hot)
+    return dict(stage_y=0.6, floor_z=0.0, cam=(o[0], o[1] - 8.0, 2.3), look=(o[0], o[1] + 4.0, 1.8), dyn=dyn)
+
+
+def lang_ss3(o, coll):
+    """nhà dân trong thôn (dựng từ vuon_hp3, không thùng phuy) + camera an ninh gắn dưới ban công, opts cctv (khoanh vàng quanh camera)."""
+    S = vuon_hp3(o, coll)
+    hx, hy = o[0] - 3.5, o[1] + 10.5
+    col = cur_coll()
+    g = Group('ls_cctv', col)
+    box((0.5, 0.35, 0.3), (hx + 3.9, hy - 2.75, 3.05), (0.88, 0.88, 0.86), bevel=0.04)
+    cyl(0.1, 0.06, (hx + 3.9, hy - 2.95, 3.0), (0.05, 0.05, 0.08), rot=(math.pi / 2, 0, 0), verts=14)
+    with g:
+        for q in range(16):
+            a = q / 16 * 2 * math.pi
+            sphere(0.1, (hx + 3.9 + math.cos(a) * 0.65, hy - 3.0, 3.05 + math.sin(a) * 0.65), YEL)
+    base = S['dyn']
+
+    def dyn(opts, lt, dur):
+        g.show(bool(opts.get('cctv')))
+        return base(dict(opts, phuy=opts.get('phuy', False)), lt, dur)
+    S['dyn'] = dyn
+    return S
+
+
+BUILDERS.update(lan_kl3=lan_kl3, lang_ss3=lang_ss3)
