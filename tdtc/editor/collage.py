@@ -20,12 +20,17 @@ import motion2 as m2  # dùng chung: load_spec, sentences, timeline, build_audio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OSW = os.path.join(HERE, 'fonts', 'Oswald.ttf')
+# 29/12/2026: chủ chê chữ lệch + font yếu → font chính Be Vietnam Pro (dựng cho tiếng Việt, đậm kiểu kênh Finpath)
+BVP = {w: os.path.join(HERE, 'fonts', f'BeVietnamPro-{n}.ttf') for w, n in
+       (('black', 'Black'), ('xb', 'ExtraBold'), ('b', 'Bold'), ('sb', 'SemiBold'), ('m', 'Medium'))}
+FONT_MODE = 'bvp'  # spec 'font': 'oswald' để giữ kiểu cũ
+LIME = (200, 242, 50)
 OUT, WORK = m2.OUT, m2.WORK
 W, H, FPS = 1080, 1920, 30
 YEL = (238, 238, 40)
 RED = (226, 38, 38)
 WHITE = (250, 250, 250)
-COLS = {'yellow': YEL, 'vang': YEL, 'red': RED, 'do': RED, 'white': WHITE, 'cyan': (60, 190, 255),
+COLS = {'lime': (200, 242, 50), 'xanhchuoi': (200, 242, 50), 'yellow': YEL, 'vang': YEL, 'red': RED, 'do': RED, 'white': WHITE, 'cyan': (60, 190, 255),
         'green': (40, 170, 70), 'magenta': (205, 30, 140), 'gray': (150, 150, 150)}
 _fc = {}
 
@@ -46,6 +51,29 @@ def osw(size, w='Medium'):
             pass
         _fc[k] = f
     return _fc[k]
+
+
+_WMAP = {'Medium': 'xb', 'Regular': 'm', 'SemiBold': 'black', 'Bold': 'black'}
+
+
+def fnt(size, w='xb'):
+    """Font chữ hiển thị: Be Vietnam Pro (mặc định) hoặc Oswald (spec font=oswald)."""
+    if FONT_MODE == 'oswald':
+        return osw(size, {'black': 'SemiBold', 'xb': 'Medium', 'b': 'SemiBold', 'sb': 'Medium', 'm': 'Regular'}.get(w, w))
+    w = _WMAP.get(w, w)
+    k = ('bvp', int(size), w)
+    if k not in _fc:
+        _fc[k] = ImageFont.truetype(BVP.get(w, BVP['xb']), int(size))
+    return _fc[k]
+
+
+def fsize(size):
+    """Cỡ chữ trong spec viết cho Oswald (hẹp) → Be Vietnam Pro rộng hơn ~1,3 lần."""
+    return int(size) if FONT_MODE == 'oswald' else int(size * 0.9)
+
+
+def tw(f, t):
+    return f.getlength(t)
 
 
 def ease(k):
@@ -220,17 +248,72 @@ class Sat:
 
 
 # ------------------------------------------------------------------ sprite
-def text_sprite(t, size, color=WHITE, weight='Medium', shadow=True, stroke=0):
-    f = osw(size, weight)
-    b = f.getbbox(t)
-    w, h = b[2] - b[0] + 40, b[3] - b[1] + 40
-    im = Image.new('RGBA', (int(w), int(h) + int(size * 0.3)), (0, 0, 0, 0))
+def text_sprite(t, size, color=WHITE, weight='xb', shadow=True, stroke=0, pad=24):
+    """Sprite chữ có đường chân chữ CỐ ĐỊNH theo cỡ (mọi chữ cùng cỡ cao bằng nhau, chân chữ ở cùng độ cao)
+    → xếp cạnh nhau luôn thẳng hàng (lỗi 29/12: chữ lệch do mỗi chữ cắt theo khung riêng + rung ngẫu nhiên)."""
+    f = fnt(size, weight)
+    asc, desc = f.getmetrics()
+    w = int(tw(f, t)) + 2 * pad
+    h = asc + desc + 2 * pad
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     if shadow:
         sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((20 - b[0] + 4, 20 - b[1] + 6), t, font=f, fill=(0, 0, 0, 200), stroke_width=stroke)
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
-    ImageDraw.Draw(im).text((20 - b[0], 20 - b[1]), t, font=f, fill=color + (255,), stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+        ds = max(3, size // 22)
+        ImageDraw.Draw(sh).text((pad + ds, pad + asc + ds), t, font=f, fill=(0, 0, 0, 230), anchor='ls', stroke_width=stroke + 2, stroke_fill=(0, 0, 0, 230))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(2, size // 30))))
+    ImageDraw.Draw(im).text((pad, pad + asc), t, font=f, fill=tuple(color[:3]) + (255,), anchor='ls', stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
     return im
+
+
+def text_block(t, size, color=WHITE, weight='black', maxw=960, lh=1.12, colors=None):
+    """Khối chữ nhiều dòng CĂN GIỮA từng dòng, tự giảm cỡ cho vừa maxw, ngắt dòng cân đối."""
+    words = str(t).split()
+    while True:
+        f = fnt(size, weight)
+        lines = balance_lines(words, f, maxw)
+        if max(tw(f, ' '.join(l)) for l in lines) <= maxw or size <= 40:
+            break
+        size -= 4
+    sps = [text_sprite(' '.join(l), size, (colors[i % len(colors)] if colors else color), weight) for i, l in enumerate(lines)]
+    step = int(size * lh)
+    pad = 24
+    bw = max(sp.width for sp in sps)
+    bh = step * (len(sps) - 1) + sps[0].height
+    im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+    for i, sp in enumerate(sps):
+        im.alpha_composite(sp, ((bw - sp.width) // 2, i * step))
+    return im
+
+
+def balance_lines(words, f, maxw):
+    """Ngắt dòng: ít dòng nhất, rồi chia cho các dòng dài gần bằng nhau (không để 1 chữ lẻ loi dòng cuối)."""
+    n = len(words)
+    if n <= 1:
+        return [words]
+    sp = tw(f, ' ')
+    ws = [tw(f, w) for w in words]
+    for k in range(1, n + 1):
+        best = None
+        import itertools
+        if k > 4:
+            break
+        for cut in itertools.combinations(range(1, n), k - 1):
+            idx = (0,) + cut + (n,)
+            lens = [sum(ws[idx[i]:idx[i + 1]]) + sp * (idx[i + 1] - idx[i] - 1) for i in range(k)]
+            if max(lens) > maxw:
+                continue
+            sc = max(lens) - min(lens)
+            if best is None or sc < best[0]:
+                best = (sc, idx)
+        if best:
+            idx = best[1]
+            return [words[idx[i]:idx[i + 1]] for i in range(k)]
+    out, cur = [], []
+    for w in words:
+        if cur and tw(f, ' '.join(cur + [w])) > maxw:
+            out.append(cur); cur = []
+        cur.append(w)
+    return out + ([cur] if cur else [])
 
 
 def cutout(path, w):
@@ -270,63 +353,164 @@ def photo_card(path, w, ratio=None, border=10, radius=18, white=True):
 
 
 def article_card(e, w=900):
-    """Thẻ bài báo/nguồn: tiêu đề tô vàng, dòng nguồn + ngày, đoạn trích nguyên văn, bảng số (tuỳ chọn)."""
-    f_h = osw(64, 'SemiBold')
-    pad = 36
-    from textwrap import wrap as _w
+    """Thẻ bài báo/nguồn kiểu ảnh chụp báo: tiêu đề đậm, dòng nguồn + ngày, đoạn trích, bảng số (tuỳ chọn).
+    Trả (thẻ nền + chữ thân, lớp chữ tiêu đề, các ô tô vàng của tiêu đề) – ô tô vàng được QUÉT dần khi dựng."""
+    pad = 44
+    f_h = fnt(64, 'black')
+    fb = fnt(42, 'sb')
+    fs = fnt(32, 'b')
+
     def lines(t, f, mw):
         out, cur = [], ''
-        for wd in t.split():
+        for wd in str(t).split():
             nx = (cur + ' ' + wd).strip()
-            if f.getbbox(nx)[2] > mw and cur:
+            if tw(f, nx) > mw and cur:
                 out.append(cur); cur = wd
             else:
                 cur = nx
         return out + ([cur] if cur else [])
-    fb = ImageFont.truetype(m2.FONT, 36)
-    try:
-        fb.set_variation_by_name('Regular')
-    except Exception:
-        pass
-    fs = ImageFont.truetype(m2.FONT, 30)
-    try:
-        fs.set_variation_by_name('SemiBold')
-    except Exception:
-        pass
     hl = lines(e.get('title', ''), f_h, w - 2 * pad)
     bl = []
     for para in e.get('body', []):
         bl += lines(para, fb, w - 2 * pad) + ['']
     rows = e.get('rows', [])
-    h = pad + len(hl) * 84 + 16 + 44 + 20 + len(bl) * 50 + (len(rows) * 56 + 30 if rows else 0) + pad
+    LH, BH = 88, 58
+    h = pad + len(hl) * LH + 22 + 44 + 26 + len(bl) * BH + (len(rows) * 56 + 30 if rows else 0) + pad - (BH if bl else 0)
     im = Image.new('RGBA', (w + 60, h + 60), (0, 0, 0, 0))
     sh = Image.new('L', im.size, 0)
-    ImageDraw.Draw(sh).rounded_rectangle([30, 40, 30 + w, 40 + h], radius=14, fill=180)
-    im.paste(Image.new('RGBA', im.size, (0, 0, 0, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(14)))
+    ImageDraw.Draw(sh).rounded_rectangle([30, 42, 30 + w, 42 + h], radius=16, fill=200)
+    im.paste(Image.new('RGBA', im.size, (0, 0, 0, 255)), (0, 0), sh.filter(ImageFilter.GaussianBlur(16)))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([30, 30, 30 + w, 30 + h], radius=14, fill=(252, 252, 252, 255))
+    d.rounded_rectangle([30, 30, 30 + w, 30 + h], radius=16, fill=(252, 252, 250, 255))
+    title = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dt = ImageDraw.Draw(title)
+    asc = f_h.getmetrics()[0]
     y = 30 + pad
+    boxes = []
     for ln in hl:
-        tw = f_h.getbbox(ln)[2]
-        d.rectangle([30 + pad - 6, y + 12, 30 + pad + tw + 6, y + 80], fill=(244, 240, 40, 255))
-        d.text((30 + pad, y), ln, font=f_h, fill=(25, 25, 25, 255))
-        y += 84
-    y += 16
-    d.ellipse([30 + pad, y, 30 + pad + 40, y + 40], fill=(60, 110, 200, 255))
-    d.text((30 + pad + 46, y + 2), e.get('source', ''), font=fs, fill=(60, 60, 60, 255))
-    y += 60
+        lw = tw(f_h, ln)
+        boxes.append((30 + pad - 8, y + 10, 30 + pad + lw + 8, y + LH - 2))
+        dt.text((30 + pad, y + asc * 0.95 + 4), ln, font=f_h, fill=(22, 22, 22, 255), anchor='ls')
+        y += LH
+    y += 22
+    d.ellipse([30 + pad, y, 30 + pad + 40, y + 40], fill=(214, 40, 40, 255))
+    d.text((30 + pad + 54, y + 20), e.get('source', ''), font=fs, fill=(90, 90, 90, 255), anchor='lm')
+    y += 44 + 26
     for ln in bl:
-        d.text((30 + pad, y), ln, font=fb, fill=(40, 40, 40, 255))
-        y += 50
+        d.text((30 + pad, y), ln, font=fb, fill=(45, 45, 45, 255))
+        y += BH
     if rows:
         mx = max(abs(float(r[1])) for r in rows) or 1
         for lab, v in rows:
-            d.text((30 + pad, y + 10), str(lab), font=fs, fill=(40, 40, 40, 255))
+            d.text((30 + pad, y + 26), str(lab), font=fs, fill=(40, 40, 40, 255), anchor='lm')
             bw = (w - 2 * pad - 330) * abs(float(v)) / mx
             d.rectangle([30 + pad + 260, y + 12, 30 + pad + 260 + bw, y + 40], fill=(40, 150, 70, 255) if float(v) >= 0 else (200, 40, 60, 255))
-            d.text((30 + pad + 270 + bw, y + 10), str(v).replace('.', ',') + '%', font=fs, fill=(40, 40, 40, 255))
+            d.text((30 + pad + 270 + bw, y + 26), str(v).replace('.', ',') + '%', font=fs, fill=(40, 40, 40, 255), anchor='lm')
             y += 56
+    return im, title, boxes
+
+
+def article_frame(e, k):
+    """Thẻ bài báo tại tiến độ quét tô vàng k (0→1, từng dòng tiêu đề lần lượt)."""
+    if k >= 1 and e.get('_done') is not None:
+        return e['_done']
+    base, title, boxes = e['layers']
+    im = base.copy()
+    d = ImageDraw.Draw(im)
+    n = len(boxes) or 1
+    hc = col(e.get('hlc', 'yellow'))
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        ki = min(1, max(0, k * n - i))
+        if ki > 0:
+            d.rectangle([x0, y0, x0 + (x1 - x0) * eout(ki), y1], fill=hc + (255,))
+    im.alpha_composite(title)
+    if k >= 1:
+        e['_done'] = im
     return im
+
+
+def badge(path, w=380, color='red', label=None):
+    """Chân dung trong khung lục giác viền màu + tên bên dưới (kiểu thẻ nhân vật)."""
+    im = Image.open(path).convert('RGBA')
+    s = int(w)
+    im = ImageOps.fit(im, (s, s), Image.LANCZOS, centering=(0.5, 0.3))
+    R = s / 2
+    hexp = [(R + R * math.cos(math.radians(a)), R + R * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
+    mk = Image.new('L', (s, s), 0)
+    ImageDraw.Draw(mk).polygon(hexp, fill=255)
+    out = Image.new('RGBA', (s + 80, s + 80 + (110 if label else 0)), (0, 0, 0, 0))
+    glow = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    c = col(color)
+    ImageDraw.Draw(glow).polygon([(x + 40, y + 40) for x, y in hexp], outline=c + (255,), width=22)
+    out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14)))
+    out.paste(im, (40, 40), mk)
+    ImageDraw.Draw(out).polygon([(x + 40, y + 40) for x, y in hexp], outline=c + (255,), width=9)
+    if label:
+        ls = text_sprite(str(label), 54, WHITE, 'black', stroke=0)
+        out.alpha_composite(ls, ((out.width - ls.width) // 2, s + 50))
+    return out
+
+
+def bezier(p0, p1, p2, n=60):
+    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in [i / n for i in range(n + 1)]]
+
+
+def draw_arc(fr, e, k, t):
+    """Đường cong phát sáng vẽ dần từ điểm A tới B, mũi tên + vòng nhấp nháy ở đích (nối 2 nước/2 nhân vật)."""
+    x1, y1, x2, y2 = e['x1'] * W, e['y1'] * H, e['x2'] * W, e['y2'] * H
+    bend = float(e.get('bend', 0.25))
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    nx, ny = -(y2 - y1), (x2 - x1)
+    p1 = (mx + nx * bend, my + ny * bend)
+    pts = bezier((x1, y1), p1, (x2, y2), 80)
+    m = max(2, int(len(pts) * eout(k)))
+    pts = pts[:m]
+    c = col(e.get('c', 'red'))
+    lw = int(e.get('lw', 10))
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    bx0, by0 = int(max(0, min(xs) - 60)), int(max(0, min(ys) - 60))
+    bx1, by1 = int(min(W, max(xs) + 60)), int(min(H, max(ys) + 60))
+    if bx1 <= bx0 or by1 <= by0:
+        return
+    lay = Image.new('RGBA', (bx1 - bx0, by1 - by0), (0, 0, 0, 0))
+    lp = [(x - bx0, y - by0) for x, y in pts]
+    ImageDraw.Draw(lay).line(lp, fill=c + (200,), width=lw * 3, joint='curve')
+    lay = lay.filter(ImageFilter.GaussianBlur(lw))
+    dl = ImageDraw.Draw(lay)
+    dl.line(lp, fill=c + (255,), width=lw, joint='curve')
+    dl.line(lp, fill=(255, 255, 255, 220), width=max(2, lw // 3), joint='curve')
+    fr.alpha_composite(lay, (bx0, by0))
+    d = ImageDraw.Draw(fr)
+    d.ellipse([x1 - lw * 1.4, y1 - lw * 1.4, x1 + lw * 1.4, y1 + lw * 1.4], fill=c + (255,))
+    if k >= 1:
+        ph = ((t - e['t']) % 1.0)
+        r = lw * (2 + 5 * ph)
+        d.ellipse([x2 - r, y2 - r, x2 + r, y2 + r], outline=c + (int(255 * (1 - ph)),), width=5)
+        d.ellipse([x2 - lw * 1.6, y2 - lw * 1.6, x2 + lw * 1.6, y2 + lw * 1.6], fill=c + (255,))
+
+
+def count_text(txt, k):
+    """'196 TỶ USD' → số chạy từ 0 tới 196 theo k (giữ định dạng dấu chấm/phẩy kiểu Việt)."""
+    import re
+    m = re.search(r'[-+]?\d[\d.,]*', txt)
+    if not m or k >= 1:
+        return txt
+    raw = m.group(0)
+    sign = raw[0] if raw[0] in '+-' else ''
+    body = raw.lstrip('+-')
+    dec = ''
+    if ',' in body:
+        body, dec = body.split(',', 1)
+    v = float(body.replace('.', '') + ('.' + dec if dec else ''))
+    cur = v * eout(k)
+    if dec:
+        s_ = f'{cur:.{len(dec)}f}'.replace('.', ',')
+        ip, dp = s_.split(',')
+    else:
+        ip, dp = str(int(round(cur))), None
+    ip = f'{int(ip):,}'.replace(',', '.') if '.' in body or len(ip) > 3 else ip
+    return txt[:m.start()] + sign + ip + (',' + dp if dp else '') + txt[m.end():]
 
 
 # ------------------------------------------------------------------ cảnh
@@ -344,28 +528,28 @@ def word_times(words, t0, t1):
     return ts
 
 
-def layout_words(words, size, maxw=900, seed=0, cy=0.5):
-    """Xếp chữ thành dòng, mỗi chữ lệch nhẹ (kiểu mẫu)."""
-    rnd = random.Random(seed)
-    f = osw(size)
-    sp = f.getbbox(' ')[2] + size * 0.12
-    lines, cur, cw = [], [], 0
-    for w in words:
-        ww = f.getbbox(w)[2]
-        if cur and cw + sp + ww > maxw:
-            lines.append((cur, cw)); cur, cw = [], 0
-        cur.append((w, ww)); cw += (sp if cw else 0) + ww
-    if cur:
-        lines.append((cur, cw))
-    lh = size * 1.28
-    y0 = H * cy - lh * len(lines) / 2 + lh / 2
-    pos = []
-    for li, (ln, lw) in enumerate(lines):
+def layout_words(words, size, maxw=900, seed=0, cy=0.5, weight='xb'):
+    """Xếp chữ thành dòng cân đối, mỗi dòng CĂN GIỮA, chân chữ thẳng hàng tuyệt đối (bỏ rung ngẫu nhiên).
+    Trả (vị trí tâm từng chữ, cỡ chữ đã chỉnh cho vừa, chỉ số dòng từng chữ)."""
+    while True:
+        f = fnt(size, weight)
+        lines = balance_lines(words, f, maxw)
+        if max(tw(f, ' '.join(l)) for l in lines) <= maxw or size <= 40:
+            break
+        size -= 4
+    sp = tw(f, ' ') + size * 0.06
+    lh = size * 1.16
+    y0 = H * cy - lh * (len(lines) - 1) / 2
+    pos, li_of = [], []
+    for li, ln in enumerate(lines):
+        lw = sum(tw(f, w) for w in ln) + sp * (len(ln) - 1)
         x = W / 2 - lw / 2
-        for w, ww in ln:
-            pos.append((x + ww / 2 + rnd.uniform(-8, 8), y0 + li * lh + rnd.uniform(-6, 6)))
+        for w in ln:
+            ww = tw(f, w)
+            pos.append((x + ww / 2, y0 + li * lh))
+            li_of.append(li)
             x += ww + sp
-    return pos
+    return pos, size, li_of
 
 
 def build(spec, starts, ends, total):
@@ -417,11 +601,30 @@ def build(spec, starts, ends, total):
                 t1 = E(sid) if sid is not None else e['t'] + 2.5
                 ws = e['text'].split()
                 e['wt'] = word_times(ws, e['t'], t1)
-                e['wpos'] = layout_words(ws, e.get('size', 120), e.get('maxw', 900), seed=len(scenes), cy=e.get('y', 0.5))
-                e['wspr'] = [text_sprite(w, e.get('size', 120), col(e.get('c')) if w not in e.get('hl', []) else YEL) for w in ws]
+                wwt = e.get('w', 'xb')
+                e['wpos'], sz, e['wline'] = layout_words(ws, fsize(e.get('size', 120)), e.get('maxw', 940), seed=len(scenes), cy=e.get('y', 0.5), weight=wwt)
+                hl, bx = e.get('hl', []), e.get('box', [])
+                hc = col(e.get('hlc', 'yellow'))
+                e['wspr'] = [text_sprite(w, sz, (20, 20, 20) if w in bx else (hc if w in hl else col(e.get('c'))), wwt,
+                                         shadow=w not in bx) for w in ws]
+                e['wbox'] = [w in bx for w in ws]
+                e['wsize'] = sz
                 e['strike'] = [i for i, w in enumerate(ws) if w in e.get('strike', [])]
             elif ty == 'big':
-                e['spr'] = text_sprite(e['text'], e.get('size', 160), col(e.get('c', 'yellow')), weight=e.get('w', 'SemiBold'))
+                c_ = col(e.get('c', 'yellow'))
+                sz = fsize(e.get('size', 160))
+                e['_sz'] = sz
+                e['_c'] = c_
+                if e.get('count'):
+                    e['spr'] = None
+                    e['_cache'] = {}
+                else:
+                    e['spr'] = text_block(e['text'], sz, c_, e.get('w', 'black'), maxw=e.get('maxw', 960))
+            elif ty == 'badge':
+                p = m2.get_image(e['src'])
+                e['spr'] = badge(p, e.get('w', 380), e.get('c', 'red'), e.get('label')) if p else None
+            elif ty == 'arc':
+                e['spr'] = None
             elif ty == 'cut':
                 p = m2.get_image(e['src'])
                 e['spr'] = cutout(p, e.get('w', 560)) if p else None
@@ -433,7 +636,8 @@ def build(spec, starts, ends, total):
                     else:
                         e['spr'] = photo_card(p, e.get('w', 640), e.get('ratio'))
             elif ty == 'article':
-                e['spr'] = article_card(e, e.get('w', 900))
+                e['layers'] = article_card(e, e.get('w', 900))
+                e['spr'] = None
             S.els.append(e)
         scenes.append(S)
     for i, S in enumerate(scenes):
@@ -442,26 +646,39 @@ def build(spec, starts, ends, total):
 
 
 def ent(e, t, kind='pop'):
-    k = (t - e['t']) / float(e.get('in', 0.35))
+    """Vị trí/độ mờ/tỉ lệ/góc của phần tử theo kiểu xuất hiện.
+    pop: nảy từ nhỏ vượt quá rồi về; slam: đập từ to xuống (chữ số lớn); up/down/left/right: bay vào có quán tính;
+    tilt: bay lên kèm xoay về thẳng (thẻ báo, ảnh); fade."""
+    din = float(e.get('in', 0.42))
+    k = (t - e['t']) / din
     if k < 0:
         return None
-    a = min(1, k * 2)
+    a = min(1, k * 2.2)
     if e.get('tout') is not None and t >= e['tout']:
         a *= max(0, 1 - (t - e['tout']) / 0.25)
     an = e.get('anim', kind)
     x, y = e.get('x', 0.5) * W, e.get('y', 0.5) * H
-    s = 1.0
+    s, rot = 1.0, float(e.get('rot', 0))
     if an == 'pop':
-        s = 0.5 + 0.5 * back(k)
+        s = 0.35 + 0.65 * back(k)
+    elif an == 'slam':
+        kk = min(1, k * 1.4)
+        s = 1 + 0.9 * (1 - eout(kk)) ** 2
+        a = min(1, kk * 3)
     elif an in ('left', 'right', 'up', 'down'):
-        off = (1 - eout(k)) * 1.1
-        x += {'left': -W, 'right': W}.get(an, 0) * off
-        y += {'up': -H * 0.6, 'down': H * 0.6}.get(an, 0) * off
-    elif an == 'fade':
-        pass
+        off = 1 - back(min(1, k))
+        x += {'left': -W, 'right': W}.get(an, 0) * off * 0.9
+        y += {'up': -H * 0.55, 'down': H * 0.55}.get(an, 0) * off
+    elif an == 'tilt':
+        off = 1 - eout(min(1, k))
+        y += H * 0.35 * off
+        rot += 9 * off
+        s = 0.88 + 0.12 * eout(min(1, k))
     if e.get('bob'):
         y += 10 * math.sin((t - e['t']) * 2.2)
-    return x, y, a, s
+    if k >= 1 and an not in ('fade',) and e.get('drift', True):  # trôi rất nhẹ sau khi vào, không đứng im
+        s *= 1 + 0.025 * min(1, (t - e['t'] - din) / 4)
+    return x, y, a, s, rot
 
 
 def draw_scene(S, t, fr):
@@ -474,7 +691,6 @@ def draw_scene(S, t, fr):
         if S.raw.get('punch'):  # mở đầu: lao vào ảnh rồi trôi chậm
             z = 1.0 + 0.06 * k + 0.35 * (1 - eout(tl / 0.8))
         im = S.bgimg
-        cw, ch = im.width / z * (W / im.width) * (im.width / W) / 1.12, None
         sw, shh = int(W * 1.12 / z), int(H * 1.12 / z)
         x0, y0 = (im.width - sw) // 2, (im.height - shh) // 2
         fr.alpha_composite(im.crop((max(0, x0), max(0, y0), max(0, x0) + min(sw, im.width), max(0, y0) + min(shh, im.height))).resize((W, H), Image.BILINEAR))
@@ -487,21 +703,30 @@ def draw_scene(S, t, fr):
             continue
         ty = e['type']
         if ty == 'words':
+            d = ImageDraw.Draw(fr)
+            sz = e['wsize']
             for i, (sp, (x, y), wt) in enumerate(zip(e['wspr'], e['wpos'], e['wt'])):
                 if t < wt:
                     break
-                k = (t - wt) / 0.18
-                put(fr, sp, x, y + (1 - eout(k)) * 30, a=min(1, k * 1.5))
+                k = (t - wt) / 0.26
+                sc = 0.55 + 0.45 * back(min(1, k))
+                if e['wbox'][i]:  # ô màu quét ngang sau chữ khoá
+                    kb = eout(min(1, (t - wt) / 0.3))
+                    bw2 = (sp.width - 48) / 2 + sz * 0.16
+                    asc = fnt(sz, e.get('w', 'xb')).getmetrics()[0]
+                    yt, yb = y - sp.height / 2 + 24 - sz * 0.02, y - sp.height / 2 + 24 + asc + sz * 0.16
+                    d.rounded_rectangle([x - bw2, yt, x - bw2 + 2 * bw2 * kb, yb], radius=10, fill=col(e.get('boxc', e.get('hlc', 'yellow'))) + (255,))
+                put(fr, sp, x, y, a=min(1, k * 2.5), s=sc)
                 n += 1
                 if i in e['strike'] and t > wt + 0.5:
                     fk = eout((t - wt - 0.5) / 0.3)
-                    d = ImageDraw.Draw(fr)
-                    d.line([(x - sp.width / 2 + 16, y + 6), (x - sp.width / 2 + 16 + (sp.width - 32) * fk, y + 6)], fill=RED + (255,), width=10)
+                    hw = (sp.width - 48) / 2 + 6
+                    d.line([(x - hw, y + 4), (x - hw + 2 * hw * fk, y + 4)], fill=RED + (255,), width=max(8, sz // 11))
             continue
-        r = ent(e, t, 'pop' if ty in ('big', 'cut') else 'up')
+        r = ent(e, t, {'big': 'slam', 'cut': 'pop', 'badge': 'pop', 'article': 'tilt', 'card': 'tilt'}.get(ty, 'up'))
         if r is None:
             continue
-        x, y, a, s = r
+        x, y, a, s, rot = r
         n += 1
         if ty == 'vcard':
             img = e['img']
@@ -519,6 +744,23 @@ def draw_scene(S, t, fr):
             x1, x2 = e['x1'] * W, e['x2'] * W
             ImageDraw.Draw(fr).line([(x1, y), (x1 + (x2 - x1) * fk, y)], fill=RED + (255,), width=int(e.get('lw', 12)))
             continue
+        if ty == 'arc':
+            draw_arc(fr, e, (t - e['t']) / float(e.get('dur', 0.9)), t)
+            continue
+        if ty == 'article':
+            kh = (t - e['t'] - float(e.get('in', 0.42)) - 0.1) / float(e.get('hl_dur', 0.7))
+            put(fr, article_frame(e, max(0, min(1, kh))), x, y, a=a, s=s * e.get('scale', 1.0), rot=rot)
+            continue
+        if ty == 'big' and e.get('count'):
+            kc = (t - e['t']) / float(e.get('count_dur', 0.9))
+            txt = count_text(e['text'], min(1, max(0, kc)))
+            spr = e['_cache'].get(txt)
+            if spr is None:
+                spr = text_block(txt, e['_sz'], e['_c'], e.get('w', 'black'), maxw=e.get('maxw', 960))
+                if len(e['_cache']) < 400:
+                    e['_cache'][txt] = spr
+            put(fr, spr, x, y, a=a, s=s * e.get('scale', 1.0), rot=rot)
+            continue
         if ty == 'bars':
             vals = e['vals']
             mx = max(vals)
@@ -531,14 +773,15 @@ def draw_scene(S, t, fr):
                 hh = e.get('h', 600) * v / mx * g
                 bx = x - (len(vals) - 1) * (bw + 40) / 2 + j * (bw + 40)
                 cc = col(e.get('cols', ['green'])[j % len(e.get('cols', ['green']))])
-                ImageDraw.Draw(fr).rectangle([bx - bw / 2, y - hh, bx + bw / 2, y], fill=cc + (255,))
+                ImageDraw.Draw(fr).rounded_rectangle([bx - bw / 2, y - hh, bx + bw / 2, y], radius=min(14, int(bw / 6)), fill=cc + (255,))
                 if e.get('labels'):
-                    put(fr, text_sprite(str(e['labels'][j]), 46, WHITE), bx, y + 50, a=g)
+                    put(fr, text_sprite(str(e['labels'][j]), 40, WHITE, 'black'), bx, y + 48, a=g)
                 if e.get('tops'):
-                    put(fr, text_sprite(str(e['tops'][j]), 54, YEL), bx, y - hh - 45, a=g)
+                    tv = count_text(str(e['tops'][j]), g)
+                    put(fr, text_sprite(tv, 46, YEL, 'black'), bx, y - hh - 42, a=g)
             continue
         if e.get('spr') is not None:
-            put(fr, e['spr'], x, y, a=a, s=s * e.get('scale', 1.0), rot=e.get('rot', 0))
+            put(fr, e['spr'], x, y, a=a, s=s * e.get('scale', 1.0), rot=rot)
     return n
 
 
@@ -565,42 +808,95 @@ def make_thumb(spec, path):
     for ln in T.get('lines', []):
         s = int(ln.get('size', 110))
         t = str(ln.get('t', '')).upper()
-        while s > 40 and osw(s, 'SemiBold').getbbox(t)[2] > 660:
-            s -= 4
-        sps.append(text_sprite(t, s, col(ln.get('c', 'white')), weight='SemiBold'))
-    tot = sum(sp.height - 30 for sp in sps) + (80 if T.get('chip') else 0)
+        s = fsize(s)
+        while s > 36 and tw(fnt(s, 'black'), t) > 640:
+            s -= 3
+        sps.append(text_sprite(t, s, col(ln.get('c', 'white')), weight='black', pad=12))
+    tot = sum(int(sp.height * 0.78) for sp in sps) + (80 if T.get('chip') else 0)
     y = max(20, (TH - tot) / 2)
     for sp in sps:
-        im.alpha_composite(sp, (30, int(y - 15)))
-        y += sp.height - 30
+        im.alpha_composite(sp, (34, int(y - sp.height * 0.11)))
+        y += int(sp.height * 0.78)
     if T.get('chip'):
-        f = osw(40, 'SemiBold')
+        f = fnt(34, 'black')
         t = str(T['chip']).upper()
-        w = f.getbbox(t)[2] + 40
+        w = tw(f, t) + 44
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle([50, y + 10, 50 + w, y + 72], radius=10, fill=YEL + (255,))
-        d.text((70, y + 12), t, font=f, fill=(20, 20, 20, 255))
+        d.rounded_rectangle([46, y + 10, 46 + w, y + 70], radius=10, fill=YEL + (255,))
+        d.text((68, y + 40), t, font=f, fill=(20, 20, 20, 255), anchor='lm')
     im.convert('RGB').save(path, quality=92)
 
 
 def main():
+    global FONT_MODE
     dry = os.environ.get('DRY') == '1'
     spec = m2.load_spec()
+    FONT_MODE = spec.get('font', 'bvp')
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(WORK, exist_ok=True)
     starts, ends, total, voice = m2.timeline(spec, dry)
     print(f'cau {len(starts)} tong {total:.1f} giay (collage)')
     scenes = build(spec, starts, ends, total)
     B = bg_black()
+    TRS = ['zoom', 'slide', 'zoom', 'whip']
+
+    def render(si, t):
+        S = scenes[si]
+        fr = (bg_grid(S.raw.get('tint', spec.get('tint', 'gray'))) if S.bg == 'grid' else B).copy()
+        n = draw_scene(S, t, fr)
+        # máy quay: trôi vào chậm suốt cảnh + rung ngắn khi chữ số lớn/vật đập xuống
+        tl = t - S.t0
+        z = 1.0 + 0.03 * min(1, tl / max(1.5, S.t1 - S.t0))
+        sx = sy = 0.0
+        for e in S.els:
+            if e['type'] in ('big', 'cut', 'badge') and e.get('shake', e['type'] == 'big'):
+                dk = t - e['t'] - float(e.get('in', 0.42)) * 0.55
+                if 0 <= dk < 0.22:
+                    amp = 14 * (1 - dk / 0.22)
+                    sx += amp * math.sin(dk * 95)
+                    sy += amp * math.cos(dk * 77)
+        if z > 1.001 or sx or sy:
+            fr = fr.transform((W, H), Image.AFFINE, (1 / z, 0, W / 2 - W / 2 / z - sx, 0, 1 / z, H / 2 - H / 2 / z - sy), Image.BILINEAR)
+        return fr, n
 
     def frame_at(t):
         si = max(i for i, S in enumerate(scenes) if S.t0 <= t + 1e-6)
         S = scenes[si]
-        fr = (bg_grid(S.raw.get('tint', spec.get('tint', 'gray'))) if S.bg == 'grid' else B).copy()
-        n = draw_scene(S, t, fr)
-        if t - S.t0 < 0.12 and si > 0 and S.raw.get('flash', True):  # nháy cắt cảnh
-            k = 1 - (t - S.t0) / 0.12
-            fr = Image.blend(fr, Image.new('RGBA', (W, H), (255, 255, 255, 255)), 0.12 * k)
+        fr, n = render(si, t)
+        tl = t - S.t0
+        TR = 0.3
+        kind = S.raw.get('tr', TRS[si % len(TRS)])
+        if si > 0 and tl < TR and kind != 'cut':  # chuyển cảnh có chuyển động (thay nháy trắng)
+            k = eout(tl / TR)
+            pv, _ = render(si - 1, t)
+            if kind == 'zoom':  # cảnh mới lao từ to về, cảnh cũ lùi xa
+                z = 1 + 0.35 * (1 - k)
+                nw = fr.transform((W, H), Image.AFFINE, (1 / z, 0, W / 2 - W / 2 / z, 0, 1 / z, H / 2 - H / 2 / z), Image.BILINEAR)
+                z2 = 1 - 0.12 * k
+                pw = pv.transform((W, H), Image.AFFINE, (1 / z2, 0, W / 2 - W / 2 / z2, 0, 1 / z2, H / 2 - H / 2 / z2), Image.BILINEAR)
+                fr = Image.blend(pw, nw, min(1, k * 1.6))
+            elif kind == 'slide':  # đẩy lên
+                off = int(H * (1 - k))
+                out = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+                if off > 0:
+                    out.alpha_composite(pv.crop((0, H - off, W, H)), (0, 0))
+                if off < H:
+                    out.alpha_composite(fr.crop((0, 0, W, H - off)), (0, off))
+                fr = out
+            elif kind == 'whip':  # lia ngang có nhoè chuyển động
+                off = int(W * (1 - k))
+                out = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+                if off > 0:
+                    out.alpha_composite(pv.crop((W - off, 0, W, H)), (0, 0))
+                if off < W:
+                    out.alpha_composite(fr.crop((0, 0, W - off, H)), (off, 0))
+                if k < 0.85:
+                    sm = out.resize((W // 8, H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+                    out = Image.blend(out, sm, 0.55 * (1 - k))
+                fr = out
+            else:
+                kf = 1 - tl / TR
+                fr = Image.blend(fr, Image.new('RGBA', (W, H), (255, 255, 255, 255)), 0.15 * kf)
         if t > total - 0.8:
             fr = Image.blend(fr, B, min(1, (t - (total - 0.8)) / 0.8))
         return fr.convert('RGB'), n + (1 if S.bg in ('sat', 'photo') else 0)
