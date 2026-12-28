@@ -1,0 +1,54 @@
+name: seek-trang
+# Dựng một trang HTML (window.seek) thành video bằng seek2mp4, ghép âm thanh có sẵn trong repo.
+# Claude dispatch {job_id, page, audio, duration}. Kết quả: release ent-seek-<job_id> (out.mp4, qc.jpg, do.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: {description: "ma job", required: true}
+      page: {description: "duong dan trang html trong repo", required: true}
+      audio: {description: "duong dan file am thanh trong repo (bo trong neu khong co)", required: false, default: ""}
+      duration: {description: "so giay", required: true}
+      fps: {description: "khung/giay", required: false, default: "30"}
+
+permissions:
+  contents: write
+
+jobs:
+  dung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libnss3 libgtk-3-0t64 libgbm1 libasound2t64 libxkbcommon0 libdrm2 >/dev/null
+          D=$(dirname "${{ github.event.inputs.page }}")
+          mkdir -p "$D/fonts" out
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro
+          for f in BeVietnamPro-Bold BeVietnamPro-ExtraBold BeVietnamPro-SemiBold; do curl -sfL -o "$D/fonts/$f.ttf" "$G/$f.ttf"; done
+          npm install -g seek2mp4 >/dev/null 2>&1
+          xvfb-run -a seek2mp4 setup --json >/dev/null 2>&1 || true
+          nproc > out/do.txt
+      - name: Dung
+        run: |
+          T0=$(date +%s)
+          xvfb-run -a seek2mp4 render "${{ github.event.inputs.page }}" -o out/raw.mp4 --width 1080 --height 1920 --fps "${{ github.event.inputs.fps }}" --duration "${{ github.event.inputs.duration }}" --subframes 1 --preset quality --stats 2>&1 | tee out/render.log | tail -20
+          echo "dung_giay=$(( $(date +%s) - T0 ))" >> out/do.txt
+      - name: Ghep am thanh + qc
+        run: |
+          A="${{ github.event.inputs.audio }}"
+          if [ -n "$A" ]; then ffmpeg -v error -y -i out/raw.mp4 -i "$A" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest out/out.mp4; else cp out/raw.mp4 out/out.mp4; fi
+          ffmpeg -v error -y -i out/out.mp4 -vf "fps=1/6,scale=216:-1,tile=5x4" -frames:v 1 out/qc.jpg
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of compact out/out.mp4 >> out/do.txt
+          cat out/do.txt
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          gh release delete "ent-seek-$JOB" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "ent-seek-$JOB" out/out.mp4 out/qc.jpg out/do.txt out/render.log --title "ent-seek-$JOB" --notes "seek2mp4 $JOB"
