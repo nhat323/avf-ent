@@ -22,12 +22,41 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724198595812969748",
     "request_id": "b5cfc93d8b4f447091a96800594a2dd6",
     "dem_song": "0 = 3642.91 (28/12 08:00, sau quet 3640.87), s1 ->3607.02 (08:30), s2 3619.59 (09:00, hoi 0.35), s3 ->3590.17 (10:00, ngan hon s1 nen s5 phai < s3 = 29.4); cho s4 Fibo 0.382-0.5 cua s3 = 3601.4-3604.9 (0.618 = 3608.3 chong vung s1); SL tren day s1 3607.02; TP1 day s3, TP2 s5 = 0.618 s1",
-    "caption_luu_y": "caption ghi nham \"giam 5 nhip\" (dung la 3 song + dang hoi song 4); anh dung"
+    "caption_luu_y": "caption ghi nham \"giam 5 nhip\" (dung la 3 song + dang hoi song 4); anh dung",
+    "khop_luc": "28/12 11:30",
+    "sl_luc": "28/12 11:30",
+    "ket_qua": "nen 11:30 (h 3616.56) cham ca entry 3601-3604 lan SL 3608 -> tinh SL; khong dang ket qua"
+   },
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3594,
+     3597
+    ],
+    "sl": 3586,
+    "tp": [
+     3622,
+     3644
+    ],
+    "gio_dang": "28/12 18:55",
+    "nen_cuoi": "28/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724322191252131090",
+    "request_id": "689008084b774d8c997d59ce462f2f19",
+    "dem_song": "0 = 3585.39 (11:00, ket thuc ABC tu dinh 3642.91); s1 ->3620.78 (12:00); s2 3587.51 (14:30, hoi 0.94, khong thung 3585.39); s3: (i) ->3606.27 (15:30), (ii) 3596.09 (17:30); entry Fibo 0.5-0.618 cua (i) = 3596.9-3594.7; SL duoi day s2/diem dau s1; TP1 s3 = 1.0 s1 (3622.9), TP2 1.618 s1 (3644.8)"
    }
   ],
   "crow5": [
@@ -51,13 +80,42 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7724198659063172372",
     "request_id": "37dfc58e26614f17af5c86de81f62d6c",
-    "ly_do": "quet BSL 3640.87 len 3642.91 (08:00), BOS duoi 3615.83 (08:30), LH 3619.59 (09:00), LL 3590.17 (10:00) = SSL; FVG nen 09:30 3596.73-3606.85; EQ 3604.88 cua 3619.59-3590.17 (premium tren); SL tren 3611 (dinh nen 09:30) + dem; TP1 duoi SSL 3590.17, TP2 tren SSL day 23/12 3568.75"
+    "ly_do": "quet BSL 3640.87 len 3642.91 (08:00), BOS duoi 3615.83 (08:30), LH 3619.59 (09:00), LL 3590.17 (10:00) = SSL; FVG nen 09:30 3596.73-3606.85; EQ 3604.88 cua 3619.59-3590.17 (premium tren); SL tren 3611 (dinh nen 09:30) + dem; TP1 duoi SSL 3590.17, TP2 tren SSL day 23/12 3568.75",
+    "khop_luc": "28/12 11:30",
+    "sl_luc": "28/12 11:30",
+    "ket_qua": "nen 11:30 (h 3616.56) cham ca entry 3604-3607 lan SL 3613 -> tinh SL; khong dang ket qua"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3607,
+     3610
+    ],
+    "sl": 3614,
+    "tp": [
+     3596,
+     3586
+    ],
+    "gio_dang": "28/12 18:55",
+    "nen_cuoi": "28/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7724322222709509383",
+    "request_id": "5c7467f2ce974996acc8a1b3e84d85c0",
+    "ly_do": "quet BSL 3619.59 len 3620.78 (12:00), BOS duoi 3597.12 luc 14:30 xuong 3587.51; LH 3610.38 -> 3606.27 -> 3605.25 -> 3603.16 (BSL cum 3605-3606); OB nen 13:00-13:30 3604-3610.38, premium tren EQ 3603.09 cua 3620.78-3585.39; SL tren LH 3610.38; TP1 SSL 3596.09/3596.22, TP2 tren SSL 3585.39"
    }
   ]
  },
- "ghi_chu": "Nen 24/12 19:00 - 25/12 02:30 thieu (TD chi tra 160 nen, khong co file nen luu); nen 25/12 02:00 - 28/12 05:00 la nghi le/cuoi tuan, bo. File nen ghep nen_20261228_1030.json = nen_20261224_1830 + 28/12 05:00 tro di."
+ "ghi_chu": "Nen 24/12 19:00 - 25/12 02:30 thieu (TD chi tra 160 nen, khong co file nen luu); nen 25/12 02:00 - 28/12 05:00 la nghi le/cuoi tuan, bo. File nen ghep nen_20261228_1030.json = nen_20261224_1830 + 28/12 05:00 tro di. | Toi: nen ghep nen_20261228_1830.json."
 }
