@@ -214,9 +214,9 @@ def xuong_ren(x, y, w=9.0, d=5.0, h=2.6):
             cyl(.11, h, (px, py, h / 2), GO, v=10)
     s = math.atan2(1.2, d / 2 + .6); L = math.hypot(1.2, d / 2 + .6)
     for sg in (-1, 1):
-        box((w + 1.2, L + .2, .28), (x, y + sg * (d / 2 + .6) / 2, h + .6), TRANH, rot=(-sg * s, 0, 0), bevel=.06)
-    box((w + 1.0, .26, .24), (x, y, h + 1.2), TRANH2, bevel=.06)
-    box((w, .15, h), (x, y + d / 2, h / 2), TUONG)                          # vách sau
+        box((w + 1.2, L + .2, .28), (x, y + sg * (d / 2 + .6) / 2, h + .6), TRANH, rot=(-sg * s, 0, 0), bevel=.06, grp='lan_mai')
+    box((w + 1.0, .26, .24), (x, y, h + 1.2), TRANH2, bevel=.06, grp='lan_mai')
+    box((w, .15, h), (x, y + d / 2, h / 2), TUONG, grp='lan_mai')           # vách sau (28/12: nhóm lan_mai – ẩn khi b3.chay_xong)
     box((w, d, .06), (x, y, .03), (.55, .45, .32))                         # nền xưởng
     # lò rèn gạch + ống khói + than đỏ
     box((1.3, 1.1, .9), (x - 3.0, y + 1.4, .45), GACH, bevel=.05)
@@ -227,15 +227,15 @@ def xuong_ren(x, y, w=9.0, d=5.0, h=2.6):
     box((.7, .26, .22), (x - 1.4, y + .2, .66), SAT, bevel=.03)
     cone(.12, .02, .3, (x - .95, y + .2, .66), SAT, rot=(0, 1.57, 0), v=8)
     # bàn thợ + dụng cụ + cuộn dây đồng + nam châm
-    box((2.6, .9, .08), (x + 1.6, y + 1.6, .9), GO, bevel=.02)
+    box((2.6, .9, .08), (x + 1.6, y + 1.6, .9), GO, bevel=.02, grp='lan_mai')
     for dx in (-1.2, 1.2):
-        for dy in (-.35, .35): box((.08, .08, .9), (x + 1.6 + dx, y + 1.6 + dy, .45), GO2)
+        for dy in (-.35, .35): box((.08, .08, .9), (x + 1.6 + dx, y + 1.6 + dy, .45), GO2, grp='lan_mai')
     for k in range(3):
-        torus_(.16, .05, (x + .8 + k * .45, y + 1.5, 1.0), DONG)
-    box((.3, .14, .12), (x + 2.3, y + 1.5, 1.0), (.75, .15, .12))           # nam châm đỏ
-    box((.5, .35, .3), (x + 2.8, y + 1.6, 1.09), (.22, .22, .24), bevel=.02) # hộp pin
+        torus_(.16, .05, (x + .8 + k * .45, y + 1.5, 1.0), DONG, grp='lan_mai')
+    box((.3, .14, .12), (x + 2.3, y + 1.5, 1.0), (.75, .15, .12), grp='lan_mai')           # nam châm đỏ
+    box((.5, .35, .3), (x + 2.8, y + 1.6, 1.09), (.22, .22, .24), bevel=.02, grp='lan_mai') # hộp pin
     # bóng đèn treo giữa xưởng (tắt: xám; sáng: vàng + quầng)
-    cyl(.01, 1.0, (x + .4, y + .4, h - .5), DEN, v=4)
+    cyl(.01, 1.0, (x + .4, y + .4, h - .5), DEN, v=4, grp='lan_mai')
     off = ball(.13, (x + .4, y + .4, h - 1.05), (.75, .75, .72), grp='den_tat')
     on = ball(.13, (x + .4, y + .4, h - 1.05), VANG, grp='den_sang')
     BULBS.append(on)
@@ -295,6 +295,7 @@ def build_extra(name, B):
         if B.get('tuoi'): tuoi_nuoc(B)
         if B.get('det'): det_vai(B)
         if B.get('van'): van_chuyen(B)
+        if B.get('chay'): chay_lan(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -519,12 +520,18 @@ def animate_tre(tt, b3):
     if VAN_HUB:
         for g in VAN_G: show[g] = bool(b3.get(g))
         animate_van(tt, b3)
+    if GROUPS.get('chay_xong'):
+        for g in CHAY_G: show[g] = bool(b3.get(g))
+    show['lan_mai'] = not b3.get('chay_xong')
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
     show['chai_treo_sang'] = show['chai_treo'] and on and b3.get('den_o') != 'ban'
     for g, v in show.items():
         for o in GROUPS.get(g, []): o.hide_render = not v
+    if b3.get('chay_xong'):
+        for g in ('den_tat', 'den_sang'):
+            for o in GROUPS.get(g, []): o.hide_render = True
     if show['chai_treo']:
         for g in ('den_tat', 'den_sang'):
             for o in GROUPS.get(g, []): o.hide_render = True
@@ -1533,3 +1540,65 @@ def animate_van(tt, b3):
         if v:
             x0, y, sp = v; X = VAN_HUB.get('_x', 360)
             h.location = (X + x0 + sp * (tt - b3.get('_t0', tt)), y, 0)
+
+
+# ---------- 28/12 (tập 33 «Một đêm cháy lớn»): phòng lửa, lán xưởng cháy, tro tàn ----------
+CHAY_G = ('chum', 'cat', 'mai_sem', 'chay_xong', 'kho_vai', 'kho_chay', 'can_dau', 'sat_tro', 'ranh_lua')
+CHAR = (.10, .08, .07); CHAR2 = (.20, .17, .15); TRO = (.42, .40, .38); CHUM = (.46, .30, .20); CAN = (.52, .20, .14)
+
+
+def chay_lan(B):
+    """B.chay=1 (set 'xuong'): lán xưởng gốc xuong_ren(-.5, 4.2) (x -5..4, y 1.7..6.7, mái tranh z 2.6..3.8).
+    Khóa b3: chum 1 (4 chum nước sành quanh lán (-5.6,1.3) (-2.6,1.25) (3.5,1.3) (4.9,3.2) + gáo), cat 1 (đống cát + 2 thúng cát (5.4,1.2)),
+    mai_sem 1 (mảng mái sém đen phía sau – lúc đang cháy), chay_xong 1 (lán cháy rụi: ẩn mái + vách (nhóm lan_mai), cột cháy đen,
+    nền tro, xà đổ, đống đổ nát), kho_vai 1 (góc kho trong lán: 3 chồng kiện vải + 3 thúng thóc tại (2.9, 3.1)),
+    kho_chay 1 (đống kiện cháy đen cùng chỗ – dùng THAY kho_vai), can_dau 1 (2 can dầu tây lăn ở bụi tre (-7.3, 2.9) và (-6.8, 3.4)),
+    sat_tro 1 (bánh răng, đai sắt, lưỡi cuốc, búa còn nguyên trên tro (0.6, 2.6)), ranh_lua 1 (rãnh đất cuốc vòng trái lán x -6.4, y .8..6).
+    Lửa + khói là quầng 2D: b3.lua=[[x,y,z,rong,cao],...], b3.khoi_den=[[x,y,z,co],...] (lt_3d)."""
+    x, y, w, d, h = -.5, 4.2, 9.0, 5.0, 2.6
+    for k, (cx, cy) in enumerate(((-5.6, 1.3), (-2.6, 1.25), (3.5, 1.3), (4.9, 3.2))):
+        ball(.32, (cx, cy, .34), CHUM, scale=(1, 1, 1.15), grp='chum')
+        cyl(.22, .08, (cx, cy, .72), CHUM, v=14, grp='chum')
+        cyl(.2, .02, (cx, cy, .77), NUOC, v=14, grp='chum')
+    cone(.7, .1, .45, (6.2, 1.6, .22), (.86, .78, .56), v=18, grp='cat')
+    for dx in (-.55, .1): cyl(.25, .3, (5.4 + dx, 1.05, .15), (.66, .52, .28), v=14, grp='cat'); cyl(.23, .03, (5.4 + dx, 1.05, .3), (.86, .78, .56), v=14, grp='cat')
+    s = math.atan2(1.2, d / 2 + .6); L = math.hypot(1.2, d / 2 + .6)
+    for cx_, ww in ((-2.6, 3.2), (1.4, 2.4)):     # mảng sém mái sau (dày hơn mái để lộ ra ngoài)
+        box((ww, L * .75, .36), (cx_, y + (d / 2 + .6) / 2 + .15, h + .55), CHAR, rot=(-s, 0, 0), grp='mai_sem')
+    box((2.2, L * .6, .36), (-1.0, y - (d / 2 + .6) / 2 + .3, h + .72), CHAR2, rot=(s, 0, 0), grp='mai_sem')
+    # cháy rụi
+    for px in (x - w / 2, x - w / 6, x + w / 6, x + w / 2):
+        for py in (y - d / 2, y + d / 2):
+            hh = h * (.55 + .4 * ((px * 7 + py * 3) % 1))
+            cyl(.14, hh, (px, py, hh / 2), CHAR, v=10, grp='chay_xong')
+    box((w + .6, d + .4, .08), (x, y, .05), TRO, grp='chay_xong')
+    rnd = random.Random(33)
+    for k in range(7):     # xà cháy đổ
+        a = rnd.uniform(-.6, .6)
+        box((rnd.uniform(2.2, 4.0), .14, .14), (x + rnd.uniform(-3.5, 3.5), y + rnd.uniform(-1.6, 1.8), .14 + .05 * k), CHAR, rot=(rnd.uniform(-.15, .15), rnd.uniform(-.1, .1), a), grp='chay_xong')
+    for k in range(14):     # đống tranh cháy thành tro + mảnh vách
+        ball(rnd.uniform(.25, .5), (x + rnd.uniform(-4, 4), y + rnd.uniform(-2, 2.2), .05), CHAR2 if k % 2 else TRO, scale=(1.4, 1, .35), grp='chay_xong', smooth=False)
+    box((w * .45, .12, .5), (x - 1.5, y + d / 2, .25), CHAR, rot=(.0, .0, .03), grp='chay_xong')       # chân vách sau còn sót
+    box((1.38, 1.18, 1.06), (x - 3.0, y + 1.4, .53), CHAR2, grp='chay_xong')                              # lò rèn sém (phủ cả than đỏ)
+    cyl(.24, 2.0, (x - 3.0, y + 1.75, 1.0), CHAR, v=12, grp='chay_xong')
+    # kho trong lán
+    kx, ky = 2.9, 3.1
+    for k, (dx, dy) in enumerate(((-.5, 0), (.15, .35), (.75, -.05))):
+        _kien(kx + dx, ky + dy, .02, 'kho_vai', n=3)
+        ball(.4, (kx + dx, ky + dy, .25), CHAR, scale=(1.3, 1, .45), grp='kho_chay', smooth=False)
+    for k in range(3):
+        cyl(.27, .35, (kx - .4 + k * .6, ky - .75, .18), (.70, .58, .34), v=14, grp='kho_vai')
+        cone(.26, .05, .18, (kx - .4 + k * .6, ky - .75, .44), (.86, .72, .36), v=14, grp='kho_vai')
+        cyl(.25, .2, (kx - .4 + k * .6, ky - .75, .1), CHAR, v=14, grp='kho_chay')
+    # can dầu bỏ lại ở bụi tre
+    box((.26, .26, .36), (-7.3, 2.9, .18), CAN, rot=(0, 0, .4), grp='can_dau')
+    box((.26, .36, .26), (-6.8, 3.4, .13), CAN, rot=(0, 0, -.7), grp='can_dau')
+    cyl(.035, .06, (-7.3, 2.9, .39), SAT, v=8, grp='can_dau')
+    # sắt còn lại trên tro
+    sx, sy = .6, 2.6
+    torus_(.32, .05, (sx, sy, .1), SAT2, rot=(0, 0, 0), grp='sat_tro')
+    for k in range(10): box((.08, .1, .06), (sx + .37 * math.cos(k * .628), sy + .37 * math.sin(k * .628), .1), SAT2, rot=(0, 0, k * .628), grp='sat_tro')
+    torus_(.22, .03, (sx + .9, sy + .2, .06), (.36, .30, .26), grp='sat_tro')
+    box((.32, .22, .03), (sx - .7, sy + .1, .05), SAT, rot=(0, 0, .5), grp='sat_tro')
+    box((.08, .55, .05), (sx - .35, sy - .35, .06), GO2, rot=(0, 0, -.6), grp='sat_tro'); box((.22, .12, .1), (sx - .55, sy - .55, .08), SAT, rot=(0, 0, -.6), grp='sat_tro')
+    box((.5, 5.4, .05), (-6.4, 3.4, .025), DAT2, grp='ranh_lua')

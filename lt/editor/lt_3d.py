@@ -122,6 +122,48 @@ def chars(M, sh, ts, dk, spc, cam, W, H):
     return glow, ''.join(i[1] for i in items), ''.join(i[2] for i in items)
 
 
+def fire_svg(cam, b3, ts, W, H):
+    """28/12 (tập 33): lửa + khói 2D đặt theo toạ độ 3D (Workbench không phát sáng).
+    b3.lua=[[x, y, z, rong, cao], ...] (chân ngọn lửa, mét), b3.khoi_den=[[x, y, z, co], ...] (khói xám bốc lên), b3.lua_nho 1 = lửa tàn."""
+    o = []
+    for i, d in enumerate(b3.get('khoi_den') or []):
+        co = d[3] if len(d) > 3 else 1.0
+        for k in range(6):
+            q = ((ts * .22 + k / 6 + i * .37) % 1)
+            pt = (d[0] + .5 * math.sin(k * 2.1 + i) + q * .9 * co, d[1], d[2] + q * 3.2 * co)
+            g = cam3d.project(cam, pt, W, H); g2 = cam3d.project(cam, (pt[0] + (.4 + q * 1.1) * co, pt[1], pt[2]), W, H)
+            if not g or not g2: continue
+            r = abs(g2[0] - g[0]); op = (.5 if b3.get('dem') else .3) * (1 - q) * min(1, q * 6)
+            o.append(f'<circle cx="{_f(g[0])}" cy="{_f(g[1])}" r="{_f(r)}" fill="#3a3634" opacity="{op:.2f}"/>')
+    lua = b3.get('lua') or []
+    if lua:
+        nho = b3.get('lua_nho')
+        o.append('<defs><radialGradient id="lg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".45" stop-color="#ff7a20" stop-opacity=".35"/>'
+                 '<stop offset="1" stop-color="#ff4000" stop-opacity="0"/></radialGradient>'
+                 '<linearGradient id="lf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff2a0"/><stop offset=".35" stop-color="#ffb020"/>'
+                 '<stop offset=".75" stop-color="#ff5a10"/><stop offset="1" stop-color="#d02008" stop-opacity=".6"/></linearGradient></defs>')
+        for i, d in enumerate(lua):
+            x, y, z, rong, cao = d[:5]
+            if nho: cao *= .35
+            g = cam3d.project(cam, (x, y, z), W, H); g2 = cam3d.project(cam, (x + rong / 2, y, z), W, H); g3 = cam3d.project(cam, (x, y, z + cao), W, H)
+            if not g or not g2 or not g3: continue
+            hw = abs(g2[0] - g[0]); hh = abs(g[1] - g3[1])
+            o.append(f'<ellipse cx="{_f(g[0])}" cy="{_f(g[1] - hh * .3)}" rx="{_f(hw * 2.6)}" ry="{_f(hh * 1.5)}" fill="url(#lg)"/>')
+            n = 7
+            for k in range(n):
+                fx = g[0] - hw + 2 * hw * (k + .5) / n
+                fl = .65 + .35 * abs(math.sin(ts * (6.3 + k * .9) + k * 1.7 + i))
+                th = hh * fl * (1 - .55 * abs((k + .5) / n - .5) * 2)
+                bw = hw * 2 / n * 1.5; sw = math.sin(ts * 4.1 + k * 2.3) * bw * .6
+                o.append(f'<path d="M{_f(fx - bw)} {_f(g[1])} Q{_f(fx - bw * .6 + sw * .3)} {_f(g[1] - th * .55)} {_f(fx + sw)} {_f(g[1] - th)} '
+                         f'Q{_f(fx + bw * .6 + sw * .3)} {_f(g[1] - th * .55)} {_f(fx + bw)} {_f(g[1])} Z" fill="url(#lf)" opacity=".92"/>')
+            for k in range(5):   # tàn lửa bay
+                q = (ts * .6 + k / 5 + i * .21) % 1
+                ex = g[0] + math.sin(k * 3.7 + ts) * hw * 1.2; ey = g[1] - hh * (.6 + q * 1.4)
+                o.append(f'<circle cx="{_f(ex)}" cy="{_f(ey)}" r="{_f(max(2.0, hw * .03))}" fill="#ffd060" opacity="{1 - q:.2f}"/>')
+    return ''.join(o)
+
+
 def sub_svg(M, txt, W, H):
     txt = esc(txt); land = W > H; fs = 46 if not land else 50
     mw = W * (.87 if not land else .7)
@@ -150,7 +192,15 @@ def frame(fi, M):
     else:
         cam = cam3d.cam_of(sp, tl, cam3d.tq(tt))
         glow, body, tags = chars(M, sh, ts, dk, sp.get('cast', {}), cam, W, H)
-        if (sh.get('b3') or {}).get('dem'):   # 22/12: cảnh đêm – phủ xanh tối lên nền lẫn chibi, quầng đèn vẽ sau để vẫn sáng
+        b3f = sh.get('b3') or {}
+        fire = fire_svg(cam, b3f, ts, W, H) if (b3f.get('lua') or b3f.get('khoi_den')) else ''
+        if fire and b3f.get('dem'):   # 28/12 (tập 33): đêm cháy – phủ đêm lên nền, rồi lửa sáng, rồi nhân vật (được lửa rọi) đứng trước lửa
+            o.append(f'<rect width="{W}" height="{H}" fill="#0a1030" opacity="{b3f.get("dem_op", .38)}"/>')
+            if b3f.get('am'): o.append(f'<rect width="{W}" height="{H}" fill="#ff7a30" opacity="{b3f["am"]}"/>')
+            o.append(fire); o.append(glow); o.append(body)
+        elif fire:
+            o.append(fire); o.append(glow); o.append(body)
+        elif (sh.get('b3') or {}).get('dem'):   # 22/12: cảnh đêm – phủ xanh tối lên nền lẫn chibi, quầng đèn vẽ sau để vẫn sáng
             b3_ = sh.get('b3') or {}
             o.append(body); o.append(f'<rect width="{W}" height="{H}" fill="#0a1030" opacity="{b3_.get("dem_op", .38)}"/>')
             if b3_.get('am'): o.append(f'<rect width="{W}" height="{H}" fill="#ffa040" opacity="{b3_["am"] if b3_["am"] is not True and b3_["am"] != 1 else .12}"/>')   # 22/12: lán sáng đèn – phủ ấm
