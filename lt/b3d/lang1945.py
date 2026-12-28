@@ -296,6 +296,7 @@ def build_extra(name, B):
         if B.get('det'): det_vai(B)
         if B.get('van'): van_chuyen(B)
         if B.get('chay'): chay_lan(B)
+        if B.get('dung'): dung_lai(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -522,14 +523,16 @@ def animate_tre(tt, b3):
         animate_van(tt, b3)
     if GROUPS.get('chay_xong'):
         for g in CHAY_G: show[g] = bool(b3.get(g))
-    show['lan_mai'] = not b3.get('chay_xong')
+    if GROUPS.get('lan_cot'):
+        for g in DUNG_G: show[g] = bool(b3.get(g))
+    show['lan_mai'] = not (b3.get('chay_xong') or b3.get('lan_cot'))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
     show['chai_treo_tat'] = show['chai_treo'] and not (on and b3.get('den_o') != 'ban')
     show['chai_treo_sang'] = show['chai_treo'] and on and b3.get('den_o') != 'ban'
     for g, v in show.items():
         for o in GROUPS.get(g, []): o.hide_render = not v
-    if b3.get('chay_xong'):
+    if b3.get('chay_xong') or b3.get('lan_cot'):
         for g in ('den_tat', 'den_sang'):
             for o in GROUPS.get(g, []): o.hide_render = True
     if show['chai_treo']:
@@ -1602,3 +1605,63 @@ def chay_lan(B):
     box((.32, .22, .03), (sx - .7, sy + .1, .05), SAT, rot=(0, 0, .5), grp='sat_tro')
     box((.08, .55, .05), (sx - .35, sy - .35, .06), GO2, rot=(0, 0, -.6), grp='sat_tro'); box((.22, .12, .1), (sx - .55, sy - .55, .08), SAT, rot=(0, 0, -.6), grp='sat_tro')
     box((.5, 5.4, .05), (-6.4, 3.4, .025), DAT2, grp='ranh_lua')
+
+
+# ---------- 29/12 (tập 34 «Người dân đứng về phía ai?»): dựng lại lán xưởng ----------
+DUNG_G = ('lan_cot', 'lan_keo', 'keo_doi', 'keo_gay', 'lan_lop', 'vach_dat', 'tre_moi', 'tranh_bo', 'ho_bun', 'don_tro', 'lo_sem')
+BUN_S = (.36, .29, .22); BUN_S2 = (.46, .37, .27); TRE_MOI = (.60, .70, .32)
+
+
+def dung_lai(B):
+    """B.dung=1 (set 'xuong', dùng cùng chay=1): lán xưởng dựng lại trên nền cũ xuong_ren(-.5, 4.2) (x -5..4, y 1.7..6.7).
+    Khóa b3: lan_cot 1 (8 cột tre mới xanh – ẩn mái cũ, như chay_xong), lan_keo 1 (vì kèo: xà ngang đầu cột, kèo tre, nóc, đòn tay),
+    keo_doi 1 (kèo đôi – thêm kèo xen giữa sau khi sửa), keo_gay 1 (1 kèo tre oằn gãy ở x≈1 + tảng tranh trát bùn rơi (1.0, 2.6)),
+    lan_lop 1 (mái trước lợp nửa trái + mái sau, tranh trát bùn màu nâu xám), vach_dat 1 (vách sau trát đất sét rơm),
+    tre_moi 1 (đống tre mới bên phải (7.6, .6)), tranh_bo 1 (6 bó tranh dựng ở (-8.6, 1.7)), ho_bun 1 (hố bùn đất sét trộn rơm (-8.6, .1)),
+    don_tro 1 (đống tro, than vun góc trái sau (-6.0, 5.6)), lo_sem 1 (lò rèn sém đen như chay_xong).
+    Chỗ đứng y -.8..1.2; trong lán (sau cột y 1.7) chibi vẽ đè lên cột – tránh đứng ngay sau cột."""
+    x, y, w, d, h = -.5, 4.2, 9.0, 5.0, 2.6
+    xs = (x - w / 2, x - w / 6, x + w / 6, x + w / 2)
+    y0, y1 = y - d / 2, y + d / 2
+    for px in xs:
+        for py in (y0, y1):
+            cyl(.13, h, (px, py, h / 2), TRE_MOI, v=10, grp='lan_cot')
+            box((.3, .3, .04), (px, py, .02), (.30, .26, .22), grp='lan_cot')
+    box((w + .3, d + .2, .07), (x, y, .04), (.58, .48, .34), grp='lan_cot')           # nền mới đầm
+    ye0, ye1, zr = y - d / 2 - .6, y + d / 2 + .6, h + 1.2
+    for py in (y0, y1): line((xs[0] - .3, py, h), (xs[3] + .3, py, h), .07, TRE, grp='lan_keo')     # xà ngang đầu cột
+    line((xs[0] - .6, y, zr), (xs[3] + .6, y, zr), .08, TRE, grp='lan_keo')                         # nóc
+    for px in xs:
+        line((px, ye0, h - .25), (px, y, zr), .06, TRE, grp='lan_keo'); line((px, ye1, h - .25), (px, y, zr), .06, TRE, grp='lan_keo')
+    for q in (.25, .55, .85):                                                                       # đòn tay
+        for (ya, yb) in ((ye0, y), (ye1, y)):
+            yy = ya + (yb - ya) * q; zz = h - .25 + (zr - h + .25) * q + .07
+            line((xs[0] - .5, yy, zz), (xs[3] + .5, yy, zz), .035, TRE_VANG, grp='lan_keo')
+    for k in range(3):
+        px = (xs[k] + xs[k + 1]) / 2
+        line((px, ye0, h - .25), (px, y, zr), .05, TRE_MOI, grp='keo_doi'); line((px, ye1, h - .25), (px, y, zr), .05, TRE_MOI, grp='keo_doi')
+    # kèo oằn gãy giữa (x≈1.0) + tảng tranh trát bùn rơi
+    gx = xs[2] - .05; mid = (gx, (ye0 + y) / 2 + .2, (h - .25 + zr) / 2 - .55)
+    line((gx, ye0, h - .25), mid, .065, GO2, grp='keo_gay'); line(mid, (gx, y, zr), .065, GO2, grp='keo_gay')
+    box((1.4, 1.0, .22), (1.0, 2.6, .12), BUN_S, rot=(.1, .05, .3), grp='keo_gay')
+    box((1.0, .8, .18), (1.5, 2.2, .3), BUN_S2, rot=(-.2, .1, -.2), grp='keo_gay')
+    # lợp mái: tranh trát bùn
+    s = math.atan2(1.2, d / 2 + .6); L = math.hypot(1.2, d / 2 + .6)
+    box((w / 2 + .6, L + .2, .26), (x - w / 4 - .3, y - (d / 2 + .6) / 2, h + .62), BUN_S2, rot=(s, 0, 0), bevel=.05, grp='lan_lop')
+    box((w + 1.2, L + .2, .26), (x, y + (d / 2 + .6) / 2, h + .62), BUN_S2, rot=(-s, 0, 0), bevel=.05, grp='lan_lop')
+    box((w, .18, h), (x, y1 + .05, h / 2), (.62, .50, .36), grp='vach_dat')
+    for k in range(12):
+        box((.5, .02, .04), (x - 4 + k * .72, y1 - .05, .4 + (k * .37) % 1.8), (.80, .68, .40), rot=(0, (k % 3 - 1) * .4, 0), grp='vach_dat')
+    _dong_tre(7.6, .6, 4.4, 'tre_moi', 341, rows=(7, 6, 4), r=.06)
+    for k in range(6):
+        bx, by = -9.6 + k * .4, 1.7 + (k % 2) * .25
+        cone(.22, .12, 1.1, (bx, by, .55), TRANH if k % 2 else TRANH2, v=10, grp='tranh_bo')
+        box((.46, .05, .05), (bx, by, .6), (.62, .50, .28), grp='tranh_bo')
+    box((2.2, 1.5, .06), (-8.6, .1, .02), BUN_S, grp='ho_bun')
+    for sy in (-.8, .8): box((2.4, .2, .2), (-8.6, .1 + sy, .1), DAT2, grp='ho_bun')
+    for sx in (-1.2, 1.2): box((.2, 1.5, .2), (-8.6 + sx, .1, .1), DAT2, grp='ho_bun')
+    for k in range(9): box((.4, .03, .02), (-9.3 + (k % 3) * .6, -.3 + (k // 3) * .4, .07), RAM, rot=(0, 0, k * .7), grp='ho_bun')
+    rnd = random.Random(34)
+    for k in range(6):
+        ball(rnd.uniform(.35, .6), (-6.0 + rnd.uniform(-.8, .8), 5.6 + rnd.uniform(-.5, .5), .05), CHAR2 if k % 2 else TRO, scale=(1.4, 1, .5), grp='don_tro', smooth=False)
+    box((1.38, 1.18, 1.06), (x - 3.0, y + 1.4, .53), CHAR2, grp='lo_sem')
