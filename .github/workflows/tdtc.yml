@@ -40,6 +40,7 @@ jobs:
           pip install -q pillow numpy
           mkdir -p tdtc/editor/fonts
           [ -f tdtc/editor/fonts/Montserrat.ttf ] || curl -sfL --retry 3 -o tdtc/editor/fonts/Montserrat.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+          for w in Black ExtraBold Bold SemiBold Medium; do [ -f tdtc/editor/fonts/BeVietnamPro-$w.ttf ] || curl -sfL --retry 3 -o tdtc/editor/fonts/BeVietnamPro-$w.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-$w.ttf"; done
       - name: Lay spec (khong in ra log)
         run: jq -r '.inputs.spec_json' "$GITHUB_EVENT_PATH" > spec.json
       - name: Dung video
