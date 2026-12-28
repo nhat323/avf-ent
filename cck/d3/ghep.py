@@ -946,6 +946,93 @@ def ins_ket_sat(ctx, t, o):
 
 ve.INSERTS.update({'ket_sat': ins_ket_sat})
 
+# ------------------------------------------------------------------ 29/12 (2): insert cho vụ ketsathm phần 2
+def _bag(ctx):
+    ve.rr(ctx, -340, -400, 680, 800, 24); ve.fs(ctx, (200, 206, 210), ve.OUT, 5, a=0.28)
+    ve.box(ctx, -340, -400, 680, 58, (170, 40, 36), ve.OUT, 4)
+    for q in range(3):
+        ve.line(ctx, -300, -320 + q * 18, 300, -320 + q * 18, (230, 234, 236), 2, 0.3)
+
+
+def ins_dau_loc(ctx, t, o):
+    """Một đầu lọc thuốc lá trong túi niêm phong vật chứng, thẻ số vật chứng, khoanh vàng hiện dần (không chữ)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 780)
+    s = 1.0 + 0.05 * min(1.0, t / 5.0); ctx.scale(s, s); ctx.rotate(0.04)
+    _bag(ctx)
+    ctx.save(); ctx.translate(0, 40); ctx.rotate(-0.35)
+    ve.rr(ctx, -150, -34, 190, 68, 30); ve.fs(ctx, (214, 150, 72), ve.OUT, 5)
+    for q in range(9):
+        ve.circ(ctx, -130 + q * 20, -12 + (q % 3) * 12, 4, (176, 110, 50), None)
+    ve.rr(ctx, 40, -34, 70, 68, 14); ve.fs(ctx, (236, 232, 222), ve.OUT, 5)
+    ve.poly(ctx, [(110, -34), (150, -40), (160, 0), (150, 40), (110, 34)], (70, 62, 56), ve.OUT, 4)
+    ctx.restore()
+    ve.box(ctx, 150, 220, 140, 110, (236, 220, 120), ve.OUT, 4)
+    ve.line(ctx, 175, 255, 265, 255, (90, 80, 40), 6); ve.line(ctx, 175, 290, 240, 290, (90, 80, 40), 6)
+    k = min(1.0, t / 1.2)
+    ctx.save(); ctx.translate(-10, 40); ctx.scale(1.0, 0.62); ctx.arc(0, 0, 230, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_xa_beng(ctx, t, o):
+    """Thanh xà beng sắt nằm chéo trong túi vật chứng dài, hai que tăm bông lấy mẫu + ống nghiệm cạnh bên; popts swab (mặc định True)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 780)
+    s = 1.0 + 0.04 * min(1.0, t / 5.0); ctx.scale(s, s)
+    _bag(ctx)
+    ctx.save(); ctx.rotate(-0.62)
+    ve.rr(ctx, -360, -16, 640, 32, 14); ve.fs(ctx, (70, 74, 78), ve.OUT, 5)
+    ve.line(ctx, -340, -6, 260, -6, (130, 136, 140), 4, 0.6)
+    ve.poly(ctx, [(280, -16), (330, -50), (372, -30), (330, 0), (300, 16)], (66, 70, 74), ve.OUT, 5)
+    ve.poly(ctx, [(-360, -16), (-404, -6), (-404, 6), (-360, 16)], (66, 70, 74), ve.OUT, 4)
+    ctx.restore()
+    if o.get('swab', True):
+        for q, (x, y) in enumerate(((180, 190), (230, 220))):
+            ctx.save(); ctx.translate(x, y); ctx.rotate(0.3 + q * 0.12)
+            ve.line(ctx, 0, -110, 0, 90, (236, 230, 214), 7)
+            ve.rr(ctx, -12, -150, 24, 46, 12); ve.fs(ctx, (250, 250, 246), ve.OUT, 3)
+            ctx.restore()
+        ve.rr(ctx, -270, 170, 70, 190, 20); ve.fs(ctx, (190, 214, 230), ve.OUT, 4, a=0.6)
+        ve.box(ctx, -270, 170, 70, 40, (60, 120, 170), ve.OUT, 3)
+    k = min(1.0, t / 1.2)
+    ctx.save(); ctx.translate(150, -120); ctx.scale(1.0, 0.8); ctx.arc(0, 0, 120, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_moc_tg(ctx, t, o):
+    """Dòng thời gian dọc trên giấy hồ sơ: n mốc (popts n, mặc định 5), mốc k (popts k) đỏ phát sáng, các mốc trước đã đi qua (vàng). Không chữ."""
+    ve.ins_backdrop(ctx, 'desk')
+    n = int(o.get('n', 5)); k = int(o.get('k', 0))
+    ctx.save(); ctx.translate(540, 780); ctx.rotate(-0.02)
+    ve.box(ctx, -300, -420, 600, 840, (236, 232, 218), ve.OUT, 5)
+    y0, y1 = -330, 330
+    ve.line(ctx, -120, y0, -120, y1, (120, 116, 108), 8)
+    for i in range(n):
+        y = y0 + (y1 - y0) * i / max(1, n - 1)
+        if i < k:
+            col = (210, 170, 60)
+        elif i == k:
+            col = (200, 40, 34)
+        else:
+            col = (190, 186, 176)
+        if i == k:
+            g = 0.5 + 0.5 * math.sin(t * 4)
+            ve.circ(ctx, -120, y, 46 + 8 * g, (240, 120, 100), None)
+        ve.circ(ctx, -120, y, 32, col, ve.OUT, 5)
+        for q in range(2):
+            ve.line(ctx, -50, y - 14 + q * 30, 220 - q * 70, y - 14 + q * 30, (150, 146, 136) if i != k else (110, 60, 50), 7)
+    if k > 0:
+        kk = min(1.0, t / 1.0)
+        yk = y0 + (y1 - y0) * (k - 1 + kk) / max(1, n - 1)
+        ve.line(ctx, -120, y0, -120, yk, (200, 40, 34), 8)
+    ctx.restore()
+
+
+ve.INSERTS.update({'dau_loc': ins_dau_loc, 'xa_beng': ins_xa_beng, 'moc_tg': ins_moc_tg})
+
+
 # ------------------------------------------------------------------ 29/12: nhịp đọc kiểu An Phá Án (spec pace='apa')
 APA = dict(comma=float(os.environ.get('APA_COMMA', 0.2)), end=float(os.environ.get('APA_END', 0.33)),
            turn=float(os.environ.get('APA_TURN', 0.9)), open=float(os.environ.get('APA_OPEN', 1.05)), mark=float(os.environ.get('APA_MARK', 0.68)))
@@ -958,6 +1045,7 @@ def apa_timeline(spec, scenes, dry):
         return cck.timeline(spec, scenes, dry)
     SR = cck.SR
     tempo = float(spec.get('tempo', 0.9))
+    APA.update(spec.get('apa') or {})
     full = ' '.join(sc['text'] for sc in scenes)
     letters = cck.norm_letters(full)
     sent_pos, acc = [], 0
@@ -988,6 +1076,7 @@ def apa_timeline(spec, scenes, dry):
         s1 = min(total_letters, s0 + len(nt))
         sp.append((s0, s1)); pos = s1
     chunks, spans, t = [], [], 0.6
+    APA_TURNS.clear()
     for i, ((txt, a, p0), (s0, s1)) in enumerate(zip(raw, sp)):
         d = len(a) / SR
         tx = txt.strip()
@@ -1008,6 +1097,8 @@ def apa_timeline(spec, scenes, dry):
         chunks.append((txt, a, p, d))
         spans.append((s0, s1, t, t + d))
         t += d + p
+        if p0 >= 0.75 and end_shot is None:
+            APA_TURNS.append(t)
     if spans:
         last = list(spans[-1]); last[1] = max(last[1], total_letters); spans[-1] = tuple(last)
     voice_end = t
@@ -1030,6 +1121,81 @@ def apa_timeline(spec, scenes, dry):
 
 
 APA_MUSIC = float(os.environ.get("APA_MUSIC", 0.45))  # 29/12: nhạc nằm dưới giọng ~10 dB (máy 2D để 0,16 ≈ -20 dB)
+APA_TURNS = []      # mốc (giây) bắt đầu câu sau một [nghỉ] dài của W87 = cú lật -> hit/riser nhẹ
+SPEC_G = {}         # spec đang dựng (main gán) – để đọc music_segs
+MUSIC_DB = float(os.environ.get('MUSIC_DB', -10.0))   # 29/12 (2): nhạc dưới giọng ~10 dB khi có giọng
+MUSIC_LIFT_DB = float(os.environ.get('MUSIC_LIFT_DB', 4.0))  # nhích lên trong khoảng nghỉ dài (≥ 0,6 s)
+XFADE = float(os.environ.get('MUSIC_XFADE', 2.5))
+
+
+def _rms(x):
+    x = x[np.abs(x) > 1e-4]
+    return float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+
+
+def _smooth(x, sec):
+    k = max(1, int(sec * cck.SR))
+    c = np.cumsum(np.concatenate([[0.0], x.astype(np.float64)]))
+    y = (c[k:] - c[:-k]) / k
+    pad = len(x) - len(y)
+    return np.concatenate([np.full(pad // 2, y[0]), y, np.full(pad - pad // 2, y[-1])]).astype(np.float32)
+
+
+def music_bed(N, voice_rms, end_at):
+    """29/12 (2): đổi bản theo đoạn tình tiết (spec.music_segs = [{t0, url, name, off}]), crossfade XFADE s, mỗi bản tự chuẩn mức."""
+    segs = sorted(SPEC_G.get('music_segs') or [], key=lambda d: d['t0'])
+    bed = np.zeros(N, np.float32)
+    if not segs:
+        return bed, []
+    used = []
+    for i, sg in enumerate(segs):
+        t0 = max(0.0, sg['t0'] - (XFADE / 2 if i else 0))
+        t1 = (segs[i + 1]['t0'] + XFADE / 2) if i + 1 < len(segs) else end_at + 0.4
+        try:
+            m = cck.decode(cck.fetch(sg['url'], os.path.join(cck.WORK, 'm_' + sg['name'] + '.mp3')))
+        except Exception as e:
+            print('nhac loi', sg['name'], e); continue
+        off = int(float(sg.get('off', 0)) * cck.SR)
+        L = int((t1 - t0) * cck.SR)
+        m = m[off:]
+        if len(m) < L:  # không đủ dài -> nối lại có crossfade (tránh, nhưng không để hụt)
+            print('canh bao: ban', sg['name'], 'ngan hon doan', round(len(m) / cck.SR, 1), round(L / cck.SR, 1))
+            m = np.tile(m, L // len(m) + 1)
+        m = m[:L].copy()
+        r = _rms(m)
+        if r > 0:
+            m *= (voice_rms * 10 ** (MUSIC_DB / 20)) / r
+        f = int(XFADE * cck.SR)
+        env = np.ones(L, np.float32)
+        fi = f if i else int(1.0 * cck.SR)
+        env[:fi] = np.linspace(0, 1, fi) ** 0.8
+        if i + 1 < len(segs):
+            env[-f:] = np.linspace(1, 0, f) ** 0.8
+        i0 = int(t0 * cck.SR)
+        seg = (m * env)[: N - i0]
+        bed[i0:i0 + len(seg)] += seg
+        used.append(dict(name=sg['name'], t0=round(sg['t0'], 1), t1=round(min(t1, end_at), 1)))
+    return bed, used
+
+
+def fx_turns(N):
+    """Hit trầm + riser nhẹ ở mỗi cú lật (APA_TURNS)."""
+    fx = np.zeros(N, np.float32)
+    rs = np.random.RandomState(7)
+    for t in APA_TURNS:
+        # riser 0,9 s kết thúc đúng lúc câu lật bắt đầu
+        L = int(0.9 * cck.SR); i1 = int(t * cck.SR); i0 = i1 - L
+        if i0 > 0 and i1 < N:
+            n = rs.randn(L).astype(np.float32)
+            n = np.convolve(n, np.ones(6) / 6, mode='same')
+            tt = np.linspace(0, 1, L)
+            fx[i0:i1] += 0.05 * n * tt ** 2.2
+        # hit trầm
+        L2 = int(1.4 * cck.SR)
+        if i1 + L2 < N:
+            t2 = np.arange(L2) / cck.SR
+            fx[i1:i1 + L2] += (0.22 * np.sin(2 * np.pi * (46 + 30 * np.exp(-t2 * 9)) * t2) * np.exp(-t2 * 3.2)).astype(np.float32)
+    return fx
 
 
 def apa_build_audio(chunks, spans, total, end_at, music_path, cliff, path):
@@ -1043,42 +1209,48 @@ def apa_build_audio(chunks, spans, total, end_at, music_path, cliff, path):
         seg = a[: N - i0]
         voice[i0:i0 + len(seg)] += seg
         act[i0:i0 + len(seg)] = 1.0
-    music = np.zeros(N, np.float32)
-    if music_path:
-        try:
-            m = cck.decode(music_path)
-            if len(m):
-                reps = int(N / len(m)) + 1
-                m = np.tile(m, reps)[:N]
-                music = m * APA_MUSIC
-        except Exception as e:
-            print('nhac loi', e)
-    kl = int(0.3 * cck.SR)
-    sm = np.convolve(act, np.ones(kl, np.float32) / kl, mode='same')
-    duck = 1.0 - 0.55 * np.clip(sm, 0, 1)
-    tt = np.arange(N) / cck.SR
-    fade_in = np.clip(tt / 1.0, 0, 1)
-    music = music * duck * fade_in
-    # cắt đen: nhạc tắt ở end_at
+    vr = _rms(voice[act > 0])
+    used = []
+    if SPEC_G.get('music_segs'):
+        music, used = music_bed(N, vr, end_at)
+        # ducking: có giọng -> mức gốc (-10 dB); nghỉ ≥ 0,6 s -> nhích +4 dB (lên/xuống mượt)
+        quiet = (_smooth(act, 0.6) < 0.02).astype(np.float32)
+        lift = _smooth(quiet, 0.35)
+        gain = 10 ** ((MUSIC_LIFT_DB * lift) / 20)
+        music = music * gain
+    else:
+        music = np.zeros(N, np.float32)
+        if music_path:
+            try:
+                m = cck.decode(music_path)
+                if len(m):
+                    music = np.tile(m, int(N / len(m)) + 1)[:N] * APA_MUSIC
+            except Exception as e:
+                print('nhac loi', e)
+        sm = np.convolve(act, np.ones(int(0.3 * cck.SR), np.float32) / int(0.3 * cck.SR), mode='same')
+        music = music * (1.0 - 0.55 * np.clip(sm, 0, 1)) * np.clip(np.arange(N) / cck.SR / 1.0, 0, 1)
     music[int(end_at * cck.SR):] *= np.exp(-np.arange(N - int(end_at * cck.SR)) / (0.25 * cck.SR)).astype(np.float32)
-    fx = np.zeros(N, np.float32)
+    fx = fx_turns(N) * max(vr, 1e-3) / 0.1
     if cliff:
-        fx = cck.synth_cliff(N, end_at)
-    # impact khi cắt đen
+        fx += cck.synth_cliff(N, end_at) * max(vr, 1e-3) / 0.1 * 0.6
     i0 = int(end_at * cck.SR)
     L = min(int(1.6 * cck.SR), N - i0)
     if L > 0:
         t2 = np.arange(L) / cck.SR
-        fx[i0:i0 + L] += (0.8 * np.sin(2 * np.pi * (40 + 40 * np.exp(-t2 * 8)) * t2) * np.exp(-t2 * 2.5)).astype(np.float32)
-    mix = voice + music + fx * 0.6
+        fx[i0:i0 + L] += (0.8 * np.sin(2 * np.pi * (40 + 40 * np.exp(-t2 * 8)) * t2) * np.exp(-t2 * 2.5)).astype(np.float32) * max(vr, 1e-3) / 0.1 * 0.6
+    mix = voice + music + fx
     mix = mix[: int(total * cck.SR)]
     pk = float(np.max(np.abs(mix))) or 1.0
     mix = mix / pk * 0.9
     pcm = (np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype('<i2').tobytes()
     with __import__("wave").open(path, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(cck.SR); w.writeframes(pcm)
-
-
+    vo = voice[: int(total * cck.SR)] / pk * 0.9
+    with __import__("wave").open(path.replace('.wav', '_voice.wav'), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(cck.SR); w.writeframes((np.clip(vo, -1, 1) * 32767).astype('<i2').tobytes())
+    if used:
+        json.dump(used, open(path.replace('.wav', '_nhac.json'), 'w'), ensure_ascii=False)
+        print('nhac theo doan:', ' | '.join(f"{u['name']} {u['t0']}-{u['t1']}s" for u in used), flush=True)
 
 
 def main():
@@ -1086,6 +1258,7 @@ def main():
     OUT = cck.OUT; WORK = cck.WORK
     os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
     spec = cck.load_spec()
+    SPEC_G.clear(); SPEC_G.update(spec)
     scenes = cck.expand(spec)
     tl_fn = apa_timeline if spec.get('pace') == 'apa' else cck.timeline
     chunks, spans, voice_end, t_at = tl_fn(spec, scenes, dry)
@@ -1110,7 +1283,7 @@ def main():
             rows.append(dict(i=i, t0=sc['t0'], t1=sc['t1'], c0=c0, c1=c1, ci=ci, type=sc.get('type', 'stage'), bg=sc.get('bg'),
                              opts=sc.get('opts') or {}, cam=sc.get('cam', 'wide')))
         sent_ks = sorted({int(sample_t(sc) * FPS3D) + d for sc in scenes if sc.get('type', 'stage') == 'stage' for d in (0, 1)})
-        json.dump(dict(fps3d=FPS3D, end_at=end_at, total=total, scenes=rows, sent_ks=sent_ks), open(os.environ['TL_OUT'], 'w'), ensure_ascii=False)
+        json.dump(dict(fps3d=FPS3D, end_at=end_at, total=total, scenes=rows, sent_ks=sent_ks, turns=list(APA_TURNS), shot_t0={str(sc['shot']): scenes[[x['shot'] for x in scenes].index(sc['shot'])]['t0'] for sc in scenes}), open(os.environ['TL_OUT'], 'w'), ensure_ascii=False)
         print('tl ->', os.environ['TL_OUT'], len(sent_ks), 'khung soat')
         return
     if os.environ.get('SENT_FRAMES') == '1':
