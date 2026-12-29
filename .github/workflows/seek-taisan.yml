@@ -1,0 +1,40 @@
+name: seek-taisan
+# Tải kho mô hình 3D miễn phí bản quyền CC0 của Kenney (kenney.nl) cho máy dựng Bin Đến Rồi.
+# Kết quả: release ent-seek-taisan chứa <goi>.zip (chỉ giữ file GLB + giấy phép).
+on:
+  workflow_dispatch:
+    inputs:
+      goi:
+        description: "danh sach goi cach nhau dau cach"
+        required: true
+        default: "blocky-characters city-kit-suburban city-kit-commercial furniture-kit nature-kit food-kit survival-kit pirate-kit"
+permissions:
+  contents: write
+jobs:
+  tai:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tai goi
+        run: |
+          mkdir -p out
+          for g in ${{ github.event.inputs.goi }}; do
+            url=$(curl -sL -A "Mozilla/5.0" "https://kenney.nl/assets/$g" | grep -oE 'https://kenney\.nl/media/pages/assets/[^"]+\.zip' | head -1)
+            echo "$g -> $url"
+            [ -z "$url" ] && continue
+            curl -sL -A "Mozilla/5.0" -o "raw_$g.zip" "$url" || continue
+            mkdir -p "x_$g" && unzip -q -o "raw_$g.zip" -d "x_$g" || continue
+            mkdir -p "pk/$g"
+            find "x_$g" -iname "*.glb" -exec cp {} "pk/$g/" \;
+            find "x_$g" -iname "*.png" -path "*extures*" -exec cp {} "pk/$g/" \; 2>/dev/null || true
+            find "x_$g" -iname "License*" -exec cp {} "pk/$g/" \; 2>/dev/null || true
+            (cd pk && zip -qr "../out/$g.zip" "$g")
+            echo "$g: $(ls pk/$g | wc -l) file" >> out/danh_sach.txt
+            ls pk/$g | head -200 >> out/danh_sach.txt
+          done
+          cat out/danh_sach.txt | head -60
+      - name: Dua len release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ent-seek-taisan --yes --cleanup-tag 2>/dev/null || true
+          gh release create ent-seek-taisan out/* --title ent-seek-taisan --notes "Kenney CC0 assets"
