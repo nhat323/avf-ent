@@ -159,6 +159,7 @@ function drawSub(t) {
   ui.font = '800 84px BVP'; const tw0 = ui.measureText(g.w.join(' ')).width; const size = tw0 > 1700 ? 70 : 84; ui.font = `800 ${size}px BVP`; const sp = ui.measureText(' ').width;
   const lines = [[]]; let lw = 0; const totw = g.w.reduce((a, x) => a + ui.measureText(x).width + sp, 0); const lim = totw > 900 ? Math.min(900, totw / 2 + 60) : 900;
   for (let i = 0; i < g.w.length; i++) { const ww = ui.measureText(g.w[i]).width; if (lw + ww > lim && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += ww + sp; }
+  if (lines.length > 1 && lines[lines.length - 1].length === 1 && lines[lines.length - 2].length >= 3) lines[lines.length - 1].unshift(lines[lines.length - 2].pop());
   const pk = back((t - g.t0) / .16); const y0 = 1270 - (lines.length - 1) * 50;
   lines.forEach((ln, li) => { const tw = ln.reduce((a, i) => a + ui.measureText(g.w[i]).width, 0) + sp * (ln.length - 1); let x = W / 2 - tw / 2;
     for (const i of ln) { const ww = ui.measureText(g.w[i]).width; const cur = t >= g.wt[i]; const kw = KEYW.test(g.w[i]);
