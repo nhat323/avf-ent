@@ -7,7 +7,7 @@ on:
       goi:
         description: "danh sach goi cach nhau dau cach"
         required: true
-        default: "blocky-characters city-kit-suburban city-kit-commercial furniture-kit nature-kit food-kit survival-kit pirate-kit"
+        default: "blocky-characters"
 permissions:
   contents: write
 jobs:
@@ -23,7 +23,8 @@ jobs:
             curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" -o "p_$g.html" -w "$g trang %{http_code}\n" "https://kenney.nl/assets/$g"
             url=$(grep -oE '(https://kenney\.nl)?/media/pages/assets/[^"'"'"' ]+\.zip' "p_$g.html" | head -1)
             case "$url" in /*) url="https://kenney.nl$url";; esac
-            echo "$g -> $url"; [ -z "$url" ] && grep -oiE 'href="[^"]*(zip|download)[^"]*"' "p_$g.html" | head -5
+            echo "$g -> $url"
+            if [ -z "$url" ]; then tr '\n' ' ' < "p_$g.html" | grep -oE 'id="inline-download".{0,1500}' | head -c 2500; echo; grep -oE '[^"'"'"' >]*\.zip[^"'"'"' <]*' "p_$g.html" | head; grep -oiE '(data-[a-z-]*url|action)="[^"]*"' "p_$g.html" | head; fi
             [ -z "$url" ] && continue
             curl -sL -A "Mozilla/5.0" -o "raw_$g.zip" "$url" || continue
             mkdir -p "x_$g" && unzip -q -o "raw_$g.zip" -d "x_$g" || continue
