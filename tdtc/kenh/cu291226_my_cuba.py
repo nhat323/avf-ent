@@ -100,9 +100,11 @@ S.append(dict(at=2, bg='grid', tint='red', el=[
     wd('CĂNG THẲNG LEO THANG', 2, y=0.46, size=100, hl=['LEO', 'THANG']),
 ]))
 S.append(dict(at=2, kw='giá xăng', bg='grid', tint='red', tr='cut', el=[
-    cut('c03_voi_xang.png', 2, kw='giá xăng', x=0.26, y=0.3, w=380),
-    cut('c04_xe_tai.png', 2, kw='vận chuyển', x=0.74, y=0.3, w=420),
-    cut('c08_gio_hang.png', 2, kw='thực phẩm', x=0.5, y=0.64, w=460),
+    cut('c03_voi_xang.png', 2, kw='giá xăng', x=0.26, y=0.28, w=380),
+    lab('GIÁ XĂNG', 2, 0.26, 0.43, kw='giá xăng', c='yellow', size=64),
+    cut('c04_xe_tai.png', 2, kw='vận chuyển', x=0.74, y=0.28, w=420),
+    lab('VẬN CHUYỂN', 2, 0.74, 0.43, kw='vận chuyển', c='yellow', size=64),
+    cut('c08_gio_hang.png', 2, kw='thực phẩm', x=0.5, y=0.63, w=440),
     wd('THỰC PHẨM & HÀNG THIẾT YẾU', 2, y=0.84, size=86, hl=['THIẾT', 'YẾU']),
 ]))
 # ---------- 3–4: câu hỏi
@@ -121,14 +123,15 @@ S.append(photo(5, 'p09_ban_do_the_gioi.jpg', dim=0.3, overlay='blue', overlay_a=
 ]))
 S.append(dict(at=6, bg='grid', tint='blue', el=[
     wd('CÁC QUỐC GIA KẾT NỐI QUA', 6, y=0.13, size=90, c='white'),
-    cut('c05_tau_container.png', 6, kw='thương mại', x=0.28, y=0.3, w=440),
-    wd('THƯƠNG MẠI', 6, x=0.28, y=0.42, size=70),
-    cut('c02_thung_dau.png', 6, kw='năng lượng', x=0.74, y=0.29, w=230),
-    cut('c23_ngan_hang.png', 6, kw='tài chính', x=0.28, y=0.62, w=360),
-    cut('c15_may_bay_hang.png', 6, kw='vận tải', x=0.74, y=0.62, w=420),
-    wd('THƯƠNG MẠI NĂNG LƯỢNG TÀI CHÍNH VẬN TẢI', 6, y=0.84, size=80, hl=['NĂNG', 'LƯỢNG', 'VẬN', 'TẢI'], sync=True),
+    cut('c05_tau_container.png', 6, kw='thương mại', x=0.28, y=0.32, w=440),
+    lab('THƯƠNG MẠI', 6, 0.28, 0.43, kw='thương mại', size=58),
+    cut('c02_thung_dau.png', 6, kw='năng lượng', x=0.74, y=0.3, w=220),
+    lab('NĂNG LƯỢNG', 6, 0.74, 0.43, kw='năng lượng', size=58, c='yellow'),
+    cut('c23_ngan_hang.png', 6, kw='tài chính', x=0.28, y=0.62, w=340),
+    lab('TÀI CHÍNH', 6, 0.28, 0.74, kw='tài chính', size=58),
+    cut('c15_may_bay_hang.png', 6, kw='vận tải', x=0.74, y=0.63, w=420),
+    lab('VẬN TẢI', 6, 0.74, 0.74, kw='vận tải', size=58, c='yellow'),
 ]))
-S[-1]['el'].pop(2)  # bỏ nhãn trùng
 S.append(photo(7, 'p05_tau_dau.jpg', dim=0.35, el=[
     wd('MỘT BIẾN ĐỘNG LỚN', 7, y=0.34, size=120),
     cut('c12_chuoi_xich.png', 7, kw='truyền', y=0.5, w=760),
@@ -188,11 +191,15 @@ S.append(dict(at=15, bg='grid', tint='gold', el=[
 ]))
 S.append(dict(at=16, bg='grid', tint='gold', el=[
     wd('CÁC DOANH NGHIỆP', 16, y=0.12, size=96, c='white'),
-    cut('c04_xe_tai.png', 16, kw='vận tải', x=0.27, y=0.27, w=380),
-    cut('c16_nha_may.png', 16, kw='sản xuất', x=0.73, y=0.27, w=360),
-    cut('c20_kien_hang.png', 16, kw='logistics', x=0.27, y=0.5, w=330),
-    cut('c15_may_bay_hang.png', 16, kw='hàng không', x=0.73, y=0.5, w=420),
-    wd('CHI PHÍ ĐẦU VÀO CAO HƠN', 16, kw='chi phí', y=0.76, size=110, box=['CAO', 'HƠN']),
+    cut('c04_xe_tai.png', 16, kw='vận tải', x=0.27, y=0.26, w=360),
+    lab('VẬN TẢI', 16, 0.27, 0.36, kw='vận tải', size=56),
+    cut('c16_nha_may.png', 16, kw='sản xuất', x=0.73, y=0.26, w=340),
+    lab('SẢN XUẤT', 16, 0.73, 0.36, kw='sản xuất', size=56),
+    cut('c20_kien_hang.png', 16, kw='logistics', x=0.27, y=0.5, w=300),
+    lab('LOGISTICS', 16, 0.27, 0.61, kw='logistics', size=56),
+    cut('c15_may_bay_hang.png', 16, kw='hàng không', x=0.73, y=0.51, w=400),
+    lab('HÀNG KHÔNG', 16, 0.73, 0.61, kw='hàng không', size=56),
+    wd('CHI PHÍ ĐẦU VÀO CAO HƠN', 16, kw='chi phí', y=0.78, size=110, box=['CAO', 'HƠN']),
 ]))
 S.append(photo(17, 'p03_cay_xang.jpg', punch=True, dim=0.25, overlay='gold', overlay_a=0.18, el=[
     wd('VÍ DỤ RẤT GẦN GŨI', 17, y=0.2, size=100, c='white'),
@@ -204,9 +211,12 @@ S.append(dict(at=18, bg='grid', tint='gold', el=[
     cut('c03_voi_xang.png', 18, kw='nhiên liệu', y=0.56, w=380),
     wd('GIÁ NHIÊN LIỆU CHỊU ÁP LỰC', 18, y=0.76, size=100, box=['ÁP', 'LỰC']),
 ]))
-S.append(photo(19, 'p12_do_xang.jpg', dim=0.3, el=[
-    cut('c11_xe_may.png', 19, kw='xe máy', x=0.72, y=0.62, w=420),
-    wd('Ô TÔ XE MÁY TỐN HƠN', 19, y=0.36, size=120, hl=['TỐN', 'HƠN']),
+S.append(photo(19, 'p12_do_xang.jpg', dim=0.4, el=[
+    wd('CHI NHIỀU TIỀN HƠN CHO ĐI LẠI', 19, y=0.3, size=110, hl=['NHIỀU', 'TIỀN', 'HƠN']),
+    cut('c31_o_to.png', 19, kw='ô tô', x=0.27, y=0.58, w=420),
+    lab('Ô TÔ', 19, 0.27, 0.68, kw='ô tô', size=70, c='yellow'),
+    cut('c11_xe_may.png', 19, kw='xe máy', x=0.76, y=0.57, w=330),
+    lab('XE MÁY', 19, 0.76, 0.68, kw='xe máy', size=70, c='yellow'),
 ]))
 S.append(dict(at=20, bg='grid', tint='gold', tr='cut', el=[
     cut('c04_xe_tai.png', 20, y=0.36, w=720, anim='right'),
@@ -253,11 +263,13 @@ S.append(dict(at=27, bg='grid', tint='green', el=[
     wd('TỶ GIÁ & ĐỒNG USD', 27, y=0.56, size=150, box=['USD']),
 ]))
 S.append(dict(at=28, bg='grid', tint='green', el=[
-    wd('BẤT ỔN ĐỊA CHÍNH TRỊ', 28, y=0.2, size=100, c='red'),
-    cut('c30_khien.png', 28, kw='trú ẩn', y=0.42, w=380),
-    wd('NƠI TRÚ ẨN', 28, y=0.6, size=140, hl=['TRÚ', 'ẨN']),
-    cut('c06_xap_do_la.png', 28, kw='đồng USD', x=0.3, y=0.78, w=360),
-    cut('c07_thoi_vang.png', 28, kw='vàng', x=0.72, y=0.78, w=340),
+    wd('BẤT ỔN ĐỊA CHÍNH TRỊ', 28, y=0.16, size=100, c='red'),
+    cut('c30_khien.png', 28, kw='trú ẩn', y=0.36, w=340),
+    wd('NƠI TRÚ ẨN', 28, y=0.54, size=140, hl=['TRÚ', 'ẨN']),
+    cut('c06_xap_do_la.png', 28, kw='đồng USD', x=0.3, y=0.7, w=340),
+    lab('ĐỒNG USD', 28, 0.3, 0.8, kw='đồng USD', size=60, c='yellow'),
+    cut('c07_thoi_vang.png', 28, kw='vàng', x=0.72, y=0.7, w=320),
+    lab('VÀNG', 28, 0.72, 0.8, kw='vàng', size=60, c='yellow'),
 ]))
 S.append(dict(at=29, bg='grid', tint='green', el=[
     wd('NẾU NHU CẦU USD TĂNG', 29, y=0.14, size=96, c='white'),
@@ -270,14 +282,16 @@ S.append(photo(30, 'p10_quay_doi_tien.jpg', dim=0.35, overlay='green', overlay_a
     big('USD/VND', 30, kw='tỷ giá', y=0.24, size=220, c='yellow'),
 ]))
 S.append(dict(at=30, kw='máy móc', bg='grid', tint='green', tr='cut', el=[
-    cut('c22_banh_rang.png', 30, kw='máy móc', x=0.27, y=0.3, w=340),
-    wd('MÁY MÓC', 30, x=0.27, y=0.44, size=70),
-    cut('c20_kien_hang.png', 30, kw='nguyên liệu', x=0.73, y=0.3, w=320),
-    cut('c21_chip.png', 30, kw='linh kiện', x=0.27, y=0.62, w=320),
-    cut('c02_thung_dau.png', 30, kw='nhiên liệu', x=0.73, y=0.62, w=220),
-    wd('VIỆT NAM NHẬP KHẨU LƯỢNG LỚN', 30, y=0.84, size=90, hl=['NHẬP', 'KHẨU']),
+    wd('VIỆT NAM NHẬP KHẨU LƯỢNG LỚN', 30, y=0.13, size=86, hl=['NHẬP', 'KHẨU']),
+    cut('c22_banh_rang.png', 30, kw='máy móc', x=0.27, y=0.3, w=320),
+    lab('MÁY MÓC', 30, 0.27, 0.42, kw='máy móc', size=58),
+    cut('c20_kien_hang.png', 30, kw='nguyên liệu', x=0.73, y=0.3, w=300),
+    lab('NGUYÊN LIỆU', 30, 0.73, 0.42, kw='nguyên liệu', size=58),
+    cut('c21_chip.png', 30, kw='linh kiện', x=0.27, y=0.6, w=300),
+    lab('LINH KIỆN', 30, 0.27, 0.72, kw='linh kiện', size=58),
+    cut('c02_thung_dau.png', 30, kw='nhiên liệu', x=0.73, y=0.6, w=200),
+    lab('NHIÊN LIỆU', 30, 0.73, 0.72, kw='nhiên liệu', size=58),
 ]))
-S[-1]['el'].pop(1)
 S.append(dict(at=31, bg='grid', tint='green', el=[
     wd('KHI USD TĂNG GIÁ SO VỚI VND', 31, y=0.16, size=96, c='white'),
     cut('c06_xap_do_la.png', 31, kw='USD', x=0.5, y=0.32, w=460),
@@ -298,15 +312,16 @@ S.append(dict(at=34, bg='grid', tint='gold', el=[
     wd('CÓ CHIẾN TRANH VÀNG CHẮC CHẮN TĂNG?', 34, size=134, strike=['CHẮC', 'CHẮN']),
 ]))
 S.append(dict(at=35, bg='grid', tint='gold', el=[
-    wd('GIÁ VÀNG CÒN PHỤ THUỘC', 35, y=0.14, size=90, c='white'),
-    cut('c23_ngan_hang.png', 35, kw='lãi suất', x=0.27, y=0.32, w=300),
-    wd('LÃI SUẤT MỸ', 35, x=0.27, y=0.44, size=64, c='yellow'),
-    cut('c06_xap_do_la.png', 35, kw='sức mạnh', x=0.73, y=0.32, w=320),
-    cut('c24_hoa_don.png', 35, kw='trái phiếu', x=0.27, y=0.62, w=220),
-    cut('c07_thoi_vang.png', 35, kw='ngân hàng trung ương', x=0.73, y=0.62, w=320),
-    wd('LÃI SUẤT SỨC MẠNH USD TRÁI PHIẾU NGÂN HÀNG TRUNG ƯƠNG', 35, y=0.84, size=70, hl=['USD', 'TRUNG', 'ƯƠNG']),
+    wd('GIÁ VÀNG CÒN PHỤ THUỘC', 35, y=0.13, size=90, c='white'),
+    cut('c23_ngan_hang.png', 35, kw='lãi suất', x=0.27, y=0.3, w=290),
+    lab('LÃI SUẤT MỸ', 35, 0.27, 0.41, kw='lãi suất', size=54, c='yellow'),
+    cut('c06_xap_do_la.png', 35, kw='sức mạnh', x=0.73, y=0.3, w=320),
+    lab('SỨC MẠNH USD', 35, 0.73, 0.41, kw='sức mạnh', size=54, c='yellow'),
+    cut('c24_hoa_don.png', 35, kw='trái phiếu', x=0.27, y=0.6, w=210),
+    lab('LỢI SUẤT TRÁI PHIẾU', 35, 0.27, 0.73, kw='trái phiếu', size=50, c='yellow', maxw=440),
+    cut('c23_ngan_hang.png', 35, kw='ngân hàng trung ương', x=0.73, y=0.6, w=290),
+    lab('NGÂN HÀNG TRUNG ƯƠNG', 35, 0.73, 0.73, kw='ngân hàng trung ương', size=50, c='yellow', maxw=440),
 ]))
-S[-1]['el'].pop(2)
 # ---------- 36–45: yếu tố 3 – thương mại
 S.append(dict(at=36, bg='grid', tint='purple', el=[
     big('03', 36, y=0.3, size=260),
@@ -343,14 +358,16 @@ S.append(dict(at=42, bg='grid', tint='red', el=[
     wd('RỦI RO PHỨC TẠP HƠN NHIỀU', 42, y=0.84, size=86, hl=['PHỨC', 'TẠP']),
 ]))
 S.append(dict(at=43, bg='grid', tint='red', el=[
-    cut('c27_o_khoa.png', 43, kw='trừng phạt', x=0.27, y=0.24, w=280),
-    wd('TRỪNG PHẠT', 43, x=0.27, y=0.36, size=60),
-    cut('c21_chip.png', 43, kw='công nghệ', x=0.73, y=0.24, w=280),
-    cut('c28_the_ngan_hang.png', 43, kw='thanh toán', x=0.27, y=0.5, w=320),
-    cut('c12_chuoi_xich.png', 43, kw='chuỗi cung ứng', x=0.73, y=0.5, w=360),
-    wd('TRỪNG PHẠT KIỂM SOÁT CÔNG NGHỆ HẠN CHẾ THANH TOÁN CHUỖI CUNG ỨNG', 43, y=0.78, size=76, hl=['TRỪNG', 'PHẠT', 'CHUỖI', 'CUNG', 'ỨNG']),
+    cut('c27_o_khoa.png', 43, kw='trừng phạt', x=0.27, y=0.2, w=260),
+    lab('TRỪNG PHẠT', 43, 0.27, 0.31, kw='trừng phạt', size=54, c='red'),
+    cut('c21_chip.png', 43, kw='công nghệ', x=0.73, y=0.2, w=260),
+    lab('KIỂM SOÁT CÔNG NGHỆ', 43, 0.73, 0.32, kw='công nghệ', size=50, maxw=440),
+    cut('c28_the_ngan_hang.png', 43, kw='thanh toán', x=0.27, y=0.48, w=300),
+    lab('HẠN CHẾ THANH TOÁN', 43, 0.27, 0.6, kw='thanh toán', size=50, maxw=440),
+    cut('c12_chuoi_xich.png', 43, kw='chuỗi cung ứng', x=0.73, y=0.48, w=340),
+    lab('CHUỖI CUNG ỨNG', 43, 0.73, 0.59, kw='chuỗi cung ứng', size=50, c='yellow', maxw=440),
+    wd('ẢNH HƯỞNG DOANH NGHIỆP VIỆT NAM', 43, kw='ảnh hưởng', y=0.8, size=96, box=['VIỆT', 'NAM']),
 ]))
-S[-1]['el'].pop(1)
 V44 = (30, -165, 3.0)
 S.append(dict(at=44, bg='sat', lat=V44[0], lon=V44[1], z0=3.1, z1=V44[2], zoom_dur=1.8, overlay=DARK, overlay_a=0.42, el=[
     big('VIỆT NAM GIỮA MỸ VÀ TRUNG QUỐC', 44, y=0.14, size=100, c='white', shake=False),
@@ -382,11 +399,14 @@ S.append(dict(at=49, bg='grid', tint='gold', el=[
 ]))
 S.append(dict(at=50, bg='grid', tint='gold', el=[
     wd('NGƯỜI DÂN CẢM NHẬN QUA', 50, y=0.13, size=92, c='white'),
-    cut('c03_voi_xang.png', 50, kw='nhiên liệu', x=0.28, y=0.3, w=320),
-    cut('c04_xe_tai.png', 50, kw='vận chuyển', x=0.72, y=0.3, w=360),
-    cut('c06_xap_do_la.png', 50, kw='tỷ giá', x=0.28, y=0.56, w=340),
-    cut('c08_gio_hang.png', 50, kw='hàng hóa', x=0.72, y=0.56, w=340),
-    wd('NHIÊN LIỆU VẬN CHUYỂN TỶ GIÁ GIÁ CẢ HÀNG HÓA', 50, y=0.82, size=82, hl=['TỶ', 'GIÁ']),
+    cut('c03_voi_xang.png', 50, kw='nhiên liệu', x=0.28, y=0.3, w=310),
+    lab('NHIÊN LIỆU', 50, 0.28, 0.42, kw='nhiên liệu', size=58, c='yellow'),
+    cut('c04_xe_tai.png', 50, kw='vận chuyển', x=0.72, y=0.3, w=340),
+    lab('VẬN CHUYỂN', 50, 0.72, 0.42, kw='vận chuyển', size=58, c='yellow'),
+    cut('c06_xap_do_la.png', 50, kw='tỷ giá', x=0.28, y=0.6, w=320),
+    lab('TỶ GIÁ', 50, 0.28, 0.71, kw='tỷ giá', size=58, c='yellow'),
+    cut('c08_gio_hang.png', 50, kw='hàng hóa', x=0.72, y=0.6, w=320),
+    lab('GIÁ CẢ HÀNG HÓA', 50, 0.72, 0.72, kw='hàng hóa', size=58, c='yellow', maxw=440),
 ]))
 S.append(dict(at=51, bg='grid', tint='red', el=[
     big('KỊCH BẢN 3', 51, y=0.24, size=150, c='red'),
