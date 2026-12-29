@@ -1902,3 +1902,267 @@ def tiem_toc3(o, coll):
 
 
 BUILDERS.update(nha_na3=nha_na3, buong3=buong3, sodo3=sodo3, bando3=bando3, tiem_toc3=tiem_toc3)
+
+
+# ================================================================== 30/12: vụ hồ điều hòa Văn Miếu, TP Bắc Ninh (kiểu An Phá Án)
+WATER = (0.06, 0.1, 0.13); WATER_L = (0.12, 0.17, 0.2); STONE = (0.5, 0.5, 0.48)
+
+
+def cone(r1, r2, d, loc, rgb, verts=6, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r1, radius2=r2, depth=d, location=loc, rotation=rot)
+    ob = bpy.context.object
+    ob.data.materials.append(mat(rgb))
+    return ob
+
+
+def cay_tron(p, x, y, h=5.0, seed=0, col=(0.12, 0.2, 0.13)):
+    r = random.Random(seed)
+    objs = [cyl(0.16, h * 0.6, (p[0] + x, p[1] + y, h * 0.3), WOOD_D, verts=8)]
+    for k in range(3):
+        objs.append(sphere(1.1 + r.uniform(0, 0.5), (p[0] + x + r.uniform(-0.6, 0.6), p[1] + y + r.uniform(-0.4, 0.4), h * 0.62 + k * 0.6), col,
+                           scale=(1.0, 1.0, 0.85)))
+    join(objs)
+
+
+def choi_lg(p, x, y, s=1.0, roof=TILE):
+    """chòi lục giác: nền đá 6 cạnh, 6 cột, mái ngói 6 mái (nón cụt + chóp)."""
+    cx, cy = p[0] + x, p[1] + y
+    cyl(2.2 * s, 0.35, (cx, cy, 0.18), STONE, verts=6)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        cyl(0.1 * s, 2.7 * s, (cx + 1.85 * s * math.cos(a), cy + 1.85 * s * math.sin(a), 0.35 + 1.35 * s), (0.55, 0.2, 0.14), verts=8)
+    cone(2.9 * s, 1.2 * s, 0.7 * s, (cx, cy, 0.35 + 2.95 * s), roof, rot=(0, 0, math.pi / 6))
+    cone(1.25 * s, 0.05, 0.95 * s, (cx, cy, 0.35 + 3.75 * s), roof, rot=(0, 0, math.pi / 6))
+    box((1.6 * s, 0.4 * s, 0.4 * s), (cx - 0.7 * s, cy + 0.6 * s, 0.6), STONE, bevel=0.03)  # ghế đá trong chòi
+
+
+def ho_dh3(o, coll):
+    """HỒ ĐIỀU HÒA giữa thành phố: dải cỏ ven bờ (đường sàn nhân vật), lối đi bờ hồ lát gạch, chòi lục giác mái ngói đỏ bên phải,
+    ghế đá, đèn công viên, cây tán tròn; mặt hồ rộng phía sau, bên kia hồ là đường cao tốc trên cao (dầm + trụ + đèn) và dãy nhà phố;
+    biệt thự bỏ hoang hai tầng tối bên trái. opts: tod dem|dusk|sang|ngay, bike 'dung'|'none' (xe tay ga dựng sát hiên chòi),
+    helmet (mũ bảo hiểm trên cỏ + khoanh), tape, marks, lamps (đèn khám nghiệm), villa (đèn pin le lói ở biệt thự hoang). Mưa vẽ ở máy ghép (opts rain)."""
+    box((120, 80, 0.2), (o[0], o[1] + 30, -0.3), WATER, bevel=0)  # mặt hồ (thấp)
+    box((60, 7.0, 0.3), (o[0], o[1] + 0.6, -0.1), GRASS_N, bevel=0)  # dải cỏ
+    box((60, 1.8, 0.12), (o[0], o[1] + 4.6, 0.02), (0.4, 0.38, 0.36), bevel=0)  # lối đi lát gạch
+    box((60, 0.25, 0.35), (o[0], o[1] + 5.6, 0.05), STONE, bevel=0)  # bờ kè
+    r = random.Random(81)
+    for k in range(10):  # vệt sáng trên mặt hồ
+        box((r.uniform(3, 9), 0.12, 0.02), (o[0] + r.uniform(-25, 25), o[1] + r.uniform(9, 30), -0.19), WATER_L, bevel=0)
+    choi_lg(o, 4.6, 7.2)
+    box((3.0, 3.2, 0.28), (o[0] + 4.6, o[1] + 4.9, 0.14), STONE, bevel=0)  # bậc ra chòi
+    for xx in (-4.5, -9.5, 13.0):  # ghế đá ven lối đi
+        box((1.8, 0.5, 0.15), (o[0] + xx, o[1] + 3.6, 0.5), STONE, bevel=0.03)
+        for sx in (-0.7, 0.7):
+            box((0.25, 0.45, 0.45), (o[0] + xx + sx, o[1] + 3.6, 0.22), STONE, bevel=0)
+    lamps = [(-6.5, 4.0), (11.5, 4.0), (-20, 4.0)]
+    for xx, yy in lamps:
+        cyl(0.07, 4.2, (o[0] + xx, o[1] + yy, 2.1), IRON, verts=8)
+        sphere(0.26, (o[0] + xx, o[1] + yy, 4.3), (0.9, 0.86, 0.7))
+    for k, (xx, yy) in enumerate(((-12, 6.5), (-7.5, 7.4), (10.5, 6.6), (17, 6.2), (-17, 6.0), (24, 6.5))):
+        cay_tron(o, xx, yy, h=5.5 + r.uniform(0, 1.5), seed=900 + k)
+    # bên kia hồ: cao tốc trên cao + nhà phố
+    yy = o[1] + 34
+    box((160, 3.2, 0.7), (o[0], yy, 6.5), (0.4, 0.41, 0.43), bevel=0)
+    box((160, 0.3, 0.8), (o[0], yy - 1.5, 7.2), (0.5, 0.5, 0.5), bevel=0)
+    for k in range(-8, 9):
+        box((1.2, 1.6, 6.3), (o[0] + k * 10, yy, 3.0), (0.35, 0.36, 0.38), bevel=0)
+    for k in range(-10, 11):
+        house(o, k * 7 + r.uniform(-1, 1), 44 + r.uniform(0, 4), w=6, d=5, h=6 + r.uniform(0, 6), lit=True, seed=950 + k)
+    # biệt thự bỏ hoang bên trái
+    vx, vy = o[0] - 15.0, o[1] + 12.0
+    box((8, 6, 3.4), (vx, vy, 1.7), (0.34, 0.35, 0.34), bevel=0.04)
+    box((7, 5.4, 3.0), (vx + 0.4, vy, 4.9), (0.3, 0.31, 0.3), bevel=0.04)
+    box((8.6, 6.6, 0.3), (vx, vy, 3.45), (0.26, 0.26, 0.26), bevel=0)
+    for fl in (1.6, 4.9):
+        for q in range(3):
+            box((1.0, 0.08, 1.3), (vx - 2.4 + q * 2.4, vy - 3.04, fl), WIN_D, bevel=0)
+    col = cur_coll()
+    var = {nm: Group('hd_' + nm, col) for nm in ('bike', 'helmet', 'tape', 'marks', 'lamps', 'villa', 'lit')}
+    with var['bike']:
+        moto(o, 2.2, 4.3, 0.12, face=1, col=(0.12, 0.13, 0.16))
+    with var['helmet']:
+        sphere(0.3, (o[0] + 1.0, o[1] + 2.2, 0.12), (0.18, 0.22, 0.32), scale=(1.15, 1.0, 0.75))
+    with var['tape']:
+        tape(o, -1.5, 9.5, 2.0, 1.0)
+    with var['marks']:
+        for xx, yy2 in ((1.0, 1.6), (2.8, 3.3), (4.6, 5.6)):
+            marker(o, xx, yy2)
+    with var['lamps']:
+        for xx in (-2.0, 8.0):
+            cyl(0.04, 2.4, (o[0] + xx, o[1] + 1.2, 1.2), IRON, verts=6)
+            box((0.7, 0.3, 0.5), (o[0] + xx, o[1] + 1.2, 2.5), (1.0, 0.97, 0.86), bevel=0.04)
+    with var['villa']:
+        sphere(0.12, (vx + 1.0, vy - 3.1, 1.5), (0.95, 0.85, 0.5))
+    with var['lit']:
+        for xx, yy2 in lamps:
+            sphere(0.34, (o[0] + xx, o[1] + yy2, 4.3), LAMP)
+        for k in range(-8, 9):
+            sphere(0.22, (o[0] + k * 10 + 5, yy - 1.5, 7.9), LAMP)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'dem')
+        night = tod == 'dem'
+        var['bike'].show(opts.get('bike', 'dung') == 'dung')
+        var['helmet'].show(bool(opts.get('helmet'))); var['tape'].show(bool(opts.get('tape'))); var['marks'].show(bool(opts.get('marks')))
+        var['lamps'].show(bool(opts.get('lamps'))); var['villa'].show(bool(opts.get('villa')) and night); var['lit'].show(night or tod == 'dusk')
+        bg = {'dem': (0.02, 0.03, 0.05), 'dusk': (0.24, 0.22, 0.28), 'sang': (0.44, 0.48, 0.52), 'ngay': (0.52, 0.56, 0.6)}.get(tod, (0.4, 0.42, 0.45))
+        if night:
+            lp = (o[0] + 8.0, o[1] + 1.2, 2.5) if opts.get('lamps') else (o[0] - 6.5, o[1] + 4.0, 4.3)
+            return dict(kind='lamp', bg=bg, light=lp, dark=True, hot=[])
+        if tod == 'dusk':
+            return dict(kind='sun', bg=bg, light=(o[0] - 40, o[1] + 35, 6), dark=True, hot=[])
+        return dict(kind='sun', bg=bg, light=(o[0] + 30, o[1] - 10, 22), dark=tod == 'sang', hot=[])
+    return dict(stage_y=0.6, floor_z=0.2, cam=(o[0], o[1] - 8.0, 2.4), look=(o[0], o[1] + 4.5, 1.9), dyn=dyn)
+
+
+def sodo_ho3(o, coll):
+    """SƠ ĐỒ KHU HỒ (mô hình xám trên nền phòng tối): mặt hồ xanh đen, lối đi vòng, chòi số 1 (đỏ), dải cỏ, đường cao tốc trên cao chạy
+    ngang phía sau có cầu chui bên trái, đường phố bên trái, khối biệt thự bỏ hoang. Đường đỏ nét đứt hiện dần.
+    opts: path chay (chòi -> dải cỏ) | ra (chòi -> cầu chui) | bt (chòi -> biệt thự hoang) | none."""
+    box((40, 30, 0.2), (o[0], o[1] + 8, -0.1), (0.06, 0.065, 0.075), bevel=0)
+    box((13.4, 11.4, 0.3), (o[0], o[1] + 7.0, 0.15), (0.16, 0.17, 0.19), bevel=0.05)
+    z0 = 0.3
+    G1, G2 = (0.42, 0.44, 0.47), (0.3, 0.32, 0.35)
+    box((12.6, 10.6, 0.04), (o[0], o[1] + 7.0, z0 + 0.02), G2, bevel=0)
+    box((7.6, 5.0, 0.06), (o[0] + 1.6, o[1] + 6.6, z0 + 0.04), (0.08, 0.13, 0.18), bevel=0.3)  # hồ
+    for (x0, y0, x1, y1) in ((-2.4, 3.8, 5.6, 3.8), (-2.4, 9.4, 5.6, 9.4), (-2.6, 3.8, -2.6, 9.4), (5.8, 3.8, 5.8, 9.4)):
+        L = math.hypot(x1 - x0, y1 - y0)
+        box((L + 0.2, 0.3, 0.06), (o[0] + (x0 + x1) / 2, o[1] + (y0 + y1) / 2, z0 + 0.05), G1, bevel=0, rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+    box((2.2, 0.8, 0.05), (o[0] + 0.4, o[1] + 3.2, z0 + 0.05), (0.18, 0.3, 0.2), bevel=0)  # dải cỏ
+    cyl(0.45, 0.25, (o[0] + 0.4, o[1] + 4.1, z0 + 0.15), (0.75, 0.2, 0.15), verts=6)  # chòi số 1
+    cone(0.6, 0.05, 0.5, (o[0] + 0.4, o[1] + 4.1, z0 + 0.55), (0.75, 0.2, 0.15), rot=(0, 0, math.pi / 6))
+    box((13.0, 0.7, 0.12), (o[0], o[1] + 11.2, z0 + 0.9), (0.55, 0.56, 0.58), bevel=0)  # cao tốc
+    for k in range(-6, 7):
+        if k in (-5, -4):
+            continue
+        box((0.2, 0.3, 0.9), (o[0] + k, o[1] + 11.2, z0 + 0.45), (0.4, 0.4, 0.42), bevel=0)
+    box((0.9, 10.5, 0.04), (o[0] - 4.6, o[1] + 6.8, z0 + 0.05), (0.5, 0.5, 0.5), bevel=0)  # đường phố trái, chui dưới cao tốc
+    box((1.6, 1.2, 0.8), (o[0] - 3.4, o[1] + 1.9, z0 + 0.4), (0.36, 0.37, 0.36), bevel=0.03)  # biệt thự hoang
+    col = cur_coll()
+    P = lambda L: [(o[0] + x, o[1] + y) for x, y in L]
+    routes, gr = {}, {}
+    for nm, pts in (('chay', [(0.4, 4.1), (0.6, 3.6), (0.9, 3.1)]),
+                    ('ra', [(0.4, 4.1), (-1.2, 4.0), (-2.6, 5.0), (-4.6, 6.5), (-4.6, 9.5), (-4.6, 11.6)]),
+                    ('bt', [(0.4, 4.1), (-0.8, 3.4), (-2.2, 2.4), (-3.0, 2.0)])):
+        gr[nm] = Group('sh_r_' + nm, col)
+        with gr[nm]:
+            routes[nm] = dashes(P(pts), z=z0 + 0.12, step=0.42, L=0.24, Wd=0.12)
+            routes[nm + '_h'] = cyl(0.2, 0.05, (0, 0, z0 + 0.13), RED, verts=3)
+    sphere(0.18, (o[0] + 0.4, o[1] + 4.1, z0 + 1.2), RED)
+    cyl(0.04, 0.9, (o[0] + 0.4, o[1] + 4.1, z0 + 0.75), (0.8, 0.8, 0.78), verts=8)
+    cyl(0.012, 3.0, (o[0], o[1] + 6.0, 9.5), IRON)
+    cyl(0.9, 0.5, (o[0], o[1] + 6.0, 8.0), (0.12, 0.12, 0.13))
+    cyl(0.4, 0.08, (o[0], o[1] + 6.0, 7.74), LAMP)
+
+    def dyn(opts, lt, dur):
+        pth = opts.get('path', 'none')
+        for nm in gr:
+            gr[nm].show(nm == pth)
+        if pth in routes:
+            reveal(routes[pth], lt / max(0.8, 0.75 * dur), routes[pth + '_h'])
+        return dict(kind='lamp', bg=(0.02, 0.022, 0.03), light=(o[0], o[1] + 6.0, 7.7), dark=True, hot=[])
+    return dict(stage_y=2.3, floor_z=0.0, cam=(o[0], o[1] - 2.2, 12.0), look=(o[0], o[1] + 6.4, 1.6), dyn=dyn)
+
+
+# sa bàn vùng Bắc Ninh – Bắc Giang (gần đúng, không phải bản đồ chính xác)
+BN_PL = {'bn': (106.07, 21.18), 'cho': (105.95, 21.205), 'lg': (106.25, 21.37), 'td': (106.03, 21.12)}
+BN_OUT = [(105.88, 21.03), (106.05, 21.0), (106.25, 21.02), (106.3, 21.1), (106.28, 21.2), (106.15, 21.25), (105.98, 21.26), (105.88, 21.2)]
+BG_OUT = [(105.98, 21.26), (106.15, 21.25), (106.28, 21.2), (106.38, 21.3), (106.36, 21.48), (106.15, 21.5), (105.98, 21.42)]
+
+
+def bando_bn3(o, coll):
+    """BẢN ĐỒ 3D TỐI vùng Bắc Ninh – Bắc Giang: hai khối tỉnh xám nổi (Bắc Giang sẫm hơn), sông Cầu, sông Đuống xanh, lưới mờ, ghim
+    TP Bắc Ninh / thị trấn Chờ / Lạng Giang / Tiên Du, đường đỏ nét đứt hiện dần. opts: route cho | bg | td | none. Chữ ở thẻ 2D."""
+    import bmesh
+    box((40, 30, 0.2), (o[0], o[1] + 8, -0.1), (0.05, 0.055, 0.065), bevel=0)
+    box((13.0, 11.6, 0.24), (o[0], o[1] + 7.0, 0.12), (0.07, 0.08, 0.09), bevel=0.04)
+    sx = sy = 22.0
+    lon0, lat0 = 106.12, 21.24
+
+    def Wp(lon, lat):
+        return (o[0] + (lon - lon0) * sx, o[1] + 7.0 + (lat - lat0) * sy)
+    for k in range(-6, 7):
+        box((0.02, 11.6, 0.01), (o[0] + k * 1.0, o[1] + 7.0, 0.245), (0.12, 0.16, 0.2), bevel=0)
+    for k in range(-5, 6):
+        box((13.0, 0.02, 0.01), (o[0], o[1] + 7.0 + k * 1.0, 0.245), (0.12, 0.16, 0.2), bevel=0)
+
+    def slab(nm, pts, colr, h):
+        me = bpy.data.meshes.new(nm)
+        bm = bmesh.new()
+        vs = [bm.verts.new((*Wp(lon, lat), 0.25)) for lon, lat in pts]
+        f = bm.faces.new(vs)
+        rr = bmesh.ops.extrude_face_region(bm, geom=[f])
+        for v in [e for e in rr['geom'] if isinstance(e, bmesh.types.BMVert)]:
+            v.co.z += h
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me); bm.free()
+        ob = bpy.data.objects.new(nm, me)
+        cur_coll().objects.link(ob)
+        ob.data.materials.append(mat(colr))
+    slab('bn_tinh', BN_OUT, MAPG, 0.22)
+    slab('bg_tinh', BG_OUT, (0.15, 0.16, 0.18), 0.2)
+    ztop = 0.48
+    for nm, pts in (('cau', [(105.9, 21.29), (106.0, 21.265), (106.1, 21.25), (106.2, 21.23), (106.3, 21.2)]),
+                    ('duong', [(105.9, 21.06), (106.0, 21.05), (106.12, 21.06), (106.25, 21.08)])):
+        P2 = [Wp(*q) for q in pts]
+        for (x0, y0), (x1, y1) in zip(P2[:-1], P2[1:]):
+            L = math.hypot(x1 - x0, y1 - y0)
+            box((L + 0.1, 0.22, 0.04), ((x0 + x1) / 2, (y0 + y1) / 2, ztop + 0.01), (0.12, 0.3, 0.45), bevel=0, rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+    for key in BN_PL:
+        x, y = Wp(*BN_PL[key])
+        cyl(0.05, 0.9, (x, y, ztop + 0.45), (0.8, 0.8, 0.78), verts=8)
+        sphere(0.2, (x, y, ztop + 0.95), RED if key in ('bn', 'cho') else (0.9, 0.7, 0.2))
+        cyl(0.32, 0.03, (x, y, ztop + 0.01), RED, verts=20)
+    col = cur_coll()
+    gr = {nm: Group('bb_' + nm, col) for nm in ('cho', 'bg', 'td')}
+    routes = {}
+    for nm, a, b in (('cho', 'bn', 'cho'), ('bg', 'cho', 'lg'), ('td', 'bn', 'td')):
+        with gr[nm]:
+            A, Bp = Wp(*BN_PL[a]), Wp(*BN_PL[b])
+            mid = ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2 + 0.5)
+            routes[nm] = dashes([A, mid, Bp], z=ztop + 0.04, step=0.42, L=0.24, Wd=0.12)
+            routes[nm + '_h'] = cyl(0.2, 0.05, (0, 0, ztop + 0.05), RED, verts=3)
+    cyl(0.012, 3.0, (o[0], o[1] + 6.0, 9.5), IRON)
+    cyl(0.9, 0.5, (o[0], o[1] + 6.0, 8.0), (0.12, 0.12, 0.13))
+    cyl(0.4, 0.08, (o[0], o[1] + 6.0, 7.74), LAMP)
+
+    def dyn(opts, lt, dur):
+        rt = opts.get('route', 'none')
+        for nm in gr:
+            gr[nm].show(nm == rt)
+        if rt in routes:
+            reveal(routes[rt], lt / max(0.8, 0.75 * dur), routes[rt + '_h'])
+        return dict(kind='lamp', bg=(0.02, 0.022, 0.03), light=(o[0], o[1] + 6.0, 7.7), dark=True, hot=[])
+    return dict(stage_y=2.3, floor_z=0.0, cam=(o[0], o[1] - 1.6, 12.6), look=(o[0], o[1] + 6.9, 1.6), dyn=dyn)
+
+
+def nha_nghi3(o, coll):
+    """phố khu đô thị mới thị trấn (dựng từ pho_ad3, cửa hàng giữa tắt): thêm tòa NHÀ NGHỈ 5 tầng ở giữa – cửa kính sảnh sáng, cửa sổ
+    phòng, biển dọc phát sáng đỏ hồng (chữ ở thẻ 2D), xe máy xe ôm đỗ trước. opts: tod dem|ngay|sang, moto (xe ôm đỗ trước, mặc định có)."""
+    S = pho_ad3(o, coll)
+    sx, sy = o[0], o[1] + 6.0
+    box((4.6, 6.2, 16.5), (sx, sy + 3.1, 8.25), (0.62, 0.6, 0.64), bevel=0.02)
+    r = random.Random(33)
+    for fl in range(1, 5):
+        for q in (-1, 1):
+            box((1.3, 0.1, 1.5), (sx + q * 1.1, sy - 0.03, fl * 3.3 + 1.6), WIN_LIT if r.random() < 0.6 else WIN_D, bevel=0)
+    box((0.7, 0.4, 7.0), (sx + 2.6, sy - 0.3, 9.5), (0.9, 0.25, 0.45), bevel=0.05)  # biển dọc
+    col = cur_coll()
+    g = Group('nn_lobby', col)
+    with g:
+        box((3.8, 0.1, 2.6), (sx, sy - 0.08, 1.3), (0.98, 0.85, 0.6), bevel=0)
+    gm = Group('nn_moto', col)
+    with gm:
+        moto(o, -2.6, 3.2, 0.0, face=1, col=(0.2, 0.22, 0.26))
+    base = S['dyn']
+
+    def dyn(opts, lt, dur):
+        opts = dict(opts); opts['shop'] = False
+        gm.show(opts.get('moto', True) is not False)
+        g.show(True)
+        return base(opts, lt, dur)
+    S['dyn'] = dyn
+    return S
+
+
+BUILDERS.update(ho_dh3=ho_dh3, sodo_ho3=sodo_ho3, bando_bn3=bando_bn3, nha_nghi3=nha_nghi3)
