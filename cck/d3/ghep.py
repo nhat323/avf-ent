@@ -806,6 +806,9 @@ def draw_people(ctx, sc, metas, lt, dur, lx):
             k = ve.ease(lt / max(0.4, dur * 0.85))
             x = x + (c['to_x'] - x) * k
         y = c.get('y', ve.FEET - 70 if is_ex else ve.FEET)
+        if c.get('fix'):  # 30/12: người dẫn trên sa bàn/sơ đồ – vẽ thẳng lên màn hình, tỉ lệ cố định
+            placed.append((9999, (x, c.get('fy', 1180), float(c['fix'])), c, act, 1.0, is_ex))
+            continue
         p = stand_i(metas, x, y)
         if p is None:
             continue
@@ -893,6 +896,8 @@ def make_frame(spec, scenes, t, end_at, total):
                 glow(ctx, hp[0] + ox, hp[1] + oy, ss, t)
             if opts.get('smoke'):
                 smoke(ctx, hp[0] + ox, hp[1] - 40 * ss + oy, ss, t)
+    if opts.get('rain'):
+        rain(ctx, t)
     cck.dust(ctx, t)
     cck.post(ctx)
     surf.flush()
@@ -1032,6 +1037,198 @@ def ins_moc_tg(ctx, t, o):
 
 ve.INSERTS.update({'dau_loc': ins_dau_loc, 'xa_beng': ins_xa_beng, 'moc_tg': ins_moc_tg})
 
+
+
+
+# ------------------------------------------------------------------ 30/12: vật chứng 2D vụ hồ điều hòa (tiengho)
+def ins_khoa_xe(ctx, t, o):
+    """Cận ổ khóa xe tay ga trên thân xe ướt nước mưa: lỗ chìa TRỐNG (không có chìa), vòng khoanh vàng; giọt nước lăn."""
+    import random
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    ve.vgrad(ctx, -460, -420, 920, 840, (40, 44, 52), (16, 18, 22))
+    ve.box(ctx, -420, -380, 840, 760, (30, 33, 40), ve.OUT, 6, r=60)
+    ctx.arc(0, 0, 210, 0, 6.3); ve.fs(ctx, (70, 74, 82), ve.OUT, 7)
+    ctx.arc(0, 0, 150, 0, 6.3); ve.fs(ctx, (120, 124, 130), ve.OUT, 6)
+    ve.box(ctx, -22, -80, 44, 160, (14, 14, 16), ve.OUT, 4, r=10)  # lỗ chìa trống
+    for a, lab in ((-2.3, 0), (-1.6, 1), (-0.9, 2)):
+        ve.circ(ctx, 185 * math.cos(a), 185 * math.sin(a), 12, (200, 200, 196), ve.OUT, 3)
+    rnd = random.Random(4)
+    for q in range(18):
+        x = rnd.uniform(-400, 400); y = (rnd.uniform(-380, 380) + t * 90 * rnd.uniform(0.5, 1.5)) % 760 - 380
+        ctx.save(); ctx.translate(x, y); ctx.scale(0.6, 1.0); ctx.arc(0, 0, rnd.uniform(6, 12), 0, 6.3); ctx.restore()
+        ctx.set_source_rgba(0.75, 0.82, 0.9, 0.5); ctx.fill()
+    k = min(1.0, t / 1.2)
+    ctx.arc(0, 0, 250, -1.57, -1.57 + 6.3 * k); ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(10); ctx.stroke()
+    ctx.restore()
+
+
+def ins_mu_vo(ctx, t, o):
+    """Mũ bảo hiểm nứt vỡ nằm trên cỏ ướt, khoanh vàng vật chứng, vết nứt vẽ dần. Không thấy gì khác."""
+    import random
+    ve.ins_backdrop(ctx, 'desk')
+    ve.vgrad(ctx, -400, -400, 1880, 2700, (34, 52, 36), (12, 20, 14))
+    rnd = random.Random(8)
+    ctx.save(); ctx.translate(540, 800)
+    s = 1.0 + 0.04 * min(1.0, t / 4.0); ctx.scale(s, s)
+    for q in range(320):
+        x = rnd.uniform(-520, 520); y = rnd.uniform(-420, 420)
+        ve.line(ctx, x, y, x + rnd.uniform(-10, 10), y - rnd.uniform(26, 60), rnd.choice([(50, 84, 52), (36, 66, 40), (64, 98, 60)]), 4)
+    ctx.save(); ctx.translate(-10, 20); ctx.rotate(0.12)
+    ctx.save(); ctx.scale(1.25, 1.0); ctx.arc(0, 0, 160, math.pi, 2 * math.pi); ctx.restore()
+    ctx.line_to(200, 10); ctx.line_to(-200, 10); ctx.close_path()
+    ve.fs(ctx, (44, 54, 80), ve.OUT, 7)
+    ve.box(ctx, -210, 2, 420, 28, (26, 28, 34), ve.OUT, 5, r=10)
+    k = min(1.0, t / 1.4)
+    pts = [(-60, -150), (-40, -110), (-70, -70), (-30, -30), (-55, 5)]
+    n = max(2, int(len(pts) * k + 0.999))
+    ctx.move_to(*pts[0])
+    for p in pts[1:n]:
+        ctx.line_to(*p)
+    ctx.set_source_rgb(0.92, 0.92, 0.9); ctx.set_line_width(6); ctx.stroke()
+    ctx.move_to(-40, -110); ctx.line_to(20, -90 + 0 * k); ctx.line_to(60, -60)
+    ctx.set_source_rgba(0.92, 0.92, 0.9, k); ctx.set_line_width(4); ctx.stroke()
+    ctx.restore()
+    for q in range(20):
+        x = rnd.uniform(-300, 300); y = rnd.uniform(0, 80)
+        ve.line(ctx, x, y + 40, x + rnd.uniform(-8, 8), y - 10, (56, 92, 56), 5)
+    kk = min(1.0, t / 1.2)
+    ctx.save(); ctx.scale(1.0, 0.55); ctx.arc(-10, 40, 320, 0, 6.3 * kk); ctx.restore()
+    ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(9); ctx.stroke()
+    ctx.restore()
+
+
+def ins_mua_xoa(ctx, t, o):
+    """Mặt cỏ/lối đi ướt dưới mưa: các vòng gợn nước, một vệt dấu giày mờ dần đi (rửa trôi)."""
+    import random
+    ve.ins_backdrop(ctx, 'dark')
+    ve.vgrad(ctx, 0, 0, 1080, 1920, (34, 40, 48), (10, 12, 16))
+    rnd = random.Random(12)
+    ctx.save(); ctx.translate(540, 800)
+    ve.box(ctx, -460, -420, 920, 840, (46, 50, 56), None, 0)
+    for q in range(10):  # gạch lát
+        ve.line(ctx, -460, -420 + q * 84, 460, -420 + q * 84, (36, 40, 46), 3)
+    fade = max(0.0, 1.0 - t / 3.5)
+    for i in range(4):  # dấu giày mờ dần
+        x = -200 + i * 130; y = 200 - i * 120 + (i % 2) * 40
+        ctx.save(); ctx.translate(x, y); ctx.rotate(-0.6); ctx.scale(0.45, 1.0)
+        ctx.arc(0, 0, 70, 0, 6.3); ctx.restore()
+        ctx.set_source_rgba(0.12, 0.1, 0.09, 0.75 * fade); ctx.fill()
+    for q in range(40):
+        ph = (t * 0.9 + rnd.random()) % 1.0
+        x = rnd.uniform(-440, 440); y = rnd.uniform(-400, 400)
+        ctx.save(); ctx.translate(x, y); ctx.scale(1.0, 0.4); ctx.arc(0, 0, 10 + ph * 70, 0, 6.3); ctx.restore()
+        ctx.set_source_rgba(0.7, 0.78, 0.86, 0.5 * (1 - ph)); ctx.set_line_width(3); ctx.stroke()
+    ctx.restore()
+    for q in range(90):  # vệt mưa
+        x = (rnd.uniform(0, 1200) + t * 160) % 1200 - 60; y = (rnd.uniform(0, 1920) + t * 1700 * rnd.uniform(0.8, 1.2)) % 1920
+        ve.line(ctx, x, y, x - 10, y + 60, (190, 200, 214), 2)
+
+
+def ins_tieng_ho(ctx, t, o):
+    """Màn sóng âm tối: đồng hồ số 03:00, dải sóng âm bùng lên 3 lần (ba tiếng hô), mưa mờ. Chữ trên thẻ 2D."""
+    import random
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 780)
+    ve.box(ctx, -440, -420, 880, 840, (14, 18, 24), ve.OUT, 6, r=26)
+    ctx.select_font_face('IBM Plex Mono', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(130)
+    ctx.set_source_rgb(0.9, 0.3, 0.25); ctx.move_to(-190, -200); ctx.show_text('03:00')
+    rnd = random.Random(2)
+    ctx.move_to(-400, 120)
+    for i in range(161):
+        x = -400 + i * 5
+        tt = (i / 160.0) * 3.0
+        burst = sum(math.exp(-((tt - c) ** 2) / 0.02) for c in (0.6, 1.4, 2.2)) * min(1.0, t / 1.0)
+        a = 12 + 190 * burst * (0.6 + 0.4 * math.sin(i * 1.7 + t * 9))
+        ctx.line_to(x, 120 + a * (1 if i % 2 else -1) * rnd.uniform(0.5, 1.0))
+    ctx.set_source_rgb(0.95, 0.78, 0.3); ctx.set_line_width(4); ctx.stroke()
+    px = -400 + 800 * min(1.0, (t % 3.0) / 3.0)
+    ve.line(ctx, px, -60, px, 300, (230, 90, 70), 3)
+    ctx.restore()
+    for q in range(60):
+        x = (rnd.uniform(0, 1200) + t * 120) % 1200 - 60; y = (rnd.uniform(0, 1920) + t * 1500) % 1920
+        ctx.move_to(x, y); ctx.line_to(x - 8, y + 50); ctx.set_source_rgba(0.75, 0.8, 0.88, 0.25); ctx.set_line_width(2); ctx.stroke()
+
+
+def ins_dt_tin(ctx, t, o):
+    """Lòng bàn tay người xe ôm cầm một chiếc điện thoại cũ màn tắt (vật làm tin), chìa khóa xe máy + tờ tiền lẻ bên cạnh trên yên xe."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 800)
+    ve.box(ctx, -460, -360, 920, 720, (36, 30, 28), ve.OUT, 6, r=120)  # yên xe
+    ve.box(ctx, -440, -340, 880, 680, (44, 38, 34), None, 0, r=110)
+    ve.poly(ctx, [(-260, 300), (-300, 60), (-250, -120), (180, -140), (260, -40), (250, 220), (120, 320)], (222, 176, 140), ve.OUT, 7)  # bàn tay
+    for q in range(4):
+        ve.box(ctx, -250 + q * 110, -230, 90, 150, (222, 176, 140), ve.OUT, 6, r=40)
+    ctx.save(); ctx.rotate(-0.12 + 0.02 * math.sin(t * 1.5))
+    ve.box(ctx, -110, -200, 220, 400, (30, 30, 34), ve.OUT, 7, r=28)
+    ve.box(ctx, -88, -170, 176, 250, (12, 16, 22), None, 0, r=8)
+    for r_ in range(3):
+        for c in range(3):
+            ve.circ(ctx, -55 + c * 55, 125 + r_ * 22, 8, (70, 72, 78), None)
+    g = 0.5 + 0.5 * math.sin(t * 3)
+    ctx.arc(0, 0, 250, 0, 6.3); ctx.set_source_rgba(0.98, 0.8, 0.2, 0.5 + 0.4 * g); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+    ve.box(ctx, 230, 150, 170, 80, (120, 160, 120), ve.OUT, 4, r=6)  # tờ tiền lẻ
+    ctx.restore()
+
+
+def ins_so_luu(ctx, t, o):
+    """Sổ đăng ký lưu trú nhà nghỉ mở trên quầy: các dòng kẻ chữ mờ, một dòng khoanh đỏ (popts hl) – không đọc được tên."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 790); ctx.rotate(-0.03)
+    for sgn in (-1, 1):
+        ve.box(ctx, (0 if sgn > 0 else -400), -440, 400, 880, (236, 230, 212), ve.OUT, 5)
+    ve.line(ctx, 0, -440, 0, 440, (150, 140, 120), 6)
+    for i in range(14):
+        y = -380 + i * 56
+        for sgn in (-1, 1):
+            x0 = 30 if sgn > 0 else -370
+            ve.line(ctx, x0, y, x0 + 340, y, (190, 184, 168), 2)
+            if i < 12:
+                L = 90 + (i * 37 % 120)
+                ve.line(ctx, x0 + 10, y - 18, x0 + 10 + L, y - 18, (110, 116, 140), 6)
+                ve.line(ctx, x0 + 150, y - 18, x0 + 150 + L * 0.8, y - 18, (110, 116, 140), 6)
+    k = min(1.0, t / 1.2) if o.get('hl') else min(1.0, max(0.0, t - 0.6) / 1.2)
+    y = -380 + 9 * 56 - 18
+    ctx.save(); ctx.translate(200, y); ctx.scale(1.0, 0.28); ctx.arc(0, 0, 200, 0, 6.3 * k); ctx.restore()
+    ctx.set_source_rgba(0.85, 0.12, 0.1, 0.95); ctx.set_line_width(7); ctx.stroke()
+    ctx.restore()
+
+
+def ins_quan_tui(ctx, t, o):
+    """Chiếc quần tối màu gấp trong túi vật chứng nilon, tem niêm phong vàng, một vùng vải được khoanh tròn (không vẽ máu)."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 790)
+    ve.box(ctx, -360, -440, 720, 880, (200, 206, 212), ve.OUT, 6, r=24)
+    ve.box(ctx, -340, -420, 680, 840, (180, 188, 196), None, 0, r=20)
+    ve.box(ctx, -360, -440, 720, 70, (210, 60, 50), ve.OUT, 4, r=10)  # mép niêm phong
+    ve.poly(ctx, [(-220, -300), (220, -300), (250, 330), (40, 330), (0, -40), (-40, 330), (-250, 330)], (38, 40, 46), ve.OUT, 6)
+    ve.line(ctx, -200, -250, 200, -250, (60, 62, 70), 4)
+    ve.box(ctx, 120, 240, 180, 110, (230, 190, 70), ve.OUT, 4, r=6)  # tem
+    for q in range(3):
+        ve.line(ctx, 140, 270 + q * 25, 280, 270 + q * 25, (120, 90, 30), 4)
+    k = min(1.0, t / 1.2)
+    ctx.arc(-120, 60, 90, -1.57, -1.57 + 6.3 * k); ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+ve.INSERTS.update({'khoa_xe': ins_khoa_xe, 'mu_vo': ins_mu_vo, 'mua_xoa': ins_mua_xoa, 'tieng_ho': ins_tieng_ho, 'dt_tin': ins_dt_tin,
+                   'so_luu': ins_so_luu, 'quan_tui': ins_quan_tui})
+
+
+def rain(ctx, t, amt=1.0):
+    """30/12: mưa đêm (opts rain) – vệt mưa xiên + màn hơi nước."""
+    import random
+    rnd = random.Random(21)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for q in range(int(170 * amt)):
+        sp = rnd.uniform(0.8, 1.3)
+        x = (rnd.uniform(0, 1300) + t * 220 * sp) % 1300 - 110
+        y = (rnd.uniform(0, 2100) + t * 1900 * sp) % 2100 - 90
+        L = 40 + 30 * sp
+        ctx.move_to(x, y); ctx.line_to(x - L * 0.18, y + L)
+        ctx.set_source_rgba(0.78, 0.84, 0.92, 0.22 + 0.12 * (sp - 0.8)); ctx.set_line_width(1.6 + sp); ctx.stroke()
+    ctx.rectangle(0, 0, W, H); ctx.set_source_rgba(0.5, 0.56, 0.64, 0.06); ctx.fill()
 
 # ------------------------------------------------------------------ 29/12: nhịp đọc kiểu An Phá Án (spec pace='apa')
 APA = dict(comma=float(os.environ.get('APA_COMMA', 0.2)), end=float(os.environ.get('APA_END', 0.33)),
