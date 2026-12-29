@@ -1,28 +1,10 @@
 blocky-characters trang 200
 blocky-characters -> 
-href="#inline-download"
-city-kit-suburban trang 200
-city-kit-suburban -> 
-href="#inline-download"
-city-kit-commercial trang 200
-city-kit-commercial -> 
-href="#inline-download"
-furniture-kit trang 200
-furniture-kit -> 
-href="#inline-download"
-nature-kit trang 200
-nature-kit -> 
-href="#inline-download"
-food-kit trang 200
-food-kit -> 
-href="#inline-download"
-survival-kit trang 200
-survival-kit -> 
-href="#inline-download"
-pirate-kit trang 200
-pirate-kit -> 
-href="#inline-download"
+id="inline-download" class="popup text-center" aria-labelledby="download-title"> <button type="button" class="popup-close" aria-label="Close" autofocus>×</button> <div class="popup-content container"> <div class='flex'> <div> <h1 id="download-title">Consider a donation</h1> <p class='download-intro'>The game assets you're about to download are available for free, thanks to the generosity of our amazing community. If you'd like to support and help keep them free for everyone, consider making a small donation!</p> <p id='donate-link' class='mobile-text-center'><a href='https://kenney.nl/donate' target='_blank' class='btn'>❤️ Donate</a></p> <p class='margin-top bold'><a id='donate-text' href='#' data-download-id='6173736574732f626c6f636b792d63686172616374657273' data-download-url="https&#x3A;&#x2F;&#x2F;kenney.nl&#x2F;download-link">Continue without donating...</a></p> </div> </div> </div> </dialog> <dialog id="inline-thanks" class="popup text-center" aria-labelledby="thanks-title"> <button type="button" class="popup-close" aria-label="Close" autofocus>×</button> <div class="popup-content container"> <h1 id="thanks-title">Thanks for downloading</h1> <aside class="asset-bundle" aria-label="Kenney Game Assets All-in-1"> <div class="bundle-heading"> <video data-src="https&#x3A;&#x2F;&#x2F;kenney.nl&#x2F;data&#x2F;img&#x2F;oopi.webm&#x3F;v&#x3D;2" width="192" height="192" muted loop playsinline aria-hidden="true"></video> <div> <h2>Download 60,000+ assets</h2> <p>Get All&#8209;in&#8209;1 with free upda
+
+data-click-url="https&#x3A;&#x2F;&#x2F;kenney.nl&#x2F;promotion-click"
+data-download-url="https&#x3A;&#x2F;&#x2F;kenney.nl&#x2F;download-link"
 total 8
-drwxr-xr-x  2 runner runner 4096 Dec 29 20:51 .
-drwxr-xr-x 19 runner runner 4096 Dec 29 20:51 ..
--rw-r--r--  1 runner runner    0 Dec 29 20:51 danh_sach.txt
+drwxr-xr-x  2 runner runner 4096 Dec 29 20:53 .
+drwxr-xr-x 19 runner runner 4096 Dec 29 20:53 ..
+-rw-r--r--  1 runner runner    0 Dec 29 20:53 danh_sach.txt
