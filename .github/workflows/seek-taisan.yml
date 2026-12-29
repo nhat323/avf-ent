@@ -14,8 +14,10 @@ jobs:
   tai:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Tai goi
         run: |
+          exec > >(tee -a log.txt) 2>&1
           mkdir -p out
           for g in ${{ github.event.inputs.goi }}; do
             curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" -o "p_$g.html" -w "$g trang %{http_code}\n" "https://kenney.nl/assets/$g"
@@ -34,6 +36,13 @@ jobs:
             ls pk/$g | head -200 >> out/danh_sach.txt
           done
           touch out/danh_sach.txt; cat out/danh_sach.txt | head -60
+      - name: Ghi nhat ky
+        if: always()
+        run: |
+          mkdir -p seek/bin/_debug; cp log.txt seek/bin/_debug/taisan.txt 2>/dev/null || echo none > seek/bin/_debug/taisan.txt
+          ls -la out >> seek/bin/_debug/taisan.txt 2>&1 || true
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add seek/bin/_debug/taisan.txt && git commit -m "seek: nhat ky tai tai nguyen" && git push || true
       - name: Dua len release
         env:
           GH_TOKEN: ${{ github.token }}
