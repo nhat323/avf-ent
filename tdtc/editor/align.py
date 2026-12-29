@@ -32,7 +32,8 @@ def main():
     os.makedirs(m2.WORK, exist_ok=True)
     wt = [[] for _ in stext]
     for i, (si, url, text, pause) in enumerate(chunks):
-        p = os.path.join(m2.WORK, f'v{i:03d}.mp3')
+        import hashlib
+        p = os.path.join(m2.WORK, 'al_' + hashlib.md5(str(url).encode()).hexdigest()[:16] + '.mp3')  # theo link, tránh dùng nhầm giọng bài khác
         if not (os.path.exists(p) and os.path.getsize(p) > 200):
             if not m2.fetch(url, p):
                 sys.exit(f'khong tai duoc giong {i}')
