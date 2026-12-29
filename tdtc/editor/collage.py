@@ -576,11 +576,71 @@ def build(spec, starts, ends, total):
                     return ends[i]
         return ends[min(max(0, int(v)), nS - 1)]
 
+    WT = spec.get('wt') or []  # mốc từng từ (align.py)
+
+    def sid_of(v):
+        if isinstance(v, str):
+            key = v.lower()
+            for i, s in enumerate(stext):
+                if s.lower().startswith(key):
+                    return i
+            return None
+        return None if v is None else min(max(0, int(v)), nS - 1)
+
+    def nz(w):
+        import re as _re
+        w = w.lower().replace('&', 'và')
+        return _re.sub(r'[^\w]', '', w)
+
+    def KW(sid, kw, nth=1):
+        """Thời điểm từ khoá kw (1 hoặc nhiều từ) được đọc trong câu sid."""
+        if sid is None or sid >= len(WT) or not WT[sid]:
+            return None
+        ks = [nz(x) for x in str(kw).split() if nz(x)]
+        ws = [nz(x[0]) for x in WT[sid]]
+        hit = 0
+        for i in range(len(ws) - len(ks) + 1):
+            if ws[i:i + len(ks)] == ks:
+                hit += 1
+                if hit == nth:
+                    return WT[sid][i][1]
+        for i, w in enumerate(ws):  # khớp lỏng: bắt đầu bằng
+            if ks and w.startswith(ks[0]):
+                return WT[sid][i][1]
+        print('KHONG THAY TU KHOA', sid, kw)
+        return None
+
+    def sync_words(ws, sid, t0, t1):
+        """Chữ trên màn hiện đúng lúc từ đó được đọc; chữ không có trong lời thì hiện nối tiếp."""
+        if sid is None or sid >= len(WT) or not WT[sid]:
+            return word_times(ws, t0, t1)
+        sp = [(nz(w), t) for w, t in WT[sid]]
+        out, j, last = [], 0, t0
+        for w in ws:
+            k = nz(w)
+            found = None
+            for q in range(j, len(sp)):
+                if k and sp[q][0] == k:
+                    found = q
+                    break
+            if found is not None and sp[found][1] >= last - 0.05:
+                tt = max(t0, sp[found][1] - 0.06)
+                j = found + 1
+            else:
+                tt = last + 0.14
+            out.append(tt)
+            last = tt
+        return out
+
     scenes = []
     for sc in spec['scenes']:
         S = Scene()
         S.raw = sc
         S.t0 = 0.0 if not scenes else T(sc.get('at'), 0) + float(sc.get('dt', 0))
+        if scenes and sc.get('kw'):
+            kt = KW(sid_of(sc.get('at')), sc['kw'], sc.get('nth', 1))
+            if kt is not None:
+                S.t0 = kt - 0.08 + float(sc.get('dt', 0))
         S.bg = sc.get('bg', 'grid')
         S.sat = Sat(sc) if S.bg == 'sat' else None
         S.bgimg = None
@@ -593,6 +653,10 @@ def build(spec, starts, ends, total):
         for e in sc.get('el', []):
             e = dict(e)
             e['t'] = T(e.get('at'), S.t0) + float(e.get('dt', 0)) if e.get('at') is not None else S.t0 + float(e.get('dt', 0))
+            if e.get('kw'):
+                kt = KW(sid_of(e.get('at', sc.get('at'))), e['kw'], e.get('nth', 1))
+                if kt is not None:
+                    e['t'] = max(S.t0, kt - 0.06 + float(e.get('dt', 0)))
             if e.get('out') is not None:
                 e['tout'] = T(e['out'], None)
             ty = e.get('type')
@@ -600,7 +664,7 @@ def build(spec, starts, ends, total):
                 sid = e.get('at', sc.get('at'))
                 t1 = E(sid) if sid is not None else e['t'] + 2.5
                 ws = e['text'].split()
-                e['wt'] = word_times(ws, e['t'], t1)
+                e['wt'] = sync_words(ws, sid_of(sid), e['t'], t1) if e.get('sync', True) else word_times(ws, e['t'], t1)
                 wwt = e.get('w', 'xb')
                 e['wpos'], sz, e['wline'] = layout_words(ws, fsize(e.get('size', 120)), e.get('maxw', 940), seed=len(scenes), cy=e.get('y', 0.5), weight=wwt)
                 hl, bx = e.get('hl', []), e.get('box', [])
