@@ -92,9 +92,26 @@ def back(k):
     return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2
 
 
+BOXES = None   # soát đè: danh sách (x0,y0,x1,y1,tag) khi bật (overlap.py)
+CURTAG = None
+_abox = {}
+
+
+def _alpha_box(spr):
+    k = id(spr)
+    if k not in _abox:
+        _abox[k] = (spr, spr.getchannel('A').point(lambda v: 255 if v > 140 else 0).getbbox())
+    return _abox[k][1]
+
+
 def put(dst, spr, cx, cy, a=1.0, s=1.0, rot=0.0):
     if spr is None or a <= 0.01:
         return
+    if BOXES is not None and CURTAG is not None and a > 0.6:
+        bb = _alpha_box(spr)
+        if bb:
+            ox, oy = cx - spr.width * s / 2, cy - spr.height * s / 2
+            BOXES.append((ox + bb[0] * s, oy + bb[1] * s, ox + bb[2] * s, oy + bb[3] * s, CURTAG))
     if abs(s - 1) > 0.01:
         spr = spr.resize((max(1, int(spr.width * s)), max(1, int(spr.height * s))), Image.BILINEAR)
     if abs(rot) > 0.1:
@@ -761,11 +778,14 @@ def draw_scene(S, t, fr):
     if S.raw.get('overlay'):  # phủ màu chủ đề lên nền ảnh/vệ tinh
         oc = col(S.raw['overlay'])
         fr.alpha_composite(Image.new('RGBA', (W, H), oc + (int(255 * float(S.raw.get('overlay_a', 0.28))),)))
+    global CURTAG
     n = 0
-    for e in S.els:
+    for ei, e in enumerate(S.els):
         if t < e['t']:
             continue
         ty = e['type']
+        settled = t > e['t'] + float(e.get('in', 0.42)) + 0.15
+        CURTAG = (ty, ei, (e.get('text') or e.get('title') or e.get('src') or '')[:28]) if settled else None
         if ty == 'words':
             d = ImageDraw.Draw(fr)
             sz = e['wsize']
@@ -802,6 +822,8 @@ def draw_scene(S, t, fr):
             mk = Image.new('L', cr.size, 0)
             ImageDraw.Draw(mk).rounded_rectangle([0, 0, cr.width - 1, cr.height - 1], radius=26, fill=int(255 * a))
             fr.paste(cr, (int(x - cr.width / 2), int(y - cr.height / 2)), mk)
+            if BOXES is not None and CURTAG is not None:
+                BOXES.append((x - cr.width / 2, y - cr.height / 2, x + cr.width / 2, y + cr.height / 2, CURTAG))
             continue
         if ty == 'strike':
             fk = eout((t - e['t']) / 0.35)
@@ -936,9 +958,7 @@ def main():
             if kind == 'zoom':  # cảnh mới lao từ to về, cảnh cũ lùi xa
                 z = 1 + 0.35 * (1 - k)
                 nw = fr.transform((W, H), Image.AFFINE, (1 / z, 0, W / 2 - W / 2 / z, 0, 1 / z, H / 2 - H / 2 / z), Image.BILINEAR)
-                z2 = 1 - 0.12 * k
-                pw = pv.transform((W, H), Image.AFFINE, (1 / z2, 0, W / 2 - W / 2 / z2, 0, 1 / z2, H / 2 - H / 2 / z2), Image.BILINEAR)
-                fr = Image.blend(pw, nw, min(1, k * 1.6))
+                fr = nw  # 29/12: không hoà 2 cảnh (chủ thấy chữ 2 cảnh chồng nhau lúc chuyển)
             elif kind == 'slide':  # đẩy lên
                 off = int(H * (1 - k))
                 out = Image.new('RGBA', (W, H), (0, 0, 0, 255))
