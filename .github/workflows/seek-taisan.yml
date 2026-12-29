@@ -37,6 +37,7 @@ jobs:
       - name: Dua len release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release delete ent-seek-taisan --yes --cleanup-tag 2>/dev/null || true
           gh release create ent-seek-taisan out/* --title ent-seek-taisan --notes "Kenney CC0 assets"
