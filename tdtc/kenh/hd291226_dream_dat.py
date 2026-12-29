@@ -229,9 +229,9 @@ S.append(grid(32, 'purple', [
 S.append(grid(33, 'purple', [
     cut('c06_qua_cau_pha_le.png', 33, y=0.19, w=290),
     wd('KHÔNG AI BIẾT CHẮC', 33, y=0.42, size=110, c='white'),
-    wd('TRUNG TÂM KINH TẾ Ở ĐÂU?', 33, kw='trung tâm', y=0.54, size=96, c='yellow'),
-    wd('TUYẾN ĐƯỜNG NÀO SẼ XÂY?', 33, kw='tuyến đường', y=0.66, size=96, c='yellow'),
-    wd('VÙNG ĐẤT NÀO BỊ BỎ QUÊN?', 33, kw='bỏ quên', y=0.78, size=96, c='yellow'),
+    wd('TRUNG TÂM KINH TẾ Ở ĐÂU?', 33, kw='trung tâm', y=0.54, size=78, c='yellow'),
+    wd('TUYẾN ĐƯỜNG NÀO SẼ XÂY?', 33, kw='tuyến đường', y=0.66, size=78, c='yellow'),
+    wd('VÙNG ĐẤT NÀO BỊ BỎ QUÊN?', 33, kw='bỏ quên', y=0.78, size=78, c='yellow'),
 ]))
 S.append(grid(34, 'blue', [
     dict(type='article', at=34, y=0.3, w=960, title='Luật Đất đai 1993: mở rộng quyền chuyển nhượng, thừa kế, cho thuê, thế chấp quyền sử dụng đất',
@@ -295,10 +295,10 @@ S.append(grid(45, 'red', [
 ], kw='dồn vào', tr='slide'))
 S.append(photo(46, 'p06_nha_may_90.jpg', dim=0.4, el=[
     wd('QUỐC GIA MUỐN GIÀU CẦN', 46, y=0.16, size=100, c='white'),
-    wd('NHIỀU HÀNG HÓA HƠN', 46, kw='hàng hóa', y=0.32, size=104, c='yellow'),
-    wd('NHIỀU DỊCH VỤ HƠN', 46, kw='dịch vụ', y=0.44, size=104, c='yellow'),
-    wd('NĂNG SUẤT CAO HƠN', 46, kw='năng suất', y=0.56, size=104, c='yellow'),
-    wd('THU NHẬP CAO HƠN', 46, kw='thu nhập', y=0.68, size=104, c='yellow'),
+    wd('NHIỀU HÀNG HÓA HƠN', 46, kw='hàng hóa', y=0.32, size=84, c='yellow'),
+    wd('NHIỀU DỊCH VỤ HƠN', 46, kw='dịch vụ', y=0.44, size=84, c='yellow'),
+    wd('NĂNG SUẤT CAO HƠN', 46, kw='năng suất', y=0.56, size=84, c='yellow'),
+    wd('THU NHẬP CAO HƠN', 46, kw='thu nhập', y=0.68, size=84, c='yellow'),
 ]))
 S.append(grid(47, 'gold', [
     cut('c02_manh_dat.png', 47, x=0.27, y=0.32, w=400),
