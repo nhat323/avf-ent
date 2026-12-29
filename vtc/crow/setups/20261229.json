@@ -22,11 +22,40 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724569604961406215",
     "request_id": "d5525975b1474c85979784140d9428e0",
-    "dem_song": "0 = 3582.43 (20:30 28/12); s1 ->3615.07 (08:30); s2 3595.57 (09:00, hoi 0.6); s3: (i) ->3611.79 (09:30), (ii) 3601.40 (10:30); entry Fibo 0.5-0.618 nhip tu (ii) 3601.4->3615.07 = 3608.2-3606.6; SL duoi day (ii); TP1 s3=1.0 s1 (3628.2), TP2 1.618 s1 (3648.4)"
+    "dem_song": "0 = 3582.43 (20:30 28/12); s1 ->3615.07 (08:30); s2 3595.57 (09:00, hoi 0.6); s3: (i) ->3611.79 (09:30), (ii) 3601.40 (10:30); entry Fibo 0.5-0.618 nhip tu (ii) 3601.4->3615.07 = 3608.2-3606.6; SL duoi day (ii); TP1 s3=1.0 s1 (3628.2), TP2 1.618 s1 (3648.4)",
+    "khop_luc": "29/12 11:00",
+    "sl_luc": "29/12 17:30",
+    "ket_qua": "khop 11:00 (low 3608.79), cao nhat 3623.32 (15:30) chua toi TP1 3628, nen 17:30 low 3585.26 <= SL 3600 -> SL, khong dang ket qua"
+   },
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "sell",
+    "entry": [
+     3598,
+     3601
+    ],
+    "sl": 3606,
+    "tp": [
+     3586,
+     3582
+    ],
+    "gio_dang": "29/12 18:56",
+    "nen_cuoi": "29/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724693457989618964",
+    "request_id": "da4a2bf6ca2c43bcb3245899b8f0fabd",
+    "dem_song": "0 = 3623.32 (15:30); s1 ->3605.55 (16:30); s2 3611.41 (17:00, hoi 0.33); s3 ->3585.26 (17:30, 26.15 > s1 17.77); s4 dang hoi (cao 3596.48); entry Fibo 0.5-0.618 s3 = 3598.3-3601.4; SL 3606 tren day s1 (s4 khong chong s1); TP1 day s3, TP2 s5 = s1"
    }
   ],
   "crow5": [
@@ -50,11 +79,47 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_2_1100.jpg"
     ],
-    "trang_thai": "mo",
-    "da_dang_after": null,
+    "trang_thai": "dong_hoa_von",
+    "da_dang_after": "tp1",
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7724569714386570516",
     "request_id": "c21af2f973b545c39bcc6fe3ae12bc07",
-    "ly_do": "quet SSL 3585.39 xuong 3582.43 (20:30 28/12); CHoCH tren 3600.62 luc 06:00; BOS tren 3609.29 luc 08:00 len HH 3615.07; HL 3595.57 (09:00); nen 10:30 quet day 3604.77 xuong 3601.4 roi len thu 2 dinh 3615.07 (BSL); OB nen 10:00 3604.77-3610.39, discount duoi EQ 3605.32 (3595.57-3615.07); SL duoi 3601.4; TP1 duoi BSL 3620.78, TP2 3630"
+    "ly_do": "quet SSL 3585.39 xuong 3582.43 (20:30 28/12); CHoCH tren 3600.62 luc 06:00; BOS tren 3609.29 luc 08:00 len HH 3615.07; HL 3595.57 (09:00); nen 10:30 quet day 3604.77 xuong 3601.4 roi len thu 2 dinh 3615.07 (BSL); OB nen 10:00 3604.77-3610.39, discount duoi EQ 3605.32 (3595.57-3615.07); SL duoi 3601.4; TP1 duoi BSL 3620.78, TP2 3630",
+    "khop_luc": "29/12 11:30",
+    "tp1_luc": "29/12 14:00",
+    "hoa_von_luc": "29/12 17:00",
+    "after_post_url": "https://www.tiktok.com/@nhateliot94/video/7724693403019136277",
+    "after_request_id": "994ca35fa4004aeb96c9002132105b5a",
+    "anh_after": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_2_1900after.jpg"
+    ],
+    "ket_qua": "khop 11:30 (low 3603.6), TP1 3620 nen 14:00 (high 3621.09), khong cham TP2 (cao nhat 3623.32), nen 17:00 low 3600.62 duoi ca vung entry -> dong hoa von (SL da doi ve entry)"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "sell",
+    "entry": [
+     3604,
+     3607
+    ],
+    "sl": 3613,
+    "tp": [
+     3590,
+     3583
+    ],
+    "gio_dang": "29/12 18:58",
+    "nen_cuoi": "29/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7724694121205566728",
+    "request_id": "68c49359d6a7448ca589f5a60420b02b",
+    "ly_do": "quet BSL 3621.1/3621.2 len 3623.32 (15:30); BOS duoi 3602.37 (17:00-17:30) xuong 3585.26 (SSL); LH 3611.41; OB 16:30 3605.55-3611.41; premium tren EQ 3604.29; FVG 3596.19-3600.62; SL tren LH; TP1 3590, TP2 3583 duoi SSL"
    }
   ]
  }
