@@ -282,7 +282,7 @@ def text_sprite(t, size, color=WHITE, weight='xb', shadow=True, stroke=0, pad=24
     return im
 
 
-def text_block(t, size, color=WHITE, weight='black', maxw=960, lh=1.12, colors=None):
+def text_block(t, size, color=WHITE, weight='black', maxw=960, lh=1.34, colors=None):  # 29/12: giãn dòng, dấu tiếng Việt không chạm dòng trên
     """Khối chữ nhiều dòng CĂN GIỮA từng dòng, tự giảm cỡ cho vừa maxw, ngắt dòng cân đối."""
     words = str(t).split()
     while True:
@@ -555,7 +555,7 @@ def layout_words(words, size, maxw=900, seed=0, cy=0.5, weight='xb'):
             break
         size -= 4
     sp = tw(f, ' ') + size * 0.06
-    lh = size * 1.16
+    lh = size * 1.36  # 29/12 chủ: dòng sát quá, dấu câu đè nhau
     y0 = H * cy - lh * (len(lines) - 1) / 2
     pos, li_of = [], []
     for li, ln in enumerate(lines):
