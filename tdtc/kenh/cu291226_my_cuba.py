@@ -117,7 +117,7 @@ S.append(dict(at=4, bg='grid', tint='blue', tr='cut', el=[
 # ---------- 5–7: thế giới kết nối
 S.append(photo(5, 'p09_ban_do_the_gioi.jpg', dim=0.3, overlay='blue', overlay_a=0.2, el=[
     wd('KHOẢNG CÁCH ĐỊA LÝ', 5, y=0.38, size=124),
-    wd('KHÔNG CÒN QUYẾT ĐỊNH', 5, y=0.52, size=124, box=['KHÔNG', 'CÒN']),
+    wd('KHÔNG CÒN QUYẾT ĐỊNH', 5, y=0.555, size=124, box=['KHÔNG', 'CÒN']),
 ]))
 S.append(dict(at=6, bg='grid', tint='blue', el=[
     wd('CÁC QUỐC GIA KẾT NỐI QUA', 6, y=0.13, size=90, c='white'),
@@ -176,9 +176,9 @@ S.append(dict(at=13, bg='grid', tint='red', tr='cut', el=[
 ]))
 # ---------- 14–23: chuỗi chi phí
 S.append(dict(at=14, bg='black', el=[
-    vcard('p04_cang_container.jpg', 14, y=0.4, anim='up'),
-    big('ĐỘ MỞ THƯƠNG MẠI LỚN', 14, kw='độ mở', y=0.82, size=90, c='white', shake=False),
-    big('PHỤ THUỘC NĂNG LƯỢNG NHẬP KHẨU', 14, kw='phụ thuộc', y=0.9, size=74, c='yellow', shake=False),
+    vcard('p04_cang_container.jpg', 14, y=0.36, w=780, anim='up'),
+    big('ĐỘ MỞ THƯƠNG MẠI LỚN', 14, kw='độ mở', y=0.77, size=84, c='white', shake=False),
+    big('PHỤ THUỘC NĂNG LƯỢNG NHẬP KHẨU', 14, kw='phụ thuộc', y=0.88, size=74, c='yellow', shake=False),
 ]))
 S.append(dict(at=15, bg='grid', tint='gold', el=[
     cut('c02_thung_dau.png', 15, x=0.34, y=0.36, w=440),
@@ -195,7 +195,7 @@ S.append(dict(at=16, bg='grid', tint='gold', el=[
     wd('CHI PHÍ ĐẦU VÀO CAO HƠN', 16, kw='chi phí', y=0.76, size=110, box=['CAO', 'HƠN']),
 ]))
 S.append(photo(17, 'p03_cay_xang.jpg', punch=True, dim=0.25, overlay='gold', overlay_a=0.18, el=[
-    wd('VÍ DỤ RẤT GẦN GŨI', 17, y=0.3, size=100, c='white'),
+    wd('VÍ DỤ RẤT GẦN GŨI', 17, y=0.2, size=100, c='white'),
     big('GIÁ XĂNG', 17, kw='giá xăng', y=0.45, size=230, c='yellow'),
 ]))
 S.append(dict(at=18, bg='grid', tint='gold', el=[
@@ -215,9 +215,9 @@ S.append(dict(at=20, bg='grid', tint='gold', tr='cut', el=[
 S.append(dict(at=21, bg='grid', tint='red', el=[
     wd('ĐỂ BÙ ĐẮP CHI PHÍ', 21, y=0.16, size=96, c='gray'),
     wd('GIÁ CƯỚC', 21, kw='giá cước', y=0.34, size=150, c='white'),
-    cut('c20_kien_hang.png', 21, kw='giá cước', x=0.8, y=0.24, w=260),
+    cut('c20_kien_hang.png', 21, kw='giá cước', x=0.32, y=0.73, w=300),
     wd('GIÁ HÀNG HÓA', 21, kw='giá hàng', y=0.52, size=150, c='yellow'),
-    cut('c10_mui_ten_tang.png', 21, kw='giá hàng', y=0.72, w=300),
+    cut('c10_mui_ten_tang.png', 21, kw='giá hàng', x=0.68, y=0.72, w=300),
 ]))
 S.append(photo(22, 'p16_sieu_thi.jpg', dim=0.3, el=[
     cut('c24_hoa_don.png', 22, kw='chi tiêu', x=0.78, y=0.6, w=300),
@@ -336,9 +336,9 @@ S.append(dict(at=41, bg='grid', tint='green', el=[
     wd('TÁC ĐỘNG TRỰC TIẾP TƯƠNG ĐỐI HẠN CHẾ', 41, y=0.66, size=120, box=['HẠN', 'CHẾ']),
 ]))
 S.append(dict(at=42, bg='grid', tint='red', el=[
-    wd('NẾU QUAN HỆ', 42, y=0.15, size=86, c='white'),
-    wd('MỸ NGA TRUNG QUỐC', 42, y=0.3, size=170, hl=['NGA'], box=['TRUNG', 'QUỐC']),
-    wd('CĂNG THẲNG HƠN', 42, y=0.5, size=100, c='red'),
+    wd('NẾU QUAN HỆ', 42, y=0.1, size=86, c='white'),
+    wd('MỸ NGA TRUNG QUỐC', 42, y=0.31, size=170, hl=['NGA'], box=['TRUNG', 'QUỐC']),
+    wd('CĂNG THẲNG HƠN', 42, y=0.52, size=100, c='red'),
     cut('c12_chuoi_xich.png', 42, kw='rủi ro', y=0.68, w=700),
     wd('RỦI RO PHỨC TẠP HƠN NHIỀU', 42, y=0.84, size=86, hl=['PHỨC', 'TẠP']),
 ]))
@@ -377,8 +377,8 @@ S.append(dict(at=48, bg='grid', tint='green', el=[
 ]))
 S.append(dict(at=49, bg='grid', tint='gold', el=[
     big('KỊCH BẢN 2', 49, y=0.24, size=150, c='yellow'),
-    cut('c29_dong_ho_cat.png', 49, kw='kéo dài', y=0.44, w=280),
-    wd('KÉO DÀI TÁC ĐỘNG GIÁN TIẾP TĂNG', 49, y=0.66, size=120, box=['GIÁN', 'TIẾP']),
+    cut('c29_dong_ho_cat.png', 49, kw='kéo dài', y=0.42, w=230),
+    wd('KÉO DÀI TÁC ĐỘNG GIÁN TIẾP TĂNG', 49, y=0.7, size=120, box=['GIÁN', 'TIẾP']),
 ]))
 S.append(dict(at=50, bg='grid', tint='gold', el=[
     wd('NGƯỜI DÂN CẢM NHẬN QUA', 50, y=0.13, size=92, c='white'),
@@ -410,10 +410,10 @@ S.append(dict(at=54, bg='sat', lat=V54[0], lon=V54[1], z0=3.05, z1=V54[2], zoom_
     wd('MỘT CUỘC XUNG ĐỘT', 54, y=0.13, size=96, c='white'),
     wd('BẮT ĐẦU TỪ MỘT HÒN ĐẢO NHỎ', 54, y=0.275, size=96, hl=['HÒN', 'ĐẢO']),
     arc(HAVANA, HANOI, 'yellow', V54, bend=0.3, at=54, kw='dầu mỏ', dur=2.6, lw=9),
-    lab('DẦU MỎ', 54, 0.8, 0.42, size=50, kw='dầu mỏ', c='white'),
-    lab('NGÂN HÀNG', 54, 0.62, 0.32, size=50, kw='ngân hàng', c='white'),
-    lab('TỶ GIÁ', 54, 0.4, 0.42, size=50, kw='tỷ giá', c='white'),
-    lab('CHUỖI CUNG ỨNG', 54, 0.27, 0.32, size=50, kw='chuỗi cung ứng', c='white'),
+    lab('DẦU MỎ', 54, 0.8, 0.45, size=50, kw='dầu mỏ', c='white'),
+    lab('NGÂN HÀNG', 54, 0.62, 0.37, size=50, kw='ngân hàng', c='white'),
+    lab('TỶ GIÁ', 54, 0.4, 0.45, size=50, kw='tỷ giá', c='white'),
+    lab('CHUỖI CUNG ỨNG', 54, 0.25, 0.37, size=50, kw='chuỗi cung ứng', c='white'),
 ]))
 S.append(photo(54, 'p02_bua_com.jpg', kw='bàn ăn', punch=True, dim=0.3, tr='zoom', el=[
     wd('ĐẾN TẬN BÀN ĂN NHÀ BẠN', 54, kw='bàn ăn', y=0.42, size=130, box=['BÀN', 'ĂN']),
