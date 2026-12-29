@@ -18,8 +18,10 @@ jobs:
         run: |
           mkdir -p out
           for g in ${{ github.event.inputs.goi }}; do
-            url=$(curl -sL -A "Mozilla/5.0" "https://kenney.nl/assets/$g" | grep -oE 'https://kenney\.nl/media/pages/assets/[^"]+\.zip' | head -1)
-            echo "$g -> $url"
+            curl -sL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" -o "p_$g.html" -w "$g trang %{http_code}\n" "https://kenney.nl/assets/$g"
+            url=$(grep -oE '(https://kenney\.nl)?/media/pages/assets/[^"'"'"' ]+\.zip' "p_$g.html" | head -1)
+            case "$url" in /*) url="https://kenney.nl$url";; esac
+            echo "$g -> $url"; [ -z "$url" ] && grep -oiE 'href="[^"]*(zip|download)[^"]*"' "p_$g.html" | head -5
             [ -z "$url" ] && continue
             curl -sL -A "Mozilla/5.0" -o "raw_$g.zip" "$url" || continue
             mkdir -p "x_$g" && unzip -q -o "raw_$g.zip" -d "x_$g" || continue
@@ -31,7 +33,7 @@ jobs:
             echo "$g: $(ls pk/$g | wc -l) file" >> out/danh_sach.txt
             ls pk/$g | head -200 >> out/danh_sach.txt
           done
-          cat out/danh_sach.txt | head -60
+          touch out/danh_sach.txt; cat out/danh_sach.txt | head -60
       - name: Dua len release
         env:
           GH_TOKEN: ${{ github.token }}
