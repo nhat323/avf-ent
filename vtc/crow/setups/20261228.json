@@ -52,11 +52,14 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow4_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "sl",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724322191252131090",
     "request_id": "689008084b774d8c997d59ce462f2f19",
-    "dem_song": "0 = 3585.39 (11:00, ket thuc ABC tu dinh 3642.91); s1 ->3620.78 (12:00); s2 3587.51 (14:30, hoi 0.94, khong thung 3585.39); s3: (i) ->3606.27 (15:30), (ii) 3596.09 (17:30); entry Fibo 0.5-0.618 cua (i) = 3596.9-3594.7; SL duoi day s2/diem dau s1; TP1 s3 = 1.0 s1 (3622.9), TP2 1.618 s1 (3644.8)"
+    "dem_song": "0 = 3585.39 (11:00, ket thuc ABC tu dinh 3642.91); s1 ->3620.78 (12:00); s2 3587.51 (14:30, hoi 0.94, khong thung 3585.39); s3: (i) ->3606.27 (15:30), (ii) 3596.09 (17:30); entry Fibo 0.5-0.618 cua (i) = 3596.9-3594.7; SL duoi day s2/diem dau s1; TP1 s3 = 1.0 s1 (3622.9), TP2 1.618 s1 (3644.8)",
+    "khop_luc": "28/12 19:00",
+    "sl_luc": "28/12 20:00",
+    "ghi_chu": "khop nen 19:00 (low 3591.18), dinh SL 3586 nen 20:00 (low 3585.54); truoc do cao nhat 3600.36 chua cham TP1 -> khong dang ket qua"
    }
   ],
   "crow5": [
@@ -109,11 +112,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261228/crow5_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7724322222709509383",
     "request_id": "5c7467f2ce974996acc8a1b3e84d85c0",
-    "ly_do": "quet BSL 3619.59 len 3620.78 (12:00), BOS duoi 3597.12 luc 14:30 xuong 3587.51; LH 3610.38 -> 3606.27 -> 3605.25 -> 3603.16 (BSL cum 3605-3606); OB nen 13:00-13:30 3604-3610.38, premium tren EQ 3603.09 cua 3620.78-3585.39; SL tren LH 3610.38; TP1 SSL 3596.09/3596.22, TP2 tren SSL 3585.39"
+    "ly_do": "quet BSL 3619.59 len 3620.78 (12:00), BOS duoi 3597.12 luc 14:30 xuong 3587.51; LH 3610.38 -> 3606.27 -> 3605.25 -> 3603.16 (BSL cum 3605-3606); OB nen 13:00-13:30 3604-3610.38, premium tren EQ 3603.09 cua 3620.78-3585.39; SL tren LH 3610.38; TP1 SSL 3596.09/3596.22, TP2 tren SSL 3585.39",
+    "ghi_chu": "khong khop (dinh sau dang 3600.62 < 3607 truoc khi qua TP); nen 19:00 low 3591.18 qua TP1 3596 -> het hieu luc"
    }
   ]
  },
