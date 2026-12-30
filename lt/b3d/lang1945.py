@@ -298,6 +298,7 @@ def build_extra(name, B):
         if B.get('chay'): chay_lan(B)
         if B.get('dung'): dung_lai(B)
         if B.get('kho'): kho_chung(B)
+        if B.get('nuoc'): lang_chai(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -526,6 +527,8 @@ def animate_tre(tt, b3):
         for g in CHAY_G: show[g] = bool(b3.get(g))
     if GROUPS.get('lan_cot'):
         for g in DUNG_G: show[g] = bool(b3.get(g))
+    if GROUPS.get('leu_om'):
+        for g in NUOC_G: show[g] = bool(b3.get(g))
     if GROUPS.get('kho_cot') or GROUPS.get('kho_thap'):
         for g in KHO_G: show[g] = bool(b3.get(g))
         show['cua_dong'] = bool(b3.get('kho_vach')) and not b3.get('cua_mo')
@@ -1793,3 +1796,159 @@ def kho_chung(B):
         cyl(.24, .32, (cx, 1.85, .16), (.70, .58, .34), v=14, grp='thung_gui'); cone(.23, .05, .16, (cx, 1.85, .4), THOC, v=14, grp='thung_gui')
     cyl(.28, .14, (X + 2.75, 1.4, .07), (.66, .54, .32), v=14, grp='tro_xoan'); cyl(.26, .03, (X + 2.75, 1.4, .14), TRO, v=14, grp='tro_xoan')
     for k in range(7): box((.5, .06, .02), (X + 2.0 + k * .03, 1.35 + k * .05, .06 + k * .01), LA, rot=(0, 0, .3 + k * .25), grp='tro_xoan')
+
+
+# ---------- 31/12 (tập 38 «Người chết vì bệnh»): làng chài ven sông, nước bẩn → lọc, đun, rửa tay tro, nhà tiêu hai ngăn ----------
+NUOC_G = ('ban', 'chum_song', 'loc', 'loc_chay', 'loc_mat', 'nuoc_trong', 'dun', 'chum_nap', 'trau', 'xi', 'leu_om', 'tro_rua', 'voi', 'coc_do', 'may_no')
+DUC = (.50, .44, .28); DUC2 = (.42, .36, .22); TRONG = (.62, .82, .86); CAT = (.90, .80, .56); SOI = (.62, .60, .56); VOI_B = (.97, .97, .94)
+TRAU = (.86, .70, .40); GI = (.52, .30, .18); RAC = (.30, .26, .18)
+
+
+def _nha_san(x, y, w=4.0, d=2.6, zf=.9, seed=0):
+    """nhà sàn tre làng chài: sàn trên cột, vách phên, mái tranh, cầu thang trước"""
+    for ix in (-1, 0, 1):
+        for iy in (-1, 1): cyl(.07, zf, (x + ix * (w / 2 - .1), y + iy * (d / 2 - .1), zf / 2), GO2, v=8)
+    box((w + .2, d + .2, .08), (x, y, zf), GO)
+    box((w, d, 1.5), (x, y + .05, zf + .79), PHEN)
+    box((.9, .06, 1.25), (x - .6, y - d / 2 - .02, zf + .66), DEN)
+    s = math.atan2(1.1, d / 2 + .5)
+    for sy in (-1, 1): box((w + .8, (d / 2 + .5) / math.cos(s), .22), (x, y + sy * (d / 2 + .5) / 2, zf + 2.05), TRANH if sy < 0 else TRANH2, rot=(-sy * s, 0, 0), bevel=.05)
+    for sx in (-1, 1): line((x - .6 + sx * .3, y - d / 2 - .9, 0), (x - .6 + sx * .3, y - d / 2 - .05, zf), .03, TRE)
+    for k in range(3): line((x - .9, y - d / 2 - .65 + k * .22, .22 + k * .25), (x - .3, y - d / 2 - .65 + k * .22, .22 + k * .25), .02, TRE)
+
+
+def _thuyen_nan(x, y, z=-.32, L=3.2):
+    """thuyền nan nhỏ (thúng chai dài) trên sông"""
+    ball(.5, (x, y, z), (.30, .24, .16), scale=(L / 1.0, .7, .45), smooth=True)
+    box((L * .8, .7, .04), (x, y, z + .2), (.40, .32, .20))
+    line((x - L * .3, y, z + .25), (x + L * .45, y + .4, z + 1.4), .025, TRE)
+
+
+def _chum(x, y, r=.32, h=.62, top=DUC, nap=False, grp=None, z=0.0):
+    cyl(r * .78, h * .2, (x, y, z + h * .1), CHUM, v=16, grp=grp)
+    ball(r, (x, y, z + h * .55), CHUM, scale=(1, 1, h / (2 * r) * 1.05), grp=grp)
+    cyl(r * .7, .08, (x, y, z + h + .02), CHUM, v=16, grp=grp)
+    cyl(r * .62, .02, (x, y, z + h + .05), top, v=16, grp=grp)
+    if nap: cone(r * .78, r * .2, .12, (x, y, z + h + .13), (.66, .54, .32), v=16, grp=grp)
+
+
+def lang_chai(B):
+    """B.nuoc=1 (set 'xuong'): LÀNG CHÀI ven sông ở góc riêng X0 = B.nuoc_x (mặc định 580) – máy quay cộng X0 vào x.
+    Toạ độ địa phương: bãi đất (chỗ đứng) y -0.8..1.6, x -14..14; mép sông y 4.6, mặt nước đục z -.35 (y ≥ 4.6).
+    Nhà sàn A (-8.0, 3.4), nhà sàn B (6.8, 3.5); cầu tre múc nước (bến) x -2.6 từ y 4.0 ra y 7; 2 thuyền nan trên sông.
+    Khóa b3: ban 1 (rác, cá ươn, phân, nước đọng sẫm dọc mép sông quanh bến (-4.5..0, 4.0) và (9..12, 4.0)),
+      chum_song 1 (3 chum nước sông vàng đục cạnh nhà A (-6.0..-4.8, 2.2)), coc_do 1 (cọc tre buộc vải đỏ ở đầu bến (-1.8, 4.2)),
+      loc_mat 1 (mô hình lọc cắt dọc trên ghế (3.4, 1.9): sỏi to – sỏi nhỏ – than – cát), loc 1 (giá tre 4 cột (1.6, 2.4): chum lọc trên z 1.15 + chum hứng dưới),
+      loc_chay 1 (dòng nhỏ giọt), nuoc_trong 1 (mặt nước trong ở chum hứng + bát), dun 1 (bếp đất tiết kiệm củi + nồi đồng to (-2.8, 1.9)),
+      chum_nap 1 (2 chum nước sôi để nguội có nắp + gáo (-1.6, 2.3)), trau 1 (đống trấu + 2 bao (-4.2, 2.3)), tro_rua 1 (chậu tro + chum rửa tay (.5, 2.0)),
+      voi 1 (vệt vôi trắng ở chỗ bẩn cũ – dùng THAY ban), xi 1 (nhà tiêu hai ngăn (-12.6, 1.6) + rổ tro), leu_om 1 (lều cách ly (10.6, 1.9): 2 chiếu + nồi cháo),
+      may_no 1 (Ở XƯỞNG, toạ độ gốc: máy nổ ô tô cũ gỉ sét trên sân trước lán (2.4, .2))."""
+    X = B.get('nuoc_x', 580)
+    box((70, 46, .2), (X, 4.6 - 23, -.1), DAT)
+    box((70, .8, .6), (X, 4.6, -.3), DAT2)                                                    # mép bờ
+    box((30, 2.4, .025), (X, .4, .012), (.74, .60, .40))                                        # bãi đất nện
+    box((90, 40, .1), (X, 4.6 + 20, -.4), (.40, .50, .40))                                                  # sông đục
+    for k in range(14): box((1.0 + (k % 4) * .5, .12, .02), (X - 30 + k * 4.6, 6 + (k * 7 % 11), -.34), (.56, .62, .50))
+    box((90, 10, .1), (X, 45, -.1), (.55, .62, .32))                                            # bờ bên kia
+    for i in range(12): bui_tre(X - 28 + i * 5, 46 + (i % 3), n=5, hmax=8, seed=580 + i)
+    bui_tre(X - 16.5, 2.5, seed=593); cay(X + 15.5, 2.0, seed=594); cay(X - 5, -9, seed=595); cay(X + 6, -10, seed=596)
+    rnd = random.Random(38)
+    for i in range(110):
+        gx, gy = rnd.uniform(X - 24, X + 24), rnd.uniform(-14, 4.2)
+        if -1.4 < gy < 4.3 and X - 14.5 < gx < X + 14.5: continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    _nha_san(X - 8.0, 3.4, seed=1); _nha_san(X + 6.8, 3.5, w=3.6, seed=2)
+    # bến múc nước: cầu tre ra sông
+    bx = X - 2.6
+    for k in range(4):
+        for sx in (-.35, .35): cyl(.05, 1.0, (bx + sx, 4.4 + k * .85, -.25), GO2, v=8)
+    for k in range(9): box((1.0, .26, .05), (bx, 4.2 + k * .34, .1), TRE if k % 2 else (.60, .66, .34))
+    _thuyen_nan(X - 6.5, 8.2); _thuyen_nan(X + 3.5, 9.8, L=2.8)
+    for k in range(3): line((X + 11.0 + k * 1.4, 3.3, 0), (X + 11.0 + k * 1.4, 3.3, 1.8), .04, TRE)        # sào phơi lưới
+    line((X + 10.8, 3.3, 1.7), (X + 14.0, 3.3, 1.7), .025, TRE)
+    for k in range(10): line((X + 11.0 + k * .3, 3.3, 1.7), (X + 11.05 + k * .3, 3.25, .5), .01, (.30, .28, .24))
+    # ---- bãi bẩn
+    for cx_, cy_, w_ in ((X - 4.4, 4.0, 2.6), (X - .8, 4.05, 1.8), (X + 10.6, 4.0, 2.4), (X - 6.2, 2.2, .9)):
+        box((w_, .9 if cy_ > 3 else .7, .02), (cx_, cy_, .03), RAC, grp='ban')
+        box((w_ * .5, .5, .02), (cx_ + .3, cy_ + .1, .045), (.24, .30, .22), grp='ban')           # nước đọng xanh sẫm
+        box((w_ * 1.05, 1.0 if cy_ > 3 else .8, .015), (cx_, cy_, .028), VOI_B, grp='voi')
+    for k in range(16):
+        ax, ay = (X - 5.4 + (k % 8) * .45, 3.8 + (k // 8) * .3) if k < 12 else (X + 9.8 + (k - 12) * .5, 4.0)
+        if k % 3 == 0: ball(.12, (ax, ay, .06), GI if k % 2 else (.36, .28, .18), scale=(1.3, 1, .45), grp='ban', smooth=False)   # phân
+        elif k % 3 == 1: ball(.07, (ax, ay, .05), (.70, .72, .68), scale=(2.4, .8, .5), grp='ban')                              # cá ươn
+        else: box((.25, .18, .04), (ax, ay, .05), (.46, .40, .26), rot=(0, 0, k), grp='ban')                                     # rác
+    # ---- chum nước sông
+    for k, cx_ in enumerate((-6.0, -5.35, -4.7)): _chum(X + cx_, 2.25 - (k % 2) * .1, top=DUC, grp='chum_song')
+    cyl(.13, .05, (X - 4.4, 1.85, .03), (.62, .46, .26), grp='chum_song'); line((X - 4.3, 1.85, .05), (X - 3.9, 1.7, .08), .02, GO, grp='chum_song')  # gáo
+    # ---- cọc đỏ
+    cyl(.05, 1.8, (X - 1.8, 4.2, .9), TRE, v=8, grp='coc_do'); box((.55, .04, .38), (X - 1.5, 4.18, 1.58), (.86, .14, .10), grp='coc_do')
+    # ---- mô hình lọc cắt dọc
+    mx, my = X + 3.4, 1.9
+    for sx in (-1, 1):
+        for sy in (-1, 1): cyl(.03, .45, (mx + sx * .3, my + sy * .2, .22), GO, v=6, grp='loc_mat')
+    box((.75, .5, .04), (mx, my, .46), GO2, grp='loc_mat')
+    box((.6, .04, .8), (mx, my + .2, .88), GO, grp='loc_mat')                                                        # vách sau
+    for sx in (-1, 1): box((.04, .4, .8), (mx + sx * .3, my, .88), GO, grp='loc_mat')
+    for k, (h_, c_) in enumerate(((.12, SOI), (.1, (.74, .72, .66)), (.12, THAN), (.16, CAT), (.12, (.54, .48, .32)))):
+        z_ = .48 + sum((.12, .1, .12, .16, .12)[:k]) + h_ / 2
+        box((.56, .36, h_), (mx, my, z_), c_, grp='loc_mat')
+    for k in range(10): ball(.045, (mx - .24 + (k % 5) * .12, my - .17, .54 + (k // 5) * .03), SOI, grp='loc_mat', smooth=False)
+    # ---- giá lọc lớn
+    lx, ly = X + 1.6, 2.4
+    for sx in (-1, 1):
+        for sy in (-1, 1): cyl(.05, 1.75, (lx + sx * .45, ly + sy * .4, .87), TRE, v=8, grp='loc')
+    for z_ in (.85, 1.0):
+        for sy in (-1, 1): line((lx - .5, ly + sy * .4, z_), (lx + .5, ly + sy * .4, z_), .03, TRE, grp='loc')
+    box((1.0, .9, .05), (lx, ly, 1.02), (.60, .66, .34), grp='loc')
+    _chum(lx, ly, r=.4, h=.75, top=DUC, grp='loc', z=1.05)
+    _chum(lx, ly - .05, r=.32, h=.55, top=(.40, .34, .26), grp='loc')
+    cyl(.31, .025, (lx, ly - .05, .61), TRONG, v=16, grp='nuoc_trong')
+    cyl(.012, .5, (lx, ly - .02, .82), TRONG, v=6, grp='loc_chay')
+    for k in range(3): ball(.025, (lx, ly - .02, .62 + k * .16), TRONG, grp='loc_chay')
+    cyl(.11, .06, (lx + .7, ly - .45, .45), (.92, .90, .84), grp='nuoc_trong'); cyl(.09, .02, (lx + .7, ly - .45, .48), TRONG, grp='nuoc_trong')
+    cyl(.18, .4, (lx + .7, ly - .45, .2), GO2, grp='nuoc_trong')                                                     # ghế kê bát
+    # ---- bếp đun nước chung
+    ex, ey = X - 2.8, 1.9
+    box((1.1, .9, .5), (ex, ey, .25), (.62, .44, .30), grp='dun', bevel=.08)
+    box((.4, .1, .25), (ex, ey - .46, .15), DEN, grp='dun')                                                         # cửa bếp
+    cyl(.42, .5, (ex, ey + .05, .75), DONG, v=20, grp='dun'); cyl(.44, .05, (ex, ey + .05, 1.0), (.66, .40, .18), v=20, grp='dun')
+    cyl(.4, .02, (ex, ey + .05, 1.01), TRONG, v=20, grp='dun')
+    cyl(.08, .9, (ex + .4, ey + .35, .95), (.46, .32, .24), v=10, grp='dun')                                       # ống khói đất
+    for k, cx_ in enumerate((-1.75, -1.15)): _chum(X + cx_, 2.35, r=.3, h=.6, top=TRONG, nap=True, grp='chum_nap')
+    cyl(.12, .04, (X - 1.45, 1.95, .02), (.62, .46, .26), grp='chum_nap'); line((X - 1.35, 1.95, .04), (X - 1.0, 1.8, .06), .02, GO, grp='chum_nap')
+    # ---- trấu
+    cone(.9, .1, .7, (X - 4.4, 2.5, .35), TRAU, v=18, grp='trau')
+    for k in range(2): ball(.3, (X - 3.6 + k * .1, 2.1 + k * .45, .3), (.80, .74, .58), scale=(.9, .8, 1.1), grp='trau')
+    # ---- rửa tay bằng tro
+    tx_, ty_ = X + .5, 2.0
+    cyl(.25, .45, (tx_ + .15, ty_ - .05, .22), GO2, v=12, grp='tro_rua')
+    cyl(.28, .12, (tx_ + .15, ty_ - .05, .5), (.66, .54, .32), v=14, grp='tro_rua'); cyl(.25, .03, (tx_ + .15, ty_ - .05, .57), TRO, v=14, grp='tro_rua')
+    _chum(tx_ + .8, ty_ + .1, r=.26, h=.5, top=TRONG, grp='tro_rua')
+    cyl(.1, .04, (tx_ + .8, ty_ - .25, .03), (.62, .46, .26), grp='tro_rua')
+    # ---- nhà tiêu hai ngăn
+    hx, hy = X - 12.6, 1.6
+    box((2.2, 1.3, .55), (hx, hy + .1, .27), (.62, .50, .36), grp='xi')                                            # bể chứa (2 ngăn) nổi trên đất
+    box((.06, 1.3, .55), (hx, hy + .1, .28), (.40, .32, .24), grp='xi')                                             # vách chia ngăn
+    for sx in (-1, 1): box((.5, .06, .3), (hx + sx * .55, hy - .56, .3), (.48, .38, .28), grp='xi')                 # cửa lấy phân 2 ngăn
+    box((2.2, 1.3, 1.5), (hx, hy + .1, 1.3), PHEN, grp='xi')
+    for sx in (-1, 1): box((.75, .06, 1.25), (hx + sx * .55, hy - .56, 1.2), GO if sx < 0 else (.36, .26, .16), grp='xi')
+    box((2.7, 1.9, .2), (hx, hy + .1, 2.15), TRANH, bevel=.05, grp='xi')
+    box((1.4, .5, .25), (hx, hy - .85, .12), DA, grp='xi')                                                          # bậc
+    cyl(.24, .16, (hx + 1.45, hy - .6, .08), (.66, .54, .32), v=14, grp='xi'); cyl(.22, .03, (hx + 1.45, hy - .6, .17), TRO, v=14, grp='xi')
+    # ---- lều cách ly người ốm
+    ux, uy = X + 10.6, 1.9
+    for sx in (-1, 1):
+        for sy in (-1, 1): cyl(.05, 1.9, (ux + sx * 1.3, uy + sy * .9, .95), TRE, v=8, grp='leu_om')
+    s = math.atan2(.6, 1.1)
+    for sy in (-1, 1): box((3.0, 1.2 / math.cos(s), .12), (ux, uy + sy * .55, 2.2), (.66, .58, .32), rot=(-sy * s, 0, 0), grp='leu_om')
+    for k in range(2): box((.9, 1.6, .03), (ux - .55 + k * 1.1, uy + .1, .03), (.86, .74, .48), grp='leu_om')     # chiếu
+    for k in range(3): ball(.12, (ux - .9 + k * .9, uy + .75, .1), (.62, .56, .50), grp='leu_om')                  # hòn kê
+    cyl(.18, .2, (ux + 1.0, uy - .6, .1), (.36, .30, .26), grp='leu_om'); cyl(.16, .02, (ux + 1.0, uy - .6, .21), (.94, .92, .84), grp='leu_om')  # nồi cháo
+    # ---- máy nổ cũ ở XƯỞNG (toạ độ gốc)
+    gx_, gy_ = 2.4, .2
+    box((.9, .55, .5), (gx_, gy_, .3), GI, grp='may_no', bevel=.03)
+    for k in range(4): cyl(.09, .28, (gx_ - .3 + k * .2, gy_, .68), (.44, .26, .16), v=10, grp='may_no')
+    box((.95, .35, .08), (gx_, gy_, .8), (.40, .24, .14), grp='may_no')
+    cyl(.28, .1, (gx_ - .52, gy_, .35), SAT2, rot=(0, 1.5708, 0), v=20, grp='may_no')                              # bánh đà
+    line((gx_ + .45, gy_ - .2, .2), (gx_ + .75, gy_ - .35, .05), .03, (.36, .22, .12), grp='may_no')
+    box((1.4, 1.0, .06), (gx_, gy_, .03), (.40, .32, .22), grp='may_no')                                            # tấm gỗ kê
