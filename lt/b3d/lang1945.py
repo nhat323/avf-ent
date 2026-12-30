@@ -297,6 +297,7 @@ def build_extra(name, B):
         if B.get('van'): van_chuyen(B)
         if B.get('chay'): chay_lan(B)
         if B.get('dung'): dung_lai(B)
+        if B.get('kho'): kho_chung(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -525,6 +526,10 @@ def animate_tre(tt, b3):
         for g in CHAY_G: show[g] = bool(b3.get(g))
     if GROUPS.get('lan_cot'):
         for g in DUNG_G: show[g] = bool(b3.get(g))
+    if GROUPS.get('kho_cot') or GROUPS.get('kho_thap'):
+        for g in KHO_G: show[g] = bool(b3.get(g))
+        show['cua_dong'] = bool(b3.get('kho_vach')) and not b3.get('cua_mo')
+        show['khoa3'] = bool(b3.get('khoa3')) and not b3.get('cua_mo')
     show['lan_mai'] = not (b3.get('chay_xong') or b3.get('lan_cot'))
     show['chai_tat'] = show['chai'] and not (on and b3.get('den_o') == 'ban')
     show['chai_sang'] = show['chai'] and on and b3.get('den_o') == 'ban'
@@ -1665,3 +1670,126 @@ def dung_lai(B):
     for k in range(6):
         ball(rnd.uniform(.35, .6), (-6.0 + rnd.uniform(-.8, .8), 5.6 + rnd.uniform(-.5, .5), .05), CHAR2 if k % 2 else TRO, scale=(1.4, 1, .5), grp='don_tro', smooth=False)
     box((1.38, 1.18, 1.06), (x - 3.0, y + 1.4, .53), CHAR2, grp='lo_sem')
+
+
+# ---------- 30/12 (tập 37 «Kho lương thực chung»): kho thóc chung của năm làng ----------
+KHO_G = ('kho_thap', 'kho_am', 'chuot', 'kho_cot', 'kho_chuot', 'kho_vach', 'kho_mai', 'khoa3', 'kho_the', 'bo_giong', 'phoi', 'thung_gui', 'tro_xoan', 'cua_mo')
+THOC = (.86, .70, .34); THOC2 = (.74, .58, .26); PHEN = (.72, .60, .38); TRAT = (.60, .48, .34); AM = (.24, .22, .18); MAM = (.46, .70, .26); CHUOT = (.36, .33, .32)
+
+
+def _bo(x, y, z, r, h, grp, rgb=PHEN, day=THOC):
+    """bồ thóc: thân tre đan trát đất (trụ) + vành + ngọn thóc"""
+    cyl(r, h, (x, y, z + h / 2), rgb, v=16, grp=grp)
+    for q in (.2, .55, .9): cyl(r + .015, .04, (x, y, z + h * q), (.52, .40, .24), v=16, grp=grp)
+    cone(r * .95, r * .2, .22, (x, y, z + h + .1), day, v=16, grp=grp)
+
+
+def kho_chung(B):
+    """B.kho=1 (set 'xuong'): KHO THÓC CHUNG ở góc riêng X0 = B.kho_x (mặc định 470) – máy quay cộng X0 vào x.
+    Toạ độ địa phương: sân đất (chỗ đứng) y -0.8..1.5. KHO CAO (kho mới) tâm (0, 4.0), 4.6×3.2 m, sàn z .95 trên 9 cột,
+    mặt trước y 2.4, cửa giữa (0, 2.38) cao 1.5, thang tre dựa cửa. KHO THẤP (kho đầu tiên, nền đất, mở mặt trước) tâm (-7.5, 3.6) có 3 bồ thóc.
+    Sân phơi thóc (6.8, 1.0) 5×3.2 m. Bảng thẻ kho (3.4, 2.0). Bồ thóc giống trên chân chống chuột (-3.0, 2.2).
+    Khóa b3: kho_thap 1, kho_am 1 (vệt ẩm sẫm + mầm xanh + vũng nước ở kho thấp), chuot 1 (lỗ chuột ở bồ + 2 con chuột + vệt thóc vãi),
+    kho_cot 1 (9 cột + sàn nan thưa), kho_chuot 1 (chậu sành úp đầu cột – chống chuột), kho_vach 1 (vách phên trát đất + cửa + thang + khe thoáng),
+    kho_mai 1 (mái tranh dốc, chìa rộng), khoa3 1 (3 ổ khoá trên then cửa), kho_the 1 (bảng thẻ tre gửi thóc), bo_giong 1 (bồ giống buộc vải đỏ),
+    phoi 1 (lớp thóc phơi + vệt cào + cào gỗ + thúng), thung_gui 1 (8 thúng thóc xếp hàng trước kho x -2..2, y 1.85), tro_xoan 1 (rổ tro + bó lá xoan cạnh hàng thúng),
+    cua_mo 1 (cửa mở – thấy bồ trong kho)."""
+    X = B.get('kho_x', 470)
+    box((70, 90, .2), (X, 10, -.1), DAT)
+    box((24, 2.8, .025), (X, .35, .012), (.74, .60, .40))                                   # sân đất nện
+    box((60, 30, .02), (X, 34, .01), (.55, .62, .32))                                       # ruộng xa
+    for i in range(10): bui_tre(X - 22 + i * 4.8, 22 + (i % 3), n=5, hmax=8, seed=470 + i)
+    bui_tre(X - 12.5, 6.5, seed=481); bui_tre(X + 12.0, 7.0, seed=482); cay(X + 10.5, 11, seed=483); cay(X - 3, 12, seed=484)
+    nha_nho(X - 15.5, 4.5, seed=485)
+    dong_rom(X + 11.2, 3.0)
+    rnd = random.Random(37)
+    for i in range(110):
+        gx, gy = rnd.uniform(X - 22, X + 22), rnd.uniform(-12, 10)
+        if -1.2 < gy < 6.2 and X - 10 < gx < X + 10: continue
+        cone(rnd.uniform(.08, .16), .01, rnd.uniform(.15, .35), (gx, gy, .1), rnd.choice((LA3, (.50, .66, .30), LA)), v=5)
+    # ---- kho thấp (lần đầu): nền đất, mở mặt trước
+    tx, ty, tw, td = X - 7.5, 3.6, 3.6, 2.6
+    box((tw, .1, 1.6), (tx, ty + td / 2, .8), PHEN, grp='kho_thap')
+    for sx in (-1, 1): box((.1, td, 1.6), (tx + sx * tw / 2, ty, .8), PHEN, grp='kho_thap')
+    for sx in (-1, 1):
+        for sy in (-1, 1): cyl(.07, 1.75, (tx + sx * tw / 2, ty + sy * td / 2, .87), GO2, v=8, grp='kho_thap')
+    s = math.atan2(.9, td / 2 + .4)
+    for sy in (-1, 1): box((tw + .7, (td / 2 + .4) / math.cos(s), .2), (tx, ty + sy * (td / 2 + .4) / 2, 2.05), TRANH, rot=(-sy * s, 0, 0), grp='kho_thap', bevel=.04)
+    box((tw - .1, td - .1, .03), (tx, ty, .02), DAT2, grp='kho_thap')
+    for k, dx in enumerate((-1.0, 0, 1.0)): _bo(tx + dx, ty + .4, .03, .42, 1.0, 'kho_thap')
+    box((tw - .3, 1.4, .02), (tx, ty + .2, .035), AM, grp='kho_am')                                # nền ẩm sẫm
+    for dx in (-1.0, 0, 1.0): cyl(.44, .32, (tx + dx, ty + .4, .19), (.40, .34, .24), v=16, grp='kho_am')   # chân bồ thấm nước
+    rnd = random.Random(371)
+    for k in range(26):
+        a = rnd.uniform(0, 6.28); rr = rnd.uniform(.44, .62); dx = (-1.0, 0, 1.0)[k % 3]
+        cone(.035, .004, rnd.uniform(.14, .26), (tx + dx + rr * math.cos(a), ty + .4 + rr * math.sin(a), .12), MAM, v=4, grp='kho_am')
+    for dx in (-1.0, 0, 1.0):
+        cone(.36, .1, .1, (tx + dx, ty + .4, 1.09), (.30, .36, .22), v=16, grp='kho_am')            # mặt bồ mốc xanh xám
+        for k in range(10): cone(.025, .003, .14, (tx + dx + .2 * math.cos(k * .63), ty + .4 + .2 * math.sin(k * .63), 1.18), MAM, v=4, grp='kho_am')
+    box((2.4, .9, .02), (tx + .3, ty - 1.9, .03), (.34, .48, .50), grp='kho_am')                    # vũng nước trước kho
+    ball(.1, (tx + 1.0, ty - .02, .14), DEN, scale=(1.3, .5, 1), grp='chuot', smooth=False)          # lỗ chuột khoét chân bồ
+    for k, (cx, cy, a) in enumerate(((tx + 1.4, ty - .5, .6), (tx + .3, ty - .9, -2.4))):
+        ball(.09, (cx, cy, .08), CHUOT, scale=(1.7, 1, .9), grp='chuot')
+        ball(.05, (cx + .14 * math.cos(a), cy + .14 * math.sin(a), .1), CHUOT, grp='chuot')
+        line((cx - .14 * math.cos(a), cy - .14 * math.sin(a), .06), (cx - .36 * math.cos(a), cy - .3 * math.sin(a), .02), .012, (.55, .42, .40), grp='chuot')
+    for k in range(18): ball(.03, (tx + 1.05 + k * .05, ty - .1 - k * .06, .02), THOC, grp='chuot', smooth=False)
+    # ---- kho cao (kho mới)
+    kx, ky, kw, kd, zf = X, 4.0, 4.6, 3.2, .95
+    for ix in (-1, 0, 1):
+        for iy in (-1, 0, 1):
+            px, py = kx + ix * (kw / 2 - .15), ky + iy * (kd / 2 - .15)
+            cyl(.1, zf, (px, py, zf / 2), GO, v=10, grp='kho_cot')
+            box((.26, .26, .05), (px, py, .025), DA, grp='kho_cot')                                      # đá kê chân
+            cone(.3, .1, .22, (px, py, .62), CHUM, v=14, grp='kho_chuot')                                # chậu sành úp
+    for iy in (-1, 1): box((kw + .2, .12, .12), (kx, ky + iy * (kd / 2 - .15), zf - .06), GO2, grp='kho_cot')
+    for k in range(15): box((kw + .1, .14, .04), (kx, ky - kd / 2 + .12 + k * .212, zf + .02), PHEN if k % 2 else (.66, .54, .32), grp='kho_cot')   # sàn nan thưa
+    for sx in (-1, 1): box((.1, kd, 1.7), (kx + sx * kw / 2, ky, zf + .87), TRAT, grp='kho_vach')
+    box((kw, .1, 1.7), (kx, ky + kd / 2, zf + .87), TRAT, grp='kho_vach')
+    for sx in (-1, 1): box((kw / 2 - .55, .1, 1.7), (kx + sx * (kw / 4 + .275), ky - kd / 2, zf + .87), TRAT, grp='kho_vach')
+    box((1.1, .1, .25), (kx, ky - kd / 2, zf + 1.6), TRAT, grp='kho_vach')
+    for k in range(5): box((.55, .12, .05), (kx - 1.8 + k * .9, ky - kd / 2 - .01, zf + 1.66), DEN, grp='kho_vach')   # khe thoáng dưới mái
+    for k in range(6): box((.04, .11, 1.62), (kx + (-2.2, -1.6, -1.0, 1.0, 1.6, 2.2)[k], ky - kd / 2 - .005, zf + .85), (.52, .40, .26), grp='kho_vach')   # nẹp tre
+    box((1.0, .08, 1.45), (kx, ky - kd / 2 - .02, zf + .74), GO, grp='cua_dong')                       # cánh cửa (đóng)
+    for k in range(3): box((.95, .1, .04), (kx, ky - kd / 2 - .05, zf + .25 + k * .5), GO2, grp='cua_dong')
+    for sx in (-1, 1): line((kx + sx * .32, ky - kd / 2 - 1.1, 0), (kx + sx * .32, ky - kd / 2 - .08, zf + .05), .03, TRE, grp='kho_vach')   # thang
+    for k in range(4): line((kx - .32, ky - kd / 2 - 1.1 + k * .26, k * .24 + .15), (kx + .32, ky - kd / 2 - 1.1 + k * .26, k * .24 + .15), .022, TRE, grp='kho_vach')
+    s = math.atan2(1.4, kd / 2 + .7); L = (kd / 2 + .7) / math.cos(s)
+    for sy in (-1, 1): box((kw + 1.0, L, .3), (kx, ky + sy * (kd / 2 + .7) / 2, zf + 2.45), TRANH2 if sy > 0 else TRANH, rot=(-sy * s, 0, 0), bevel=.05, grp='kho_mai')
+    line((kx - kw / 2 - .5, ky, zf + 3.15), (kx + kw / 2 + .5, ky, zf + 3.15), .09, TRE, grp='kho_mai')
+    # then + 3 ổ khoá
+    box((1.2, .06, .08), (kx, ky - kd / 2 - .1, zf + .95), SAT2, grp='khoa3')
+    for k in range(3): box((.11, .07, .14), (kx - .3 + k * .3, ky - kd / 2 - .14, zf + .87), (.40, .36, .30), grp='khoa3'); torus_(.04, .012, (kx - .3 + k * .3, ky - kd / 2 - .14, zf + .97), SAT, rot=(1.5708, 0, 0), grp='khoa3')
+    # cửa mở: cánh cửa xoay ra, lộ bồ trong kho
+    box((1.0, .08, 1.45), (kx - .9, ky - kd / 2 - .5, zf + .74), GO, rot=(0, 0, 1.2), grp='cua_mo')
+    box((kw - .3, .02, 1.6), (kx, ky + kd / 2 - .1, zf + .8), (.30, .24, .18), grp='cua_mo')
+    for dx in (-.25, .3): _bo(kx + dx, ky - kd / 2 + .55, zf + .04, .3, 1.0, 'cua_mo')
+    # bảng thẻ kho
+    bx, by = X + 3.4, 2.0
+    for sx in (-.75, .75): cyl(.05, 1.9, (bx + sx, by, .95), GO, v=8, grp='kho_the')
+    box((1.4, .06, .9), (bx, by, 1.35), PHEN, grp='kho_the')
+    for r_ in range(5):
+        box((.12, .07, .1), (bx - .58, by - .02, 1.68 - r_ * .16), (.86, .76, .50), grp='kho_the')
+        for c_ in range(3 + (r_ * 2) % 5): box((.02, .07, .1), (bx - .4 + c_ * .09, by - .02, 1.68 - r_ * .16), DEN, grp='kho_the')
+    # bồ thóc giống trên chân chống chuột
+    gx_, gy_ = X - 3.0, 2.2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(.05, .55, (gx_ + sx * .3, gy_ + sy * .3, .27), GO, v=8, grp='bo_giong'); cone(.13, .05, .1, (gx_ + sx * .3, gy_ + sy * .3, .38), CHUM, v=10, grp='bo_giong')
+    box((.8, .8, .05), (gx_, gy_, .56), GO2, grp='bo_giong')
+    _bo(gx_, gy_, .58, .32, .75, 'bo_giong')
+    cyl(.345, .1, (gx_, gy_, 1.0), (.78, .16, .12), v=16, grp='bo_giong')
+    # sân phơi
+    sx0, sy0 = X + 6.8, 1.0
+    box((5.0, 3.2, .03), (sx0, sy0, .02), (.80, .70, .52))
+    box((4.4, 2.6, .04), (sx0, sy0, .045), (.92, .72, .22), grp='phoi')
+    for k in range(7): cyl(.035, 4.1, (sx0, sy0 - 1.05 + k * .35, .07), (.82, .62, .18), rot=(0, 1.5708, 0), v=6, grp='phoi')   # luống cào
+    rnd = random.Random(372)
+    for k in range(40): ball(rnd.uniform(.06, .12), (sx0 + rnd.uniform(-2, 2), sy0 + rnd.uniform(-1.2, 1.2), .06), (.95, .78, .30), scale=(1.6, 1, .35), grp='phoi', smooth=False)
+    line((sx0 + 1.6, sy0 - .2, .06), (sx0 + 2.6, sy0 - 1.6, 1.3), .025, GO, grp='phoi'); box((.6, .06, .1), (sx0 + 1.6, sy0 - .2, .1), GO2, grp='phoi')
+    for k in range(2): cyl(.27, .35, (sx0 - 2.9, sy0 + .6 - k * .7, .18), (.70, .58, .34), v=14, grp='phoi')
+    # hàng thúng gửi kho
+    for k in range(8):
+        cx = X - 2.0 + k * .57
+        cyl(.24, .32, (cx, 1.85, .16), (.70, .58, .34), v=14, grp='thung_gui'); cone(.23, .05, .16, (cx, 1.85, .4), THOC, v=14, grp='thung_gui')
+    cyl(.28, .14, (X + 2.75, 1.4, .07), (.66, .54, .32), v=14, grp='tro_xoan'); cyl(.26, .03, (X + 2.75, 1.4, .14), TRO, v=14, grp='tro_xoan')
+    for k in range(7): box((.5, .06, .02), (X + 2.0 + k * .03, 1.35 + k * .05, .06 + k * .01), LA, rot=(0, 0, .3 + k * .25), grp='tro_xoan')
