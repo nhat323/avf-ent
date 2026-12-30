@@ -54,7 +54,7 @@ S.append(grid(2, 'purple', [
     cut('#c09_dau_hoi.png', 2, y=0.34, w=360, bob=True),
     wd('BẠN CÓ TIN KHÔNG?', 2, y=0.62, size=150, hl=['TIN']),
 ], tr='cut'))
-S.append(photo(3, 'p01_ke_nuoc_ngot.jpg', punch=True, dim=0.35, el=[
+S.append(photo(3, 'p05_ke_coca.jpg', punch=True, dim=0.35, el=[
     big('NĂM 2026', 3, y=0.26, size=170, c='yellow'),
     wd('VẪN CÓ NƠI BÁN ĐÚNG', 3, kw='vẫn', y=0.44, size=104, c='white'),
     big('10.000Đ', 3, kw='10 nghìn', y=0.58, size=190, c='lime'),
@@ -132,21 +132,21 @@ S.append(grid(13, 'gold', [
     wd('HỌ ĐANG LÀM TỪ THIỆN?', 13, y=0.66, size=140, hl=['TỪ', 'THIỆN?']),
 ]))
 S.append(grid(14, 'red', [big('KHÔNG PHẢI VẬY!', 14, size=170, c='red')], tr='cut'))
-S.append(photo(15, 'p03_day_chuyen.jpg', punch=True, dim=0.45, overlay='purple', overlay_a=0.25, tint='purple', el=[
+S.append(photo(15, 'p06_day_chuyen_coca.jpg', punch=True, dim=0.45, overlay='purple', overlay_a=0.25, tint='purple', el=[
     wd('CHÀO MỪNG ĐẾN VỚI', 15, y=0.32, size=104, c='white'),
     big('LẠM PHÁT', 15, kw='lạm phát', y=0.46, size=170, c='lime'),
     big('TÀNG HÌNH', 15, kw='tàng hình', y=0.6, size=170, c='lime'),
 ]))
 # 16–17: định nghĩa
 S.append(grid(16, 'purple', [
-    cut('c20_lon_bop.png', 16, y=0.34, w=460, bob=True),
+    cut('c25_lon_coca_bop.png', 16, y=0.34, w=460, bob=True),
     wd('LẠM PHÁT TÀNG HÌNH LÀ GÌ?', 16, y=0.66, size=130, box=['TÀNG', 'HÌNH']),
 ]))
-S.append(photo(17, 'p01_ke_nuoc_ngot.jpg', dim=0.4, el=[
+S.append(photo(17, 'p05_ke_coca.jpg', dim=0.4, el=[
     wd('GIÁ TRÊN KỆ VẪN ĐỨNG YÊN', 17, y=0.4, size=120, box=['ĐỨNG', 'YÊN']),
 ]))
 S.append(grid(17, 'purple', [
-    cut('c20_lon_bop.png', 17, y=0.3, w=400),
+    cut('c25_lon_coca_bop.png', 17, y=0.3, w=400),
     lab('KÍCH THƯỚC', 17, 0.22, 0.56, kw='kích thước', size=60, c='yellow'),
     lab('TRỌNG LƯỢNG', 17, 0.5, 0.56, kw='trọng lượng', size=60, c='yellow'),
     lab('DUNG TÍCH', 17, 0.78, 0.56, kw='dung tích', size=60, c='yellow'),
@@ -156,16 +156,16 @@ S.append(grid(17, 'purple', [
 S.append(grid(18, 'green', [
     lab('THỬ TƯỞNG TƯỢNG: 10 NĂM TRƯỚC', 18, 0.5, 0.12, size=70, c='white', maxw=980),
     lab('VÍ DỤ GIẢ ĐỊNH', 18, 0.5, 0.18, size=44, c='gray', sync=False, maxw=700),
-    cut('c02_chai_lon.png', 18, kw='500', y=0.38, w=330),
+    cut('c23_chai_coca_lon.png', 18, kw='500', y=0.39, w=230),
     big('500ML', 18, kw='500', y=0.64, size=190, c='lime', count=True),
     big('VỚI 10.000Đ', 18, kw='10 nghìn', y=0.79, size=110, c='white', shake=False),
 ]))
 S.append(grid(19, 'red', [
     lab('NĂM 2026', 19, 0.5, 0.12, kw='2026', size=84, c='white'),
     lab('VÍ DỤ GIẢ ĐỊNH', 19, 0.5, 0.18, size=44, c='gray', sync=False, maxw=700),
-    cut('c02_chai_lon.png', 19, x=0.3, y=0.38, w=260),
+    cut('c23_chai_coca_lon.png', 19, x=0.3, y=0.37, w=190),
     lab('TRƯỚC: 500ML', 19, 0.3, 0.56, size=50, c='gray'),
-    cut('c03_chai_nho.png', 19, kw='300', x=0.7, y=0.42, w=260),
+    cut('c24_chai_coca_nho.png', 19, kw='300', x=0.7, y=0.42, w=190),
     lab('NAY', 19, 0.7, 0.56, kw='300', size=50, c='red'),
     big('300ML', 19, kw='300', y=0.68, size=190, c='red', count=True),
     big('VẪN 10.000Đ', 19, kw='10 nghìn', y=0.83, size=110, c='white', shake=False),
@@ -202,10 +202,10 @@ S.append(grid(26, 'red', [
 ]))
 S.append(grid(27, 'gold', [
     wd('MUỐN ĐỦ 500ML NHƯ NGÀY TRƯỚC', 27, y=0.2, size=104, c='white'),
-    cut('c02_chai_lon.png', 27, y=0.44, w=300),
+    cut('c23_chai_coca_lon.png', 27, y=0.45, w=200),
     big('GẦN 16.700Đ', 27, kw='16', y=0.7, size=170, c='lime', count=True),
 ]))
-S.append(photo(28, 'p01_ke_nuoc_ngot.jpg', dim=0.45, el=[
+S.append(photo(28, 'p05_ke_coca.jpg', dim=0.45, el=[
     cut('c10_the_gia.png', 28, kw='bảng giá', y=0.32, w=600),
     big('10.000Đ', 28, kw='10 nghìn', y=0.32, size=130, c='red', shake=False, over=True),
     wd('VẪN NẰM IM Ở ĐÓ', 28, kw='nằm im', y=0.56, size=120, c='white'),
@@ -231,7 +231,7 @@ S.append(grid(31, 'red', [
 S.append(grid(31, 'red', [
     cut('c16_loa.png', 31, kw='kêu', x=0.2, y=0.36, w=280),
     lab('KÊU ĐẮT', 31, 0.2, 0.5, kw='kêu', size=56, c='yellow'),
-    cut('#c18_dam_dong.png', 31, kw='chuyển', x=0.5, y=0.36, w=280),
+    cut('c26_doi_hang.png', 31, kw='chuyển', x=0.5, y=0.36, w=300),
     lab('ĐỔI HÃNG KHÁC', 31, 0.5, 0.5, kw='chuyển', size=56, c='yellow'),
     cut('c17_ban_tay_stop.png', 31, kw='tẩy chay', x=0.8, y=0.36, w=260),
     lab('TẨY CHAY', 31, 0.8, 0.5, kw='tẩy chay', size=56, c='yellow'),
@@ -267,7 +267,7 @@ S.append(grid(35, 'teal', [
     lab('TĂNG GIÁ', 35, 0.2, 0.5, kw='tăng giá', size=56, c='white'),
     cut('@c19_bieu_do_giam.png', 35, kw='cắt giảm', x=0.5, y=0.36, w=260),
     lab('CẮT CHI PHÍ', 35, 0.5, 0.5, kw='cắt giảm', size=56, c='white'),
-    cut('c20_lon_bop.png', 35, kw='giảm lượng', x=0.8, y=0.36, w=240),
+    cut('c25_lon_coca_bop.png', 35, kw='giảm lượng', x=0.8, y=0.36, w=240),
     lab('GIẢM LƯỢNG', 35, 0.8, 0.5, kw='giảm lượng', size=56, c='lime'),
     wd('TRONG MỖI ĐƠN VỊ BÁN RA', 35, kw='mỗi', y=0.7, size=100, box=['MỖI', 'ĐƠN', 'VỊ']),
 ]))
@@ -307,7 +307,7 @@ S.append(grid(42, 'gold', [
     wd('MUA ÍT SẢN PHẨM HƠN', 42, kw='mua ít', y=0.72, size=120, box=['ÍT']),
 ]))
 S.append(grid(43, 'purple', [
-    cut('c20_lon_bop.png', 43, y=0.32, w=420),
+    cut('c25_lon_coca_bop.png', 43, y=0.32, w=420),
     wd('BỊ TĂNG GIÁ MÀ CHẲNG HAY BIẾT', 43, kw='chẳng biết', y=0.64, size=120, box=['CHẲNG', 'HAY', 'BIẾT']),
 ]))
 # 44–48: lời khuyên + câu hỏi
@@ -344,7 +344,7 @@ if __name__ == '__main__':
                 thumb=dict(lines=[dict(t='GIÁ VẪN 10.000Đ', c='white', size=120),
                                   dict(t='NHƯNG BẠN ĐANG MẤT TIỀN', c='lime', size=110),
                                   dict(t='LẠM PHÁT TÀNG HÌNH', c='yellow', size=120)],
-                           img=J + 'p01_ke_nuoc_ngot.jpg', chip='Tư Duy Tài Chính'))
+                           img=J + 'p05_ke_coca.jpg', chip='Tư Duy Tài Chính'))
     if len(sys.argv) > 2:
         old = json.load(open(sys.argv[2], encoding='utf-8'))
         if old.get('wt'):
