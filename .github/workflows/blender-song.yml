@@ -1,0 +1,95 @@
+name: blender-song
+# Dựng Blender (Cycles CPU) song song cho Bin Đến Rồi. spec = SPEC v2 (engine2). stills = "t1,t2,..." → chỉ dựng ảnh soát.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: {description: "ma job", required: true}
+      spec: {description: "duong dan spec json trong repo", required: true}
+      audio: {description: "am thanh trong repo", required: false, default: ""}
+      parts: {description: "so doan song song (1-20)", required: false, default: "16"}
+      step: {description: "1 = 30 hinh/giay, 2 = 15", required: false, default: "1"}
+      samples: {description: "mau Cycles", required: false, default: "28"}
+      stills: {description: "chi dung anh soat: t1,t2,...", required: false, default: ""}
+
+permissions:
+  contents: write
+
+jobs:
+  chia:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.c.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "${{ github.event.inputs.spec }}", sparse-checkout-cone-mode: false}
+      - id: c
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          s=json.load(open("${{ github.event.inputs.spec }}")); d=s.get('end', s['timeline']['total'])
+          if "${{ github.event.inputs.stills }}".strip(): print('m='+json.dumps([{"i":0,"f0":0,"f1":0}])); raise SystemExit
+          n=max(1,min(20,int("${{ github.event.inputs.parts }}"))); F=int(round(d*30)); b=[round(F*i/n) for i in range(n+1)]
+          print('m='+json.dumps([{"i":i,"f0":b[i],"f1":b[i+1]} for i in range(n)]))
+          PY
+  dung:
+    needs: chia
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJson(needs.chia.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            seek/bin/assets
+            seek/bin/bl
+            ${{ github.event.inputs.spec }}
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Cai Blender (bpy)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          pip install -q "bpy>=4.2,<5" pillow numpy || pip install -q bpy pillow numpy
+          python -c "import bpy; print(bpy.app.version_string)"
+          mkdir -p fonts && curl -sfL -o fonts/BVP.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf
+          python seek/bin/bl/faces.py faces
+      - name: Dung
+        env: {SAMPLES: "${{ github.event.inputs.samples }}"}
+        run: |
+          S="${{ github.event.inputs.spec }}"; mkdir -p fr out; T0=$(date +%s)
+          python seek/bin/bl/blrender.py "$S" seek/bin/assets faces fr ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }} "${{ github.event.inputs.stills }}" 2>&1 | grep -vE "^Fra:|Sample|Denois|Rendering|Synchroniz|Updating|Loading|Building|Scene|Waiting" | tail -40
+          if [ -n "${{ github.event.inputs.stills }}" ]; then
+            python seek/bin/bl/ui.py "$S" fr fonts/BVP.ttf --stills && cp fr/luoi.jpg fr/u_*.jpg out/
+          else
+            python seek/bin/bl/ui.py "$S" fr fonts/BVP.ttf "out/p_${{ matrix.p.i }}.mp4" ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }}
+          fi
+          echo "doan ${{ matrix.p.i }} (${{ matrix.p.f0 }}-${{ matrix.p.f1 }}): $(( $(date +%s) - T0 ))s" > "out/t_${{ matrix.p.i }}.txt"; cat out/t_*.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
+  ghep:
+    needs: dung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "${{ github.event.inputs.audio || github.event.inputs.spec }}", sparse-checkout-cone-mode: false}
+      - uses: actions/download-artifact@v4
+        with: {path: parts, merge-multiple: true}
+      - name: Ghep
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p out; cat parts/t_*.txt > out/do.txt
+          if [ -n "${{ github.event.inputs.stills }}" ]; then cp parts/*.jpg out/; ls out; exit 0; fi
+          for f in $(ls parts/p_*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/raw.mp4
+          A="${{ github.event.inputs.audio }}"
+          if [ -n "$A" ]; then ffmpeg -v error -y -i out/raw.mp4 -i "$A" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest out/out.mp4; else cp out/raw.mp4 out/out.mp4; fi
+          ffmpeg -v error -y -i out/out.mp4 -vf "fps=1/6,scale=216:-1,tile=5x4" -frames:v 1 out/qc.jpg
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,nb_frames -of compact out/out.mp4 >> out/do.txt; cat out/do.txt
+      - name: Dua len release
+        env: {GH_TOKEN: "${{ github.token }}", JOB: "${{ github.event.inputs.job_id }}"}
+        run: |
+          gh release delete "bl-$JOB" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "bl-$JOB" out/* -R "$GITHUB_REPOSITORY" --title "bl-$JOB" --notes "blender-song $JOB"
