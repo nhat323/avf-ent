@@ -75,8 +75,8 @@ jobs:
         run: |
           ls -la out fr 2>&1 | head -30 > dbg.txt; cat out/log_*.txt >> dbg.txt 2>/dev/null; echo "---" >> dbg.txt
           P="seek/bin/bl/_log/${{ github.event.inputs.job_id }}_${{ matrix.p.i }}.txt"
-          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$P" -q .sha 2>/dev/null || true)
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$P" -f message="log" -f content="$(tail -c 60000 dbg.txt | base64 -w0)" ${SHA:+-f sha=$SHA} >/dev/null || true
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$P" --jq .sha 2>/dev/null) || SHA=""
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$P" -f message="log" -f content="$(tail -c 60000 dbg.txt | base64 -w0)" ${SHA:+-f sha=$SHA} >/dev/null || echo "ghi log loi"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
