@@ -21,14 +21,14 @@ for m in ('io_scene_gltf2',):
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
-sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 8
+sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1; sc.cycles.adaptive_threshold = .05; sc.cycles.transparent_max_bounces = 8
 sc.render.use_persistent_data = True; sc.render.resolution_x, sc.render.resolution_y = RW, RH; sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'PNG'; sc.render.film_transparent = False
-try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
 except Exception:
     try: sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'
     except Exception: pass
-sc.view_settings.exposure = 0.15
+sc.view_settings.exposure = float(os.environ.get('EXPO', '-0.9'))
 MATS = {}
 def hx(c):
     c = c.lstrip('#')
@@ -422,8 +422,8 @@ world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True; wn =
 sky = wn.nodes.new('ShaderNodeTexSky')
 try: sky.sky_type = 'NISHITA'; sky.sun_elevation = math.radians(38); sky.sun_rotation = math.radians(-35); sky.altitude = 0; sky.air_density = 1.2; sky.dust_density = 1.5
 except Exception as e: print('sky', e)
-bgn = wn.nodes['Background']; bgn.inputs['Strength'].default_value = .55; wn.links.new(sky.outputs['Color'], bgn.inputs['Color'])
-sund = bpy.data.lights.new('sun', 'SUN'); sund.energy = 3.6; sund.angle = math.radians(3); sund.color = (1, .95, .86)
+bgn = wn.nodes['Background']; bgn.inputs['Strength'].default_value = .3; wn.links.new(sky.outputs['Color'], bgn.inputs['Color'])
+sund = bpy.data.lights.new('sun', 'SUN'); sund.energy = 2.6; sund.angle = math.radians(3); sund.color = (1, .95, .86)
 sun = bpy.data.objects.new('sun', sund); obj_link(sun); sun.rotation_euler = (math.radians(50), 0, math.radians(-35))
 camd = bpy.data.cameras.new('cam'); camo = bpy.data.objects.new('cam', camd); obj_link(camo); sc.camera = camo
 camd.sensor_fit = 'VERTICAL'; camd.clip_start = .1; camd.clip_end = 400; camd.dof.use_dof = True

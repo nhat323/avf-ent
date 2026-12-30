@@ -31,7 +31,7 @@ def paste_c(base, im, cx, cy): base.alpha_composite(im, (int(cx - im.width / 2),
 def draw_sub(base, t):
     g = next((s for s in SEGS if s['t0'] <= t < s['t1']), None)
     if not g: return
-    f84 = font(84); size = 70 if f84.getlength(' '.join(g['w'])) > 1700 else 84; f = font(size); sp = f.getlength(' ')
+    f84 = font(84); size = 70 if f84.getlength(' '.join(g['w'])) > 1700 else 84; f = font(size); sp = f.getlength(' ') + 14
     tot = sum(f.getlength(x) + sp for x in g['w']); lim = min(900, tot / 2 + 60) if tot > 900 else 900
     lines = [[]]; lw = 0
     for i, x in enumerate(g['w']):
