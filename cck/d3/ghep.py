@@ -194,7 +194,7 @@ def ins_danh_sach(ctx, t, o):
         ve.box(ctx, -210, y - 7, w, 14, (90, 88, 84), None, r=6)
         struck = False
         if n == 1:
-            struck = q != keep and t > 0.3 + q * 0.12
+            struck = (q != keep or o.get('all')) and t > 0.3 + q * 0.12
         elif n == 2:
             struck = q != keep
         if struck:
@@ -1448,6 +1448,115 @@ def apa_build_audio(chunks, spans, total, end_at, music_path, cliff, path):
     if used:
         json.dump(used, open(path.replace('.wav', '_nhac.json'), 'w'), ensure_ascii=False)
         print('nhac theo doan:', ' | '.join(f"{u['name']} {u['t0']}-{u['t1']}s" for u in used), flush=True)
+
+
+
+# ------------------------------------------------------------------ 31/12: vật chứng 2D vụ Tam Xuân 1, Núi Thành (thaybo)
+def ins_danh_ba(ctx, t, o):
+    """Màn hình danh bạ điện thoại cũ: các dòng liên lạc (ô tròn + vạch chữ mờ, không đọc được tên), một dòng (popts hl) sáng vàng.
+    popts mode: 'list' (cuộn chậm) | 'edit' (bút chì + vạch chữ nhấp nháy đổi độ dài = tên bị sửa) | 'call' (vòng gọi xanh lan ra)."""
+    ve.ins_backdrop(ctx, 'dark')
+    mode = o.get('mode', 'list'); hl = int(o.get('hl', 4))
+    ctx.save(); ctx.translate(540, 780)
+    ve.rr(ctx, -280, -470, 560, 940, 50); ve.fs(ctx, (24, 26, 30), ve.OUT, 6)
+    ve.rr(ctx, -250, -430, 500, 860, 20); ve.fs(ctx, (18, 22, 30), None)
+    ve.box(ctx, -250, -430, 500, 80, (40, 70, 110), None)
+    ve.line(ctx, -210, -390, -60, -390, (200, 210, 225), 8)
+    off = -12 * min(1.0, t / 6.0) if mode == 'list' else 0
+    for i in range(9):
+        y = -300 + i * 82 + off
+        on = i == hl
+        if on:
+            ve.box(ctx, -246, y - 36, 492, 74, (90, 76, 20), None)
+        ve.circ(ctx, -190, y, 26, (230, 190, 60) if on else (70, 80, 96), None)
+        L = 120 + (i * 53 % 150)
+        if on and mode == 'edit':
+            L = 60 + 180 * abs(math.sin(t * 1.8))
+        ve.line(ctx, -140, y - 8, -140 + L, y - 8, (250, 230, 150) if on else (150, 160, 175), 9)
+        ve.line(ctx, -140, y + 16, -140 + 90, y + 16, (120, 128, 140), 5)
+    y = -300 + hl * 82 + off
+    if mode == 'edit':
+        ctx.save(); ctx.translate(160, y - 10); ctx.rotate(0.7 + 0.1 * math.sin(t * 4))
+        ve.box(ctx, -12, -90, 24, 150, (230, 190, 60), ve.OUT, 4, r=4)
+        ve.poly(ctx, [(-12, 60), (12, 60), (0, 92)], (240, 220, 180), ve.OUT, 4)
+        ctx.restore()
+    if mode == 'call':
+        for q in range(3):
+            r = 40 + ((t * 120 + q * 60) % 180)
+            ctx.arc(190, y, r, 0, 6.3); ctx.set_source_rgba(0.3, 0.85, 0.4, max(0.0, 0.9 - r / 220)); ctx.set_line_width(6); ctx.stroke()
+        ve.circ(ctx, 190, y, 30, (60, 190, 90), ve.OUT, 4)
+    if hl >= 0:
+        k = min(1.0, t / 1.2)
+        ctx.save(); ctx.translate(0, y); ctx.scale(1.0, 0.22); ctx.arc(0, 0, 270, -1.57, -1.57 + 6.3 * k); ctx.restore()
+        ctx.set_source_rgba(0.98, 0.8, 0.2, 0.95); ctx.set_line_width(7); ctx.stroke()
+    ctx.restore()
+
+
+def ins_phac_hoa(ctx, t, o):
+    """Tờ giấy phác họa bút chì ghim trên bảng: dáng người đội mũ bảo hiểm, đeo khẩu trang (không có nét mặt), bên cạnh phác chiếc xe tay ga;
+    nét chì hiện dần. popts bike (chỉ phác chiếc xe, tô đỏ đen)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 790); ctx.rotate(0.02)
+    ve.box(ctx, -380, -460, 760, 920, (236, 232, 220), ve.OUT, 5)
+    ve.circ(ctx, 0, -430, 14, (200, 40, 40), ve.OUT, 3)
+    k = min(1.0, t / 2.0)
+    P = (70, 70, 76)
+    if not o.get('bike'):
+        ctx.save(); ctx.translate(-60, -80)
+        if k > 0.0:
+            ctx.save(); ctx.scale(1.0, 1.1); ctx.arc(0, -120, 120, math.pi, 2 * math.pi); ctx.restore()
+            ctx.set_source_rgba(0.27, 0.27, 0.3, 0.9); ctx.set_line_width(7); ctx.stroke()  # mũ
+        if k > 0.25:
+            ve.line(ctx, -125, -120, 125, -120, P, 6)
+            ctx.save(); ctx.scale(1.0, 1.2); ctx.arc(0, -40, 95, 0, math.pi); ctx.restore()
+            ctx.set_source_rgba(0.27, 0.27, 0.3, 0.9); ctx.set_line_width(6); ctx.stroke()  # cằm
+        if k > 0.45:
+            ve.box(ctx, -80, -50, 160, 90, (205, 205, 200), P, 5, r=30)  # khẩu trang
+            for q in range(3):
+                ve.line(ctx, -60, -25 + q * 25, 60, -25 + q * 25, (160, 160, 158), 3)
+        if k > 0.65:
+            ve.poly(ctx, [(-60, 70), (60, 70), (220, 160), (260, 420), (-260, 420), (-220, 160)], None, P, 6, close=True)  # áo khoác
+            ve.line(ctx, 0, 80, 0, 420, P, 4)
+        ctx.restore()
+        for q in range(14):
+            a = q * 0.45
+            ve.line(ctx, -300 + q * 40, 360, -270 + q * 40, 330, (150, 150, 150), 2)
+    sx = 220 if not o.get('bike') else 0
+    sc = 0.45 if not o.get('bike') else 1.0
+    if o.get('bike') or k > 0.8:
+        ctx.save(); ctx.translate(sx, 300 if not o.get('bike') else 60); ctx.scale(sc, sc)
+        for x in (-200, 200):
+            ve.circ(ctx, x, 120, 70, None, P, 7)
+        ve.poly(ctx, [(-260, 20), (40, 20), (120, -60), (200, -60), (230, 60), (-230, 70)], (170, 40, 40) if o.get('bike') else None, P, 7)
+        ve.poly(ctx, [(-220, 20), (-40, 20), (-40, -40), (-200, -40)], (40, 40, 44) if o.get('bike') else None, P, 6)
+        ve.line(ctx, 170, -60, 150, -200, P, 7); ve.line(ctx, 100, -200, 210, -200, P, 7)
+        ctx.restore()
+    ctx.restore()
+
+
+def ins_soi_toc(ctx, t, o):
+    """Một sợi tóc dài trong túi vật chứng nilon trên nền tối, kính lúp soi dần tới chân tóc (popts root: chân tóc có bầu – kiến thức ADN)."""
+    ve.ins_backdrop(ctx, 'dark')
+    ctx.save(); ctx.translate(540, 790)
+    ve.box(ctx, -330, -420, 660, 840, (196, 202, 210), ve.OUT, 6, r=24)
+    ve.box(ctx, -310, -400, 620, 800, (176, 184, 192), None, 0, r=20)
+    ve.box(ctx, -330, -420, 660, 64, (210, 60, 50), ve.OUT, 4, r=10)
+    ctx.move_to(-220, 260)
+    ctx.curve_to(-120, 60, 140, 140, 60, -60); ctx.curve_to(0, -200, 160, -260, 200, -300)
+    ctx.set_source_rgb(0.08, 0.07, 0.07); ctx.set_line_width(4); ctx.stroke()
+    if o.get('root'):
+        ve.circ(ctx, -220, 262, 9, (230, 220, 200), (40, 30, 30), 3)
+    k = min(1.0, t / 2.0)
+    mx, my = 120 - 340 * k, -120 + 380 * k
+    ctx.arc(mx, my, 110, 0, 6.3); ctx.set_source_rgba(0.9, 0.95, 1.0, 0.18); ctx.fill()
+    ctx.arc(mx, my, 110, 0, 6.3); ctx.set_source_rgb(0.08, 0.08, 0.09); ctx.set_line_width(14); ctx.stroke()
+    ve.line(ctx, mx + 78, my + 78, mx + 180, my + 180, (60, 40, 30), 26)
+    ve.box(ctx, 120, 280, 170, 90, (230, 190, 70), ve.OUT, 4, r=6)
+    ctx.restore()
+
+
+ve.INSERTS.update({'danh_ba': ins_danh_ba, 'phac_hoa': ins_phac_hoa, 'soi_toc': ins_soi_toc})
+
 
 
 def main():
