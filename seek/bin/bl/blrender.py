@@ -428,7 +428,7 @@ def eval_char(sh, ch, t):
         if lk == 'cam': c = cam_at(sh, t)[0]; q = (c[0] - ox, c[2])
         elif isinstance(lk, str): q = chpos(sh, lk, t)
         else: q = lk
-        if q: rel = math.atan2(q[0] - x, q[1] - z) - yaw; rel = math.atan2(math.sin(rel), math.cos(rel)); P['hy'] += clamp(rel, -1.15, 1.15); P['ty'] += clamp(rel, -1.15, 1.15) * .25
+        if q: rel = math.atan2(q[0] - x, q[1] - z) - yaw; rel = math.atan2(math.sin(rel), math.cos(rel)); P['hy'] += clamp(rel, -.62, .62); P['ty'] += clamp(rel, -1.0, 1.0) * .3
     ch.root.location = B(ox + x, z, dy * ch.H / 1.75); ch.root.rotation_euler = (0, 0, yaw)
     ch.torso.rotation_euler = (P['tp'], 0, P['ty']); ch.head.rotation_euler = (P['hp'], P['hr'], P['hy'])
     ch.arm['L'].rotation_euler = (-P['aLs'], -P['aLr'], 0); ch.arm['R'].rotation_euler = (-P['aRs'], P['aRr'], 0)
