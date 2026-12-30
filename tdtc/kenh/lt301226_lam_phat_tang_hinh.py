@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """lt301226 – "Lạm phát tàng hình" (lon nước ngọt 10.000 đồng gần 10 năm).
 Kịch bản của chủ (30/12/2026), đọc nguyên văn (bỏ dòng tiêu đề + mốc giờ). Máy collage: chữ canh theo giọng (align.py),
-mỗi hình có nhãn riêng hiện đúng lúc đọc, soát đè bằng overlap.py. Hình nước ngọt KHÔNG logo hãng.
+mỗi hình có nhãn riêng hiện đúng lúc đọc, soát đè bằng overlap.py. Lon Coca-Cola có logo theo yêu cầu chủ 30/12; cảnh 500ml/300ml là chai chung + nhãn VÍ DỤ GIẢ ĐỊNH.
   python3 lt301226_lam_phat_tang_hinh.py tts.json [spec_cu_co_wt.json] > tdtc/spec/lt301226.json
 """
 import json, sys
@@ -46,8 +46,8 @@ S = []
 S.append(grid(0, 'red', [big('10.000Đ', 0, y=0.45, size=280, c='lime', count=True, count_dur=0.7)]))
 S.append(grid(1, 'red', [
     lab('GẦN 10 NĂM TRƯỚC', 1, 0.5, 0.14, kw='gần', size=80, c='yellow'),
-    cut('c01_lon_cola.png', 1, kw='lon', y=0.4, w=440, bob=True),
-    big('MỘT LON NƯỚC NGỌT', 1, kw='lon', y=0.66, size=110, c='white', shake=False),
+    cut('c21_lon_coca.png', 1, kw='lon', y=0.4, w=440, bob=True),
+    big('MỘT LON COCA-COLA', 1, kw='lon', y=0.66, size=110, c='white', shake=False),
     big('10.000Đ', 1, kw='mua', y=0.8, size=150, c='lime'),
 ]))
 S.append(grid(2, 'purple', [
@@ -124,7 +124,7 @@ S.append(grid(11, 'red', [
     wd('KHÔNG CẦN ĐÓNG TIỀN ĐIỆN?', 11, y=0.64, size=130, hl=['TIỀN', 'ĐIỆN?']),
 ], tr='cut'))
 S.append(grid(12, 'gold', [
-    cut('c01_lon_cola.png', 12, y=0.34, w=420, bob=True),
+    cut('c21_lon_coca.png', 12, y=0.34, w=420, bob=True),
     wd('VÌ SAO VẪN GIỮ ĐƯỢC GIÁ QUEN THUỘC?', 12, y=0.66, size=120, box=['GIỮ', 'ĐƯỢC', 'GIÁ']),
 ]))
 S.append(grid(13, 'gold', [
@@ -155,12 +155,14 @@ S.append(grid(17, 'purple', [
 # 18–21: ví dụ 500ml → 300ml
 S.append(grid(18, 'green', [
     lab('THỬ TƯỞNG TƯỢNG: 10 NĂM TRƯỚC', 18, 0.5, 0.12, size=70, c='white', maxw=980),
+    lab('VÍ DỤ GIẢ ĐỊNH', 18, 0.5, 0.18, size=44, c='gray', sync=False, maxw=700),
     cut('c02_chai_lon.png', 18, kw='500', y=0.38, w=330),
     big('500ML', 18, kw='500', y=0.64, size=190, c='lime', count=True),
     big('VỚI 10.000Đ', 18, kw='10 nghìn', y=0.79, size=110, c='white', shake=False),
 ]))
 S.append(grid(19, 'red', [
     lab('NĂM 2026', 19, 0.5, 0.12, kw='2026', size=84, c='white'),
+    lab('VÍ DỤ GIẢ ĐỊNH', 19, 0.5, 0.18, size=44, c='gray', sync=False, maxw=700),
     cut('c02_chai_lon.png', 19, x=0.3, y=0.38, w=260),
     lab('TRƯỚC: 500ML', 19, 0.3, 0.56, size=50, c='gray'),
     cut('c03_chai_nho.png', 19, kw='300', x=0.7, y=0.42, w=260),
@@ -221,7 +223,7 @@ S.append(photo(30, 'p04_nguoi_mua_sam.jpg', dim=0.35, el=[
 ]))
 S.append(grid(31, 'red', [
     lab('NẾU NGÀY MAI TĂNG GIÁ', 31, 0.5, 0.14, size=80, c='white'),
-    cut('c01_lon_cola.png', 31, y=0.38, w=380),
+    cut('c21_lon_coca.png', 31, y=0.38, w=380),
     big('10.000Đ', 31, kw='từ', x=0.27, y=0.66, size=110, c='white', shake=False),
     dict(type='strike', at=31, kw='17', x1=0.1, x2=0.44, y=0.66),
     big('17.000Đ', 31, kw='17', x=0.73, y=0.66, size=120, c='red', count=True),
@@ -276,7 +278,7 @@ S.append(grid(36, 'purple', [
 ]))
 # 37–39: không chỉ nước ngọt
 S.append(grid(37, 'gold', [
-    cut('c01_lon_cola.png', 37, y=0.34, w=400),
+    cut('c21_lon_coca.png', 37, y=0.34, w=400),
     wd('KHÔNG PHẢI TRƯỜNG HỢP DUY NHẤT', 37, kw='không phải', y=0.64, size=120, box=['DUY', 'NHẤT']),
 ]))
 S.append(grid(38, 'gold', [
