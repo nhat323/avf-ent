@@ -1,0 +1,85 @@
+name: seek-song
+# Dựng song song: chia trang HTML (window.seek, có /*SEG_OFF*/) thành N đoạn, mỗi đoạn 1 máy, rồi ghép + âm thanh.
+# Claude dispatch {job_id, page, audio, duration, parts}. Kết quả: release ent-seek-<job_id> (out.mp4, qc.jpg, do.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: {description: "ma job", required: true}
+      page: {description: "duong dan trang html trong repo", required: true}
+      audio: {description: "duong dan am thanh trong repo", required: false, default: ""}
+      duration: {description: "so giay", required: true}
+      fps: {description: "khung/giay", required: false, default: "30"}
+      parts: {description: "so doan song song (1-16)", required: false, default: "12"}
+
+permissions:
+  contents: write
+
+jobs:
+  chia:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.c.outputs.m }}
+    steps:
+      - id: c
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          d=float("${{ github.event.inputs.duration }}"); fps=int("${{ github.event.inputs.fps }}"); n=max(1,min(16,int("${{ github.event.inputs.parts }}")))
+          F=int(round(d*fps)); s=[round(F*i/n) for i in range(n+1)]
+          print("m="+json.dumps([{"i":i,"off":s[i]/fps,"len":(s[i+1]-s[i])/fps} for i in range(n)]))
+          PY
+  dung:
+    needs: chia
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJson(needs.chia.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "${{ github.event.inputs.page }}", sparse-checkout-cone-mode: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Cai cong cu
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb libnss3 libgtk-3-0t64 libgbm1 libasound2t64 libxkbcommon0 libdrm2 >/dev/null
+          D=$(dirname "${{ github.event.inputs.page }}"); mkdir -p "$D/fonts" out
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro
+          for f in BeVietnamPro-Bold BeVietnamPro-ExtraBold BeVietnamPro-SemiBold; do curl -sfL -o "$D/fonts/$f.ttf" "$G/$f.ttf"; done
+          npm install -g seek2mp4 >/dev/null 2>&1
+          xvfb-run -a seek2mp4 setup --json >/dev/null 2>&1 || true
+      - name: Dung doan
+        run: |
+          P="${{ github.event.inputs.page }}"; D=$(dirname "$P"); Q="$D/_doan_${{ matrix.p.i }}.html"
+          sed "s#/\*SEG_OFF\*/0#/*SEG_OFF*/${{ matrix.p.off }}#" "$P" > "$Q"
+          grep -c "SEG_OFF\*/${{ matrix.p.off }}" "$Q"
+          T0=$(date +%s)
+          xvfb-run -a seek2mp4 render "$Q" -o "out/p_${{ matrix.p.i }}.mp4" --width 1080 --height 1920 --fps "${{ github.event.inputs.fps }}" --duration "${{ matrix.p.len }}" --subframes 1 --preset quality --stats 2>&1 | tail -5
+          echo "doan ${{ matrix.p.i }}: $(( $(date +%s) - T0 ))s" > "out/t_${{ matrix.p.i }}.txt"
+      - uses: actions/upload-artifact@v4
+        with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
+  ghep:
+    needs: dung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "${{ github.event.inputs.audio }}", sparse-checkout-cone-mode: false}
+      - uses: actions/download-artifact@v4
+        with: {path: parts, merge-multiple: true}
+      - name: Ghep
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p out; ls parts | sort -V
+          for f in $(ls parts/p_*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/raw.mp4
+          A="${{ github.event.inputs.audio }}"
+          if [ -n "$A" ]; then ffmpeg -v error -y -i out/raw.mp4 -i "$A" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest out/out.mp4; else cp out/raw.mp4 out/out.mp4; fi
+          ffmpeg -v error -y -i out/out.mp4 -vf "fps=1/6,scale=216:-1,tile=5x4" -frames:v 1 out/qc.jpg
+          cat parts/t_*.txt > out/do.txt; ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,nb_frames -of compact out/out.mp4 >> out/do.txt; cat out/do.txt
+      - name: Dua len release
+        env: {GH_TOKEN: "${{ github.token }}", JOB: "${{ github.event.inputs.job_id }}"}
+        run: |
+          gh release delete "ent-seek-$JOB" --yes --cleanup-tag -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "ent-seek-$JOB" out/out.mp4 out/qc.jpg out/do.txt -R "$GITHUB_REPOSITORY" --title "ent-seek-$JOB" --notes "seek-song $JOB"
