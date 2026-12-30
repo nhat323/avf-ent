@@ -69,6 +69,14 @@ jobs:
             python seek/bin/bl/ui.py "$S" fr fonts/BVP.ttf "out/p_${{ matrix.p.i }}.mp4" ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }}
           fi
           echo "doan ${{ matrix.p.i }} (${{ matrix.p.f0 }}-${{ matrix.p.f1 }}): $(( $(date +%s) - T0 ))s" > "out/t_${{ matrix.p.i }}.txt"; cat out/t_*.txt
+      - name: Ghi log len repo (soat loi)
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          ls -la out fr 2>&1 | head -30 > dbg.txt; cat out/log_*.txt >> dbg.txt 2>/dev/null; echo "---" >> dbg.txt
+          P="seek/bin/bl/_log/${{ github.event.inputs.job_id }}_${{ matrix.p.i }}.txt"
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$P" -q .sha 2>/dev/null || true)
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$P" -f message="log" -f content="$(tail -c 60000 dbg.txt | base64 -w0)" ${SHA:+-f sha=$SHA} >/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
