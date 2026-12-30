@@ -2166,3 +2166,202 @@ def nha_nghi3(o, coll):
 
 
 BUILDERS.update(ho_dh3=ho_dh3, sodo_ho3=sodo_ho3, bando_bn3=bando_bn3, nha_nghi3=nha_nghi3)
+
+
+# ================================================================== 31/12: vụ Tam Xuân 1, Núi Thành, Quảng Nam 2012 (kiểu An Phá Án)
+def nha_tb3(o, coll):
+    """nhà cấp 4 mái ngói ở thôn ven quốc lộ miền Trung (dựng từ nha_na3) + chiếc xe tay ga đỏ đen dựng trước sân.
+    opts: như nha_na3 (tod, tape, gate) + bike 'dung' (xe đỏ đen dựng giữa sân, không người)."""
+    S = nha_na3(o, coll)
+    col = cur_coll()
+    g = Group('tb_bike', col)
+    with g:
+        moto(o, 1.8, 3.4, face=-1, col=(0.62, 0.07, 0.07))
+        box((0.9, 0.44, 0.2), (o[0] + 1.85, o[1] + 3.4, 0.62), (0.05, 0.05, 0.06), bevel=0.06)  # ốp đen
+    base = S['dyn']
+
+    def dyn(opts, lt, dur):
+        g.show(opts.get('bike') == 'dung')
+        return base(opts, lt, dur)
+    S['dyn'] = dyn
+    return S
+
+
+def dien_tb3(o, coll):
+    """gian xem bói – bốc thuốc nam trong nhà quê: bàn thờ cao phủ khăn đỏ, tượng thờ (khối), bát hương, hai ngọn đèn nhỏ, chiếu trải sàn, bàn thấp
+    với bộ ấm chén, tủ thuốc nam nhiều hũ, kệ gác lửng phía sau có thang gỗ, cửa ra hiên sáng bên trái, một bóng đèn treo.
+    opts: tod den|sang, fruit (mâm hoa quả trên bàn thờ), tape, marks, empty (bỏ ấm chén – cảnh vắng)."""
+    box((22, 14, 0.2), (o[0], o[1] + 2, -0.1), (0.4, 0.36, 0.3), bevel=0)
+    for k in range(-11, 12):
+        box((0.03, 14, 0.01), (o[0] + k * 1.0, o[1] + 2, 0.01), (0.33, 0.3, 0.26), bevel=0)
+    box((22, 0.3, 6.4), (o[0], o[1] + 6.2, 3.2), (0.62, 0.56, 0.44), bevel=0)
+    box((0.3, 14, 6.4), (o[0] - 9.0, o[1] + 2, 3.2), (0.56, 0.5, 0.4), bevel=0)
+    box((22, 14, 0.3), (o[0], o[1] + 2, 6.5), (0.36, 0.3, 0.24), bevel=0)
+    # cửa ra hiên (bên trái, trên vách sau)
+    dx = o[0] - 6.4
+    box((2.2, 0.1, 3.6), (dx, o[1] + 6.04, 1.8), (0.12, 0.13, 0.15), bevel=0)
+    col = cur_coll()
+    var = {nm: Group('dt_' + nm, col) for nm in ('day', 'fruit', 'tape', 'marks', 'tea')}
+    with var['day']:
+        box((2.0, 0.08, 3.4), (dx, o[1] + 6.08, 1.8), (0.9, 0.88, 0.8), bevel=0)
+    # bàn thờ
+    ax, ay = o[0] + 1.0, o[1] + 5.2
+    box((4.4, 1.4, 2.0), (ax, ay, 1.0), WOOD_D, bevel=0.04)
+    box((4.6, 1.5, 0.08), (ax, ay, 2.04), (0.62, 0.08, 0.06), bevel=0.01)
+    box((4.6, 0.06, 1.3), (ax, ay - 0.76, 1.4), (0.62, 0.08, 0.06), bevel=0)  # diềm khăn đỏ
+    box((4.0, 0.9, 0.9), (ax, ay + 0.2, 2.5), WOOD, bevel=0.03)  # bậc trên
+    for k, xx in enumerate((-1.2, 0.0, 1.2)):
+        hh = 1.1 if k == 1 else 0.8
+        cyl(0.22, hh, (ax + xx, ay + 0.3, 2.95 + hh / 2), (0.75, 0.6, 0.3), verts=12)  # tượng (khối trụ vàng đồng)
+        sphere(0.2, (ax + xx, ay + 0.3, 3.0 + hh + 0.12), (0.75, 0.6, 0.3))
+    cyl(0.3, 0.32, (ax, ay - 0.35, 2.24), (0.7, 0.62, 0.45), verts=16)  # bát hương
+    for q in (-0.08, 0.0, 0.08):
+        cyl(0.012, 0.5, (ax + q, ay - 0.35, 2.65), (0.55, 0.15, 0.1), verts=4)
+    for sx in (-1.7, 1.7):
+        cyl(0.07, 0.35, (ax + sx, ay - 0.4, 2.26), (0.85, 0.8, 0.6), verts=8)
+        sphere(0.07, (ax + sx, ay - 0.4, 2.5), LAMP)
+    box((5.4, 0.1, 2.0), (ax, o[1] + 6.02, 4.4), (0.55, 0.1, 0.08), bevel=0)  # liễn đỏ trên tường
+    with var['fruit']:
+        cyl(0.42, 0.06, (ax - 1.0, ay - 0.3, 2.1), (0.7, 0.62, 0.45), verts=16)
+        for k, (xx, yy, c) in enumerate(((-1.1, -0.3, (0.9, 0.55, 0.1)), (-0.9, -0.2, (0.8, 0.2, 0.1)), (-1.0, -0.45, (0.4, 0.6, 0.2)))):
+            sphere(0.14, (ax + xx, ay + yy, 2.25), c)
+        for k in range(4):
+            cyl(0.02, 0.6, (ax + 1.0 + k * 0.08, ay - 0.3, 2.4), (0.2, 0.4, 0.2), verts=4)
+            sphere(0.09, (ax + 1.0 + k * 0.08, ay - 0.3, 2.72), (0.95, 0.85, 0.3))
+    # gác lửng + thang
+    box((7.0, 3.0, 0.25), (o[0] + 5.5, o[1] + 4.6, 4.6), WOOD, bevel=0.02)
+    for q in range(5):
+        box((0.06, 0.06, 1.0), (o[0] + 2.2 + q * 1.6, o[1] + 3.15, 5.2), WOOD_D, bevel=0)
+    box((7.0, 0.06, 0.08), (o[0] + 5.5, o[1] + 3.15, 5.7), WOOD_D, bevel=0)
+    for sx in (-0.35, 0.35):
+        box((0.08, 0.08, 4.8), (o[0] + 7.6 + sx, o[1] + 2.9, 2.3), WOOD_D, bevel=0, rot=(0.18, 0, 0))
+    for q in range(8):
+        box((0.75, 0.06, 0.06), (o[0] + 7.6, o[1] + 2.55 + q * 0.09, 0.4 + q * 0.55), WOOD_D, bevel=0)
+    # tủ thuốc nam
+    tx = o[0] - 3.6
+    box((2.8, 1.0, 3.2), (tx, o[1] + 5.4, 1.6), WOOD, bevel=0.03)
+    for row in range(3):
+        for k in range(4):
+            cyl(0.22, 0.45, (tx - 1.0 + k * 0.66, o[1] + 4.85, 0.9 + row * 0.95), ((0.5, 0.42, 0.3), (0.35, 0.3, 0.22), (0.6, 0.5, 0.35))[(row + k) % 3], verts=10)
+    # chiếu + bàn thấp
+    box((4.6, 3.2, 0.03), (o[0] + 0.8, o[1] + 2.2, 0.03), (0.72, 0.62, 0.4), bevel=0)
+    for k in range(10):
+        box((0.02, 3.2, 0.01), (o[0] - 1.4 + k * 0.48, o[1] + 2.2, 0.05), (0.55, 0.42, 0.26), bevel=0)
+    box((1.6, 1.0, 0.08), (o[0] + 0.8, o[1] + 2.2, 0.55), WOOD, bevel=0.02)
+    for sx in (-0.7, 0.7):
+        for sy in (-0.4, 0.4):
+            box((0.08, 0.08, 0.5), (o[0] + 0.8 + sx, o[1] + 2.2 + sy, 0.27), WOOD_D, bevel=0)
+    with var['tea']:
+        cyl(0.14, 0.2, (o[0] + 0.6, o[1] + 2.2, 0.7), (0.85, 0.85, 0.8), verts=12)
+        for k in range(3):
+            cyl(0.07, 0.08, (o[0] + 0.95 + k * 0.2, o[1] + 2.0, 0.63), (0.85, 0.85, 0.8), verts=10)
+    with var['tape']:
+        tape(o, -7.4, -5.4, 4.0, 1.1)
+    with var['marks']:
+        for xx, yy in ((0.0, 1.6), (2.4, 2.6), (-2.0, 3.2)):
+            marker(o, xx, yy)
+    lamp = (o[0] - 0.5, o[1] + 2.6, 4.6)
+    cyl(0.012, 1.6, (lamp[0], lamp[1], 5.5), IRON)
+    cyl(0.2, 0.3, (lamp[0], lamp[1], 4.75), (0.3, 0.3, 0.28))
+    sphere(0.14, lamp, LAMP)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'den')
+        var['day'].show(tod == 'sang'); var['fruit'].show(bool(opts.get('fruit')))
+        var['tape'].show(bool(opts.get('tape'))); var['marks'].show(bool(opts.get('marks'))); var['tea'].show(not opts.get('empty'))
+        if tod == 'sang':
+            return dict(kind='window', bg=(0.3, 0.3, 0.3), light=(dx, o[1] + 5.9, 2.4), dark=False, hot=[])
+        return dict(kind='lamp', bg=(0.03, 0.03, 0.04), light=lamp, dark=True, hot=[])
+    return dict(stage_y=0.4, floor_z=0.0, cam=(o[0], o[1] - 7.6, 2.4), look=(o[0], o[1] + 3.6, 1.9), dyn=dyn)
+
+
+# đường viền gần đúng vùng Đà Nẵng – Quảng Nam (sa bàn, không phải bản đồ chính xác)
+QN = [(107.75, 16.25), (108.15, 16.2), (108.25, 16.08), (108.35, 15.95), (108.45, 15.78), (108.55, 15.62), (108.66, 15.48), (108.78, 15.36),
+      (108.85, 15.2), (108.7, 15.05), (108.2, 14.95), (107.6, 15.05), (107.2, 15.35), (107.15, 15.8), (107.4, 16.1)]
+QN_P = {'tk': (108.47, 15.57), 'tx': (108.6, 15.47), 'dn': (108.2, 16.05)}
+
+
+def bando_qn3(o, coll):
+    """SA BÀN TỐI vùng Đà Nẵng – Quảng Nam: đất xám nổi, biển xanh đen, lưới mờ, quốc lộ 1 (vệt sáng mờ dọc bờ biển), ghim Tam Kỳ / Núi Thành
+    (Tam Xuân 1) / Đà Nẵng. Đường đỏ nét đứt hiện dần. opts: route di (Tam Kỳ -> Tam Xuân 1) | ve (ngược lại) | dn (Tam Kỳ -> Đà Nẵng) | none."""
+    import bmesh
+    box((40, 30, 0.2), (o[0], o[1] + 8, -0.1), (0.05, 0.055, 0.065), bevel=0)
+    box((13.0, 12.6, 0.24), (o[0], o[1] + 7.0, 0.12), SEA, bevel=0.04)
+    sx = sy = 7.2
+    lon0, lat0 = 108.25, 15.6
+
+    def W(lon, lat):
+        return (o[0] + (lon - lon0) * sx, o[1] + 7.0 + (lat - lat0) * sy)
+    for k in range(-6, 7):
+        box((0.02, 12.6, 0.01), (o[0] + k * 1.0, o[1] + 7.0, 0.245), (0.12, 0.16, 0.2), bevel=0)
+        box((13.0, 0.02, 0.01), (o[0], o[1] + 7.0 + k * 1.0, 0.245), (0.12, 0.16, 0.2), bevel=0)
+    me = bpy.data.meshes.new('qn')
+    bm = bmesh.new()
+    pts = []
+    for lon, lat in QN:
+        x, y = W(lon, lat)
+        pts.append((max(o[0] - 6.4, min(o[0] + 6.4, x)), max(o[1] + 0.8, min(o[1] + 13.2, y))))
+    vs = [bm.verts.new((x, y, 0.25)) for x, y in pts]
+    f = bm.faces.new(vs)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for v in [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]:
+        v.co.z += 0.22
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new('qn', me)
+    cur_coll().objects.link(ob)
+    ob.data.materials.append(mat(MAPG))
+    ztop = 0.48
+    rr = random.Random(15)
+    for k in range(12):
+        x, y = W(rr.uniform(107.3, 107.95), rr.uniform(15.1, 16.0))
+        sphere(0.55, (x, y, ztop), (0.17, 0.19, 0.2), scale=(1.2, 1.0, 0.35 + rr.uniform(0, 0.3)))
+    road = [W(108.2, 16.05), W(108.33, 15.85), W(108.47, 15.57), W(108.6, 15.47), W(108.7, 15.3)]
+    for (x0, y0), (x1, y1) in zip(road[:-1], road[1:]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        box((L, 0.1, 0.02), ((x0 + x1) / 2, (y0 + y1) / 2, ztop + 0.01), (0.42, 0.42, 0.4), bevel=0, rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+    for key in ('tk', 'tx', 'dn'):
+        x, y = W(*QN_P[key])
+        cyl(0.05, 0.9, (x, y, ztop + 0.45), (0.8, 0.8, 0.78), verts=8)
+        sphere(0.2, (x, y, ztop + 0.95), RED if key != 'dn' else (0.75, 0.7, 0.6))
+        cyl(0.32, 0.03, (x, y, ztop + 0.01), RED if key != 'dn' else (0.5, 0.5, 0.48), verts=20)
+    col = cur_coll()
+    gr = {nm: Group('bq_' + nm, col) for nm in ('di', 've', 'dn')}
+    routes = {}
+    for nm, P in (('di', [QN_P['tk'], (108.54, 15.52), QN_P['tx']]), ('ve', [QN_P['tx'], (108.54, 15.52), QN_P['tk']]),
+                  ('dn', [QN_P['tk'], (108.33, 15.85), QN_P['dn']])):
+        with gr[nm]:
+            routes[nm] = dashes([W(*p) for p in P], z=ztop + 0.04, step=0.36, L=0.2, Wd=0.12)
+            routes[nm + '_h'] = cyl(0.2, 0.05, (0, 0, ztop + 0.05), RED, verts=3)
+    cyl(0.012, 3.0, (o[0], o[1] + 6.0, 9.5), IRON)
+    cyl(0.9, 0.5, (o[0], o[1] + 6.0, 8.0), (0.12, 0.12, 0.13))
+    cyl(0.4, 0.08, (o[0], o[1] + 6.0, 7.74), LAMP)
+
+    def dyn(opts, lt, dur):
+        rt = opts.get('route', 'di')
+        for nm in gr:
+            gr[nm].show(nm == rt)
+        if rt in routes:
+            reveal(routes[rt], lt / max(0.8, 0.75 * dur), routes[rt + '_h'])
+        return dict(kind='lamp', bg=(0.02, 0.022, 0.03), light=(o[0], o[1] + 6.0, 7.7), dark=True, hot=[])
+    return dict(stage_y=2.3, floor_z=0.0, cam=(o[0], o[1] - 1.6, 12.6), look=(o[0], o[1] + 6.9, 1.6), dyn=dyn)
+
+
+def tiem_toc_qn3(o, coll):
+    """tiệm hớt tóc ở phố thị (dựng từ tiem_toc3) + xe tay ga đỏ đen dựng trước hiên. opts: như pho_ad3 + bike 'dung'."""
+    S = tiem_toc3(o, coll)
+    col = cur_coll()
+    g = Group('tq_bike', col)
+    with g:
+        moto(o, 1.6, 2.6, face=-1, col=(0.62, 0.07, 0.07))
+        box((0.9, 0.44, 0.2), (o[0] + 1.65, o[1] + 2.6, 0.62), (0.05, 0.05, 0.06), bevel=0.06)
+    base = S['dyn']
+
+    def dyn(opts, lt, dur):
+        g.show(opts.get('bike') == 'dung')
+        return base(opts, lt, dur)
+    S['dyn'] = dyn
+    return S
+
+
+BUILDERS.update(nha_tb3=nha_tb3, dien_tb3=dien_tb3, bando_qn3=bando_qn3, tiem_toc_qn3=tiem_toc_qn3)
