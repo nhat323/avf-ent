@@ -1,0 +1,98 @@
+fr:
+total 3140
+drwxr-xr-x 2 runner runner    4096 Dec 30 16:51 .
+drwxr-xr-x 8 runner runner    4096 Dec 30 16:51 ..
+-rw-r--r-- 1 runner runner   68831 Dec 30 16:51 luoi.jpg
+-rw-r--r-- 1 runner runner     138 Dec 30 16:51 meta_0.json
+-rw-r--r-- 1 runner runner 1322350 Dec 30 16:50 s_001.50.png
+-rw-r--r-- 1 runner runner 1395677 Dec 30 16:51 s_004.50.png
+-rw-r--r-- 1 runner runner  207441 Dec 30 16:51 u_001.50.jpg
+-rw-r--r-- 1 runner runner  200973 Dec 30 16:51 u_004.50.jpg
+
+out:
+total 488
+drwxr-xr-x 2 runner runner   4096 Dec 30 16:51 .
+drwxr-xr-x 8 runner runner   4096 Dec 30 16:51 ..
+-rw-r--r-- 1 runner runner   4053 Dec 30 16:51 log_0.txt
+-rw-r--r-- 1 runner runner  68831 Dec 30 16:51 luoi.jpg
+-rw-r--r-- 1 runner runner     18 Dec 30 16:51 t_0.txt
+-rw-r--r-- 1 runner runner 207441 Dec 30 16:51 u_001.50.jpg
+-rw-r--r-- 1 runner runner 200973 Dec 30 16:51 u_004.50.jpg
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-a
+16:50:28 | INFO: glTF import finished in 0.01s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node path-long
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node fence-1x3
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node planter
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh tree_oak
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-h
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh plant_bushLarge
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-o
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh tree_default
+16:50:28 | INFO: glTF import finished in 0.00s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-k
+16:50:28 | INFO: glTF import finished in 0.01s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-r
+16:50:28 | INFO: glTF import finished in 0.01s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node building-type-d
+16:50:28 | INFO: glTF import finished in 0.01s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh tree_pineTallA
+16:50:28 | INFO: glTF import finished in 0.02s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh rugRectangle
+16:50:28 | INFO: glTF import finished in 0.02s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh loungeSofa
+16:50:28 | INFO: glTF import finished in 0.02s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh tableCoffee
+16:50:28 | INFO: glTF import finished in 0.02s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh cabinetTelevision
+16:50:28 | INFO: glTF import finished in 0.02s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh televisionModern
+16:50:28 | INFO: glTF import finished in 0.03s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh bookcaseOpen
+16:50:28 | INFO: glTF import finished in 0.03s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh books
+16:50:28 | INFO: glTF import finished in 0.03s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh pottedPlant
+16:50:28 | INFO: Blender create Mesh node Mesh plant
+16:50:28 | INFO: glTF import finished in 0.03s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh lampSquareFloor
+16:50:28 | INFO: glTF import finished in 0.03s
+16:50:28 | INFO: Data are loaded, start creating Blender stuff
+16:50:28 | INFO: Blender create Mesh node Mesh loungeChair
+16:50:28 | INFO: glTF import finished in 0.03s
+Saved: 'fr/s_001.50.png'
+Time: 00:21.40 (Saving: 00:00.19)
+
+Saved: 'fr/s_004.50.png'
+Time: 00:16.36 (Saving: 00:00.13)
+
+xong 2
+---
