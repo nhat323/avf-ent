@@ -49,6 +49,7 @@ def draw_sub(base, t):
             col = ((255, 214, 10) if kw else ((255, 243, 166) if t <= nxt else (255, 255, 255))) if cur else (255, 255, 255, 235)
             paste_c(base, text_img(g['w'][i], size, col, 9, pk), x + ww / 2, y0 + li * size * 1.18); x += ww + sp
 def draw_ui(base, t, heads):
+    heads = {k: [v[0] * SCL, v[1] * SCL, v[2]] for k, v in heads.items()}
     sh = SPEC['shots'][0]
     for s in SPEC['shots']:
         if t >= s['t0']: sh = s
@@ -70,6 +71,12 @@ def draw_ui(base, t, heads):
         if dt < .85: paste_c(base, text_img(fx['txt'], 104 * big, fx.get('c', '#ffd60a'), 10 * big, back(dt / .22), .15), clamp(x + 110 * big, 250, 830), max(250, y - 150 * big))
     draw_sub(base, t)
 VIG = None
+SCL = 1.0
+def load(p):
+    global SCL
+    im = Image.open(p).convert('RGBA')
+    if im.size != (W, H): SCL = W / im.width; im = im.resize((W, H), Image.LANCZOS)
+    return im
 def vignette():
     global VIG
     if VIG is None:
@@ -84,7 +91,7 @@ def meta():
 if sys.argv[4] == '--stills':
     M = meta(); outs = []
     for p in sorted(glob.glob(os.path.join(FD, 's_*.png'))):
-        t = float(os.path.basename(p)[2:-4]); im = Image.open(p).convert('RGBA'); im.alpha_composite(vignette()); draw_ui(im, t, M.get(f'{t:.2f}', {}))
+        t = float(os.path.basename(p)[2:-4]); im = load(p); im.alpha_composite(vignette()); draw_ui(im, t, M.get(f'{t:.2f}', {}))
         o = p.replace('s_', 'u_').replace('.png', '.jpg'); im.convert('RGB').save(o, quality=92); outs.append(o)
     ims = [Image.open(o).resize((360, 640)) for o in outs]; cols = min(4, len(ims)); rows = (len(ims) + cols - 1) // cols
     g = Image.new('RGB', (360 * cols, 640 * rows)); [g.paste(im, ((i % cols) * 360, (i // cols) * 640)) for i, im in enumerate(ims)]; g.save(os.path.join(FD, 'luoi.jpg'), quality=88); print('stills', len(outs))
@@ -95,5 +102,5 @@ else:
     for f in range(f0, f1):
         src = f - ((f - f0) % step); p = os.path.join(FD, f'f_{src:05d}.png')
         if os.path.exists(p): last = p
-        im = Image.open(last).convert('RGBA'); im.alpha_composite(vignette()); draw_ui(im, f / FPS, M.get(str(src), {})); ff.stdin.write(im.convert('RGB').tobytes())
+        im = load(last); im.alpha_composite(vignette()); draw_ui(im, f / FPS, M.get(str(src), {})); ff.stdin.write(im.convert('RGB').tobytes())
     ff.stdin.close(); ff.wait(); print('doan', out)

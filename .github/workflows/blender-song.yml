@@ -10,6 +10,7 @@ on:
       step: {description: "1 = 30 hinh/giay, 2 = 15", required: false, default: "1"}
       samples: {description: "mau Cycles", required: false, default: "28"}
       stills: {description: "chi dung anh soat: t1,t2,...", required: false, default: ""}
+      res: {description: "do phan giai dung 3D (WxH), phong len 1080x1920 khi ghep chu", required: false, default: "810x1440"}
 
 permissions:
   contents: write
@@ -34,7 +35,7 @@ jobs:
   dung:
     needs: chia
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +60,7 @@ jobs:
       - name: Dung
         env: {SAMPLES: "${{ github.event.inputs.samples }}"}
         run: |
+          R="${{ github.event.inputs.res }}"; export RW="${R%x*}" RH="${R#*x}"
           S="${{ github.event.inputs.spec }}"; mkdir -p fr out; T0=$(date +%s)
           set -o pipefail
           python seek/bin/bl/blrender.py "$S" seek/bin/assets faces fr ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }} "${{ github.event.inputs.stills }}" 2>&1 | grep -vE "^Fra:|Sample [0-9]|Denois|Synchroniz|Updating|Loading|Building|Waiting" > "out/log_${{ matrix.p.i }}.txt" || { tail -60 "out/log_${{ matrix.p.i }}.txt"; exit 1; }
@@ -81,7 +83,7 @@ jobs:
         if: always()
         with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
   ghep:
-    needs: dung
+    needs: [chia, dung]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -94,6 +96,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p out; cat parts/t_*.txt > out/do.txt 2>/dev/null || true; cat parts/log_*.txt > out/log.txt 2>/dev/null || true
           if [ -n "${{ github.event.inputs.stills }}" ] || ! ls parts/p_*.mp4 >/dev/null 2>&1; then cp parts/*.jpg out/ 2>/dev/null || true; ls out; exit 0; fi
+          N=$(python3 -c "import json;print(len(json.loads('${{ needs.chia.outputs.m }}')))" 2>/dev/null || echo 0); C=$(ls parts/p_*.mp4 | wc -l)
+          if [ "$N" != "0" ] && [ "$C" != "$N" ]; then echo "THIEU DOAN: co $C / $N" | tee out/THIEU_DOAN.txt; fi
           for f in $(ls parts/p_*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/raw.mp4
           A="${{ github.event.inputs.audio }}"
