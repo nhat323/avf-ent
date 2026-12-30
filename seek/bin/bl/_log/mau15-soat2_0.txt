@@ -1,0 +1,98 @@
+fr:
+total 8160
+drwxr-xr-x 2 runner runner    4096 Dec 30 14:47 .
+drwxr-xr-x 8 runner runner    4096 Dec 30 14:47 ..
+-rw-r--r-- 1 runner runner  140618 Dec 30 14:47 luoi.jpg
+-rw-r--r-- 1 runner runner     291 Dec 30 14:47 meta_0.json
+-rw-r--r-- 1 runner runner 2402893 Dec 30 14:45 s_004.60.png
+-rw-r--r-- 1 runner runner 2517282 Dec 30 14:46 s_010.40.png
+-rw-r--r-- 1 runner runner 2477581 Dec 30 14:47 s_013.00.png
+-rw-r--r-- 1 runner runner  300114 Dec 30 14:47 u_004.60.jpg
+-rw-r--r-- 1 runner runner  263303 Dec 30 14:47 u_010.40.jpg
+-rw-r--r-- 1 runner runner  227773 Dec 30 14:47 u_013.00.jpg
+
+out:
+total 936
+drwxr-xr-x 2 runner runner   4096 Dec 30 14:47 .
+drwxr-xr-x 8 runner runner   4096 Dec 30 14:47 ..
+-rw-r--r-- 1 runner runner   3739 Dec 30 14:47 log_0.txt
+-rw-r--r-- 1 runner runner 140618 Dec 30 14:47 luoi.jpg
+-rw-r--r-- 1 runner runner     19 Dec 30 14:47 t_0.txt
+-rw-r--r-- 1 runner runner 300114 Dec 30 14:47 u_004.60.jpg
+-rw-r--r-- 1 runner runner 263303 Dec 30 14:47 u_010.40.jpg
+-rw-r--r-- 1 runner runner 227773 Dec 30 14:47 u_013.00.jpg
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-a
+14:44:43 | INFO: glTF import finished in 0.02s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node path-long
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node fence-1x3
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node planter
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node Mesh tree_oak
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-h
+14:44:43 | INFO: glTF import finished in 0.01s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node Mesh plant_bushLarge
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-o
+14:44:43 | INFO: glTF import finished in 0.01s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node Mesh tree_default
+14:44:43 | INFO: glTF import finished in 0.00s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-k
+14:44:43 | INFO: glTF import finished in 0.01s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-r
+14:44:43 | INFO: glTF import finished in 0.01s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-d
+14:44:43 | INFO: glTF import finished in 0.01s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node Mesh tree_pineTallA
+14:44:43 | INFO: glTF import finished in 0.02s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-s
+14:44:43 | INFO: glTF import finished in 0.03s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-g
+14:44:43 | INFO: glTF import finished in 0.03s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-j
+14:44:43 | INFO: glTF import finished in 0.03s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-m
+14:44:43 | INFO: glTF import finished in 0.03s
+14:44:43 | INFO: Data are loaded, start creating Blender stuff
+14:44:43 | INFO: Blender create Mesh node building-type-p
+14:44:44 | INFO: glTF import finished in 0.03s
+14:44:44 | INFO: Data are loaded, start creating Blender stuff
+14:44:44 | INFO: Blender create Mesh node crate
+14:44:44 | INFO: glTF import finished in 0.03s
+14:44:44 | INFO: Data are loaded, start creating Blender stuff
+14:44:44 | INFO: Blender create Mesh node barrel
+14:44:44 | INFO: glTF import finished in 0.03s
+14:44:44 | INFO: Data are loaded, start creating Blender stuff
+14:44:44 | INFO: Blender create Mesh node Mesh pottedPlant
+14:44:44 | INFO: Blender create Mesh node Mesh plant
+14:44:44 | INFO: glTF import finished in 0.05s
+Saved: 'fr/s_004.60.png'
+Time: 00:50.67 (Saving: 00:00.39)
+
+Saved: 'fr/s_010.40.png'
+Time: 00:43.30 (Saving: 00:00.30)
+
+Saved: 'fr/s_013.00.png'
+Time: 00:47.24 (Saving: 00:00.30)
+
+xong 3
+---
