@@ -30,14 +30,17 @@ except Exception:
     except Exception: pass
 sc.view_settings.exposure = 0.15
 MATS = {}
+def hx(c):
+    c = c.lstrip('#')
+    return ''.join(ch * 2 for ch in c) if len(c) == 3 else c
 def mat(col, rough=.8, metal=0.0, name=None, emit=None, ew=0):
     key = name or f'{col}{rough}{metal}{emit}{ew}'
     if key in MATS: return MATS[key]
     m = bpy.data.materials.new(key); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    c = col.lstrip('#'); rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]; rgb = [x ** 2.2 for x in rgb]
+    c = hx(col); rgb = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]; rgb = [x ** 2.2 for x in rgb]
     b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
     if emit:
-        e = emit.lstrip('#'); er = [(int(e[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
+        e = hx(emit); er = [(int(e[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
         for nm in ('Emission Color', 'Emission'):
             if nm in b.inputs: b.inputs[nm].default_value = (*er, 1); break
         b.inputs['Emission Strength'].default_value = ew
@@ -181,7 +184,7 @@ def stripe_mat(c1, c2):
     except Exception: pass
     L.new(tc.outputs['Object'], w.inputs['Vector']); mt = nt.nodes.new('ShaderNodeMath'); mt.operation = 'GREATER_THAN'; mt.inputs[1].default_value = .5; L.new(w.outputs['Fac'], mt.inputs[0])
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
-    def rgb(c): c = c.lstrip('#'); return (*[(int(c[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)], 1)
+    def rgb(c): c = hx(c); return (*[(int(c[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)], 1)
     mx.inputs['A'].default_value = rgb(c1); mx.inputs['B'].default_value = rgb(c2); L.new(mt.outputs[0], mx.inputs['Factor']); L.new(mx.outputs['Result'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .85
     MATS[key] = m; return m
 def build_cho():
