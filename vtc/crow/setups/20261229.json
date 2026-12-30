@@ -51,11 +51,21 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_2_1900.jpg"
     ],
-    "trang_thai": "mo",
-    "da_dang_after": null,
+    "trang_thai": "full_tp",
+    "da_dang_after": "tp2",
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724693457989618964",
     "request_id": "da4a2bf6ca2c43bcb3245899b8f0fabd",
-    "dem_song": "0 = 3623.32 (15:30); s1 ->3605.55 (16:30); s2 3611.41 (17:00, hoi 0.33); s3 ->3585.26 (17:30, 26.15 > s1 17.77); s4 dang hoi (cao 3596.48); entry Fibo 0.5-0.618 s3 = 3598.3-3601.4; SL 3606 tren day s1 (s4 khong chong s1); TP1 day s3, TP2 s5 = s1"
+    "dem_song": "0 = 3623.32 (15:30); s1 ->3605.55 (16:30); s2 3611.41 (17:00, hoi 0.33); s3 ->3585.26 (17:30, 26.15 > s1 17.77); s4 dang hoi (cao 3596.48); entry Fibo 0.5-0.618 s3 = 3598.3-3601.4; SL 3606 tren day s1 (s4 khong chong s1); TP1 day s3, TP2 s5 = s1",
+    "khop_luc": "29/12 20:30",
+    "tp1_luc": "29/12 21:30",
+    "tp2_luc": "29/12 21:30",
+    "after_post_url": "https://www.tiktok.com/@crowconccept4.0/video/7724940190241901842",
+    "after_request_id": "33b16acfb21d4de699e23e5084be266c",
+    "anh_after": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow4_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261230/crow4_2_1100after.jpg"
+    ],
+    "ket_qua": "khop 20:30 (high 3599.32 >= 3598), SL 3606 khong cham; nen 21:30 low 3574.36 qua ca TP1 3586 va TP2 3582 -> FULL TP, dang After 30/12 10:54"
    }
   ],
   "crow5": [
@@ -115,11 +125,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261229/crow5_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7724694121205566728",
     "request_id": "68c49359d6a7448ca589f5a60420b02b",
-    "ly_do": "quet BSL 3621.1/3621.2 len 3623.32 (15:30); BOS duoi 3602.37 (17:00-17:30) xuong 3585.26 (SSL); LH 3611.41; OB 16:30 3605.55-3611.41; premium tren EQ 3604.29; FVG 3596.19-3600.62; SL tren LH; TP1 3590, TP2 3583 duoi SSL"
+    "ly_do": "quet BSL 3621.1/3621.2 len 3623.32 (15:30); BOS duoi 3602.37 (17:00-17:30) xuong 3585.26 (SSL); LH 3611.41; OB 16:30 3605.55-3611.41; premium tren EQ 3604.29; FVG 3596.19-3600.62; SL tren LH; TP1 3590, TP2 3583 duoi SSL",
+    "ket_qua": "khong khop (cao nhat sau dang 3599.32 < 3604), nen 21:30 low 3574.36 qua TP1 3590 -> het hieu luc"
    }
   ]
  }
