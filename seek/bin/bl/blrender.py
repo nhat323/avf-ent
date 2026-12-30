@@ -145,6 +145,7 @@ def put(name, x, z, ry=0, s=None, parent=None, y=0, hue=None):
     for r in roots: dup_tree(r, g)
     return g
 SETX = {'pho': 0, 'cho': 400, 'phong': 800}
+LAMPS = []; STREET = []
 HOUSES = 'abcdefghijklmnopqrstu'
 def build_pho():
     ox = SETX['pho']; g = empty('pho', B(ox, 0))
@@ -171,7 +172,9 @@ def build_pho():
     for z in range(21, -100, -14):
         for sx in (-1, 1):
             cyl(.07, 4.4, pole, sx * 6.45, 2.2, z, g); box(1.1, .1, .14, pole, sx * 5.95, 4.4, z, g, bev=.02)
-            box(.45, .14, .3, mat('#fff7d6', .3, emit='#ffd27a', ew=0.5), sx * 5.5, 4.33, z, g, bev=.03)
+            box(.45, .14, .3, mat('#fff7d6', .3, emit='#ffd27a', ew=0.5, name='lampbulb'), sx * 5.5, 4.33, z, g, bev=.03)
+            if -50 < z < 25:
+                pd = bpy.data.lights.new('st', 'POINT'); pd.energy = 0; pd.color = (1, .78, .45); pd.shadow_soft_size = .3; po = bpy.data.objects.new('st', pd); obj_link(po, g); po.location = B(sx * 5.5, z, 4.0); STREET.append(pd)
     rnd = random.Random(40)
     for i in range(26):
         x = (rnd.random() - .5) * 160; z = -115 - rnd.random() * 40; put('nat/tree_pineTallA' if rnd.random() < .5 else 'nat/tree_default', x, z, rnd.random() * 6, 5 + rnd.random() * 3, g)
@@ -211,6 +214,35 @@ def build_cho():
         put('pir/crate', x - 2.6, z + .2, .3, .75, g); put('pir/barrel', x + 2.6, z, 0, .6, g)
     for (x, z) in [(-3.2, 3.6), (3.4, 4.2), (-11, 5), (11.5, 5.5)]: put('pir/crate', x, z, x, .7, g)
     put('fur/pottedPlant', -2.6, -2, 0, 2.4, g)
+def build_phong():
+    ox = SETX['phong']; g = empty('phong', B(ox, 0)); F = 2.1
+    if 'wood' not in MATS:
+        m = bpy.data.materials.new('wood'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        tc = nt.nodes.new('ShaderNodeTexCoord'); br = nt.nodes.new('ShaderNodeTexBrick'); br.inputs['Scale'].default_value = 1.3; br.offset = .5
+        br.inputs['Color1'].default_value = (.36, .18, .07, 1); br.inputs['Color2'].default_value = (.45, .24, .10, 1); br.inputs['Mortar'].default_value = (.18, .08, .03, 1); br.inputs['Mortar Size'].default_value = .004
+        br.inputs['Brick Width'].default_value = 1.6; br.inputs['Row Height'].default_value = .2
+        nt.links.new(tc.outputs['Object'], br.inputs['Vector']); nt.links.new(br.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .45; MATS['wood'] = m
+    plane(10, 9, MATS['wood'], 0, 0, 0, g)
+    wall = stripe_mat('#f3d27c', '#f7dd98')
+    box(10, 4, .2, wall, 0, 2, -4.1, g); box(.2, 4, 9, wall, -5, 2, 0, g); box(.2, 4, 9, wall, 5, 2, 0, g)
+    trim = mat('#8a5a3a', .6)
+    box(10, .5, .25, trim, 0, .25, -3.95, g); box(.25, .5, 9, trim, -4.87, .25, 0, g); box(.25, .5, 9, trim, 4.87, .25, 0, g)
+    box(10, .2, 9, mat('#fff6e6', .9), 0, 4.1, 0, g)
+    box(2.6, 1.7, .05, mat('#9fd8ff', .2, emit='#cfeeff', ew=2.5), 1.6, 2.2, -4.0, g)
+    fr = mat('#fbf7ef', .5)
+    for (w, h, x, y) in [(2.8, .12, 1.6, 3.1), (2.8, .12, 1.6, 1.3), (.12, 1.9, .25, 2.2), (.12, 1.9, 2.95, 2.2), (.08, 1.7, 1.6, 2.2), (2.6, .08, 1.6, 2.2)]: box(w, h, .12, fr, x, y, -3.95, g, bev=.01)
+    cur = mat('#d9453b', .9)
+    for sx in (-1, 1): box(.7, 2.4, .12, cur, 1.6 + sx * 1.65, 2.05, -3.86, g, bev=.04)
+    cyl(.05, 3.6, mat('#6b4a2e', .5), 1.6, 3.3, -3.85, g, 12).rotation_euler = (0, math.pi / 2, 0)
+    box(1.25, .95, .06, mat('#5d3b22', .5), -2.4, 2.5, -3.97, g, bev=.02); box(1.1, .8, .02, mat('#7cc4ef', .6), -2.4, 2.5, -3.93, g)
+    put('fur/rugRectangle', -1.65, 1.9, 0, F, g); put('fur/loungeSofa', -2.63, -2.25, 0, F, g); put('fur/tableCoffee', -.15, .3, 0, F, g)
+    put('fur/cabinetTelevision', 4.6, -1.7, -math.pi / 2, F, g); put('fur/televisionModern', 4.3, -.85, -math.pi / 2, F, g, y=.65)
+    put('fur/bookcaseOpen', -4.85, -2.2, math.pi / 2, F, g)
+    for i in range(3): put('fur/books', -4.75, -1.95 + i * .25, math.pi / 2, F, g, y=.62 + i * .55)
+    put('fur/pottedPlant', -4.3, -3.4, 0, F, g); put('fur/pottedPlant', 3.7, -3.4, 1, F, g); put('fur/lampSquareFloor', 3.0, -3.6, 0, F, g); put('fur/loungeChair', 2.6, 1.0, -math.pi / 2, F, g)
+    box(.9, .25, .9, mat('#fff3d6', .3, emit='#ffd58a', ew=3), 0, 3.9, -.5, g)
+    ld = bpy.data.lights.new('room', 'AREA'); ld.energy = 650; ld.size = 4; ld.color = (1, .9, .75); lo = bpy.data.objects.new('room', ld); obj_link(lo); lo.location = B(ox, -.5, 3.85)
+    LAMPS.append((ld, 650, 900))
 # ================= nhân vật kiểu khối bo tròn (tự dựng)
 CLOTH = {  # áo, quần, giày, da
   'man1': ('#d8473b', '#3c5a99', '#2b2b2b', '#f1c48e'), 'c': ('#37a35a', '#4b4b55', '#222', '#e8b98a'), 'f': ('#8b4fc9', '#33334a', '#3a2a20', '#9c6a44'),
@@ -416,6 +448,7 @@ def eval_duck(sh, t):
 US = set(s['set'] for s in SPEC['shots'])
 if 'pho' in US: build_pho()
 if 'cho' in US: build_cho()
+if 'phong' in US: build_phong()
 CH = {cid: make_char(cid, c) for cid, c in SPEC['cast'].items()}
 DUCK = build_duck()
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True; wn = world.node_tree
@@ -427,7 +460,21 @@ sund = bpy.data.lights.new('sun', 'SUN'); sund.energy = 2.6; sund.angle = math.r
 sun = bpy.data.objects.new('sun', sund); obj_link(sun); sun.rotation_euler = (math.radians(50), 0, math.radians(-35))
 camd = bpy.data.cameras.new('cam'); camo = bpy.data.objects.new('cam', camd); obj_link(camo); sc.camera = camo
 camd.sensor_fit = 'VERTICAL'; camd.clip_start = .1; camd.clip_end = 400; camd.dof.use_dof = True
+LIGHTS = {'day': (38, -35, .3, 2.6, (1, .95, .86), 0, -0.9), 'eve': (7, -60, .35, 2.2, (1, .62, .35), 0, -0.6), 'night': (-8, -35, .02, .25, (.55, .65, 1), 1, 0.4),
+          'room': (38, -35, .3, 2.0, (1, .95, .86), 0, -0.6), 'roomnight': (-8, -35, .02, .15, (.55, .65, 1), 1, 0.3)}
+CUR_L = [None]
+def set_light(sh):
+    ln = sh.get('light') or ('room' if sh['set'] == 'phong' else 'day')
+    if CUR_L[0] == ln: return
+    CUR_L[0] = ln; el, rot, sk, se, sc_, lamps, ex = LIGHTS.get(ln, LIGHTS['day'])
+    try: sky.sun_elevation = math.radians(max(el, 1)); sky.sun_rotation = math.radians(rot)
+    except Exception: pass
+    bgn.inputs['Strength'].default_value = sk if el > 0 else .015; sund.energy = se; sund.color = sc_; sun.rotation_euler = (math.radians(90 - max(el, 12)), 0, math.radians(rot)); sc.view_settings.exposure = ex
+    for pd in STREET: pd.energy = 450 if lamps else 0
+    if 'lampbulb' in MATS: MATS['lampbulb'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 25 if lamps else .5
+    for ld, e0, e1 in LAMPS: ld.energy = e1 if lamps else e0
 def set_cam(sh, t):
+    set_light(sh)
     p, q = cam_at(sh, t); P_, Q_ = B(p[0], p[2], p[1]), B(q[0], q[2], q[1]); camo.location = P_
     dv = Q_ - P_; camo.rotation_euler = dv.to_track_quat('-Z', 'Y').to_euler()
     camd.angle_y = math.radians(sh.get('fov', 50)); fd = dv.length; camd.dof.focus_distance = sh.get('focus', fd)

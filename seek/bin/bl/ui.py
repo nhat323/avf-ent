@@ -22,16 +22,17 @@ def font(sz):
     if sz not in FC: FC[sz] = ImageFont.truetype(FONT, sz)
     return FC[sz]
 def text_img(txt, size, fill, sw, scale=1.0, rot=0.0):
-    f = font(size * scale); b = f.getbbox(txt, stroke_width=int(sw * scale)); w, h = b[2] - b[0] + 20, b[3] - b[1] + 20
+    f = font(size * scale); s_ = int(sw * scale); asc, desc = f.getmetrics(); b = f.getbbox(txt, stroke_width=s_); pad = s_ + 12
+    w, h = b[2] - b[0] + 2 * pad, asc + desc + 2 * pad
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.text((10 - b[0], 10 - b[1]), txt, font=f, fill=fill, stroke_width=int(sw * scale), stroke_fill=(17, 17, 17, 255))
+    d.text((pad - b[0], pad), txt, font=f, fill=fill, stroke_width=s_, stroke_fill=(17, 17, 17, 255))
     if rot: im = im.rotate(math.degrees(rot), expand=True, resample=Image.BICUBIC)
     return im
 def paste_c(base, im, cx, cy): base.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
 def draw_sub(base, t):
     g = next((s for s in SEGS if s['t0'] <= t < s['t1']), None)
     if not g: return
-    f84 = font(84); size = 70 if f84.getlength(' '.join(g['w'])) > 1700 else 84; f = font(size); sp = f.getlength(' ') + 14
+    f84 = font(84); size = 70 if f84.getlength(' '.join(g['w'])) > 1700 else 84; f = font(size); sp = f.getlength(' ')
     tot = sum(f.getlength(x) + sp for x in g['w']); lim = min(900, tot / 2 + 60) if tot > 900 else 900
     lines = [[]]; lw = 0
     for i, x in enumerate(g['w']):
@@ -46,14 +47,14 @@ def draw_sub(base, t):
             ww = f.getlength(g['w'][i]); cur = t >= g['wt'][i]; kw = bool(KEYW.search(g['w'][i]))
             nxt = g['wt'][i + 1] if i + 1 < len(g['wt']) else g['t1']
             col = ((255, 214, 10) if kw else ((255, 243, 166) if t <= nxt else (255, 255, 255))) if cur else (255, 255, 255, 235)
-            paste_c(base, text_img(g['w'][i], size, col, 18, pk), x + ww / 2, y0 + li * size * 1.18); x += ww + sp
+            paste_c(base, text_img(g['w'][i], size, col, 9, pk), x + ww / 2, y0 + li * size * 1.18); x += ww + sp
 def draw_ui(base, t, heads):
     sh = SPEC['shots'][0]
     for s in SPEC['shots']:
         if t >= s['t0']: sh = s
     sg = sh.get('sign')
     if sg and t >= sg['at']:
-        fs = min(92, int(92 * 960 / max(1, font(92).getlength(sg['t'])))); paste_c(base, text_img(sg['t'], fs, sg.get('c', '#ffd60a'), max(12, fs // 5), back((t - sg['at']) / .35), -.04), W / 2, 400)
+        fs = min(92, int(92 * 960 / max(1, font(92).getlength(sg['t'])))); paste_c(base, text_img(sg['t'], fs, sg.get('c', '#ffd60a'), max(6, fs // 10), back((t - sg['at']) / .35), -.04), W / 2, 400)
     d = ImageDraw.Draw(base)
     for fx in SPEC.get('fx', []):
         dt = t - fx['t']
@@ -66,7 +67,7 @@ def draw_ui(base, t, heads):
             if rd < 0: continue
             a = int(max(0, 1 - rd / .7) * 230); R = (30 + rd * 420) * big
             d.ellipse([x - R, y - R, x + R, y + R], outline=(255, 255, 255, a), width=int(10 * big))
-        if dt < .85: paste_c(base, text_img(fx['txt'], 104 * big, fx.get('c', '#ffd60a'), 20 * big, back(dt / .22), .15), clamp(x + 110 * big, 250, 830), max(250, y - 150 * big))
+        if dt < .85: paste_c(base, text_img(fx['txt'], 104 * big, fx.get('c', '#ffd60a'), 10 * big, back(dt / .22), .15), clamp(x + 110 * big, 250, 830), max(250, y - 150 * big))
     draw_sub(base, t)
 VIG = None
 def vignette():
