@@ -39,7 +39,7 @@ async function buildPho() {
     else await put('nat/plant_bushLarge', sx * 7.4, z - 5, hi, 3.5, g);
   }
   // cột đèn
-  for (let z = 21; z > -100; z -= 14) for (const sx of [-1, 1]) { box(.14, 4.4, .14, '#3b3f47', sx * 6.45, 2.2, z, g); box(1.1, .1, .14, '#3b3f47', sx * 5.95, 4.4, z, g); const l = box(.45, .14, .3, mat('#fff7d6', { emissive: '#ffe7a3', emissiveIntensity: .6 }), sx * 5.5, 4.33, z, g); }
+  for (let z = 21; z > -100; z -= 14) for (const sx of [-1, 1]) { box(.14, 4.4, .14, '#3b3f47', sx * 6.45, 2.2, z, g); box(1.1, .1, .14, '#3b3f47', sx * 5.95, 4.4, z, g); const lm = mat('#fff7d6', { emissive: '#ffd27a', emissiveIntensity: .6 }); const l = box(.45, .14, .3, lm, sx * 5.5, 4.33, z, g); LAMPS.push({ set intensity(v) { lm.emissiveIntensity = v; }, userData: { on: 4, off: .4 } }); if (Math.abs(z - 7) < 1 || Math.abs(z + 7) < 1) { const pl = new THREE.PointLight('#ffc977', 0, 14, 1.4); pl.position.set(sx * 5.5, 4.0, z); g.add(pl); LAMPS.push({ set intensity(v) { pl.intensity = v; }, userData: { on: 30, off: 0 } }); } }
   // đồi xa + hàng cây cuối phố
   for (let i = 0; i < 26; i++) { const r = rng(40 + i); const x = (r() - .5) * 160, z = -115 - r() * 40; await put(r() < .5 ? 'nat/tree_pineTallA' : 'nat/tree_default', x, z, r() * 6, 5 + r() * 3, g); }
 }
@@ -101,6 +101,6 @@ async function buildPhong() {
   await put('fur/lampSquareFloor', 3.0, -3.6, 0, F, g);
   await put('fur/loungeChair', 2.6, 1.0, -Math.PI / 2, F, g);
   // đèn trần ấm
-  const lp = new THREE.PointLight('#ffd9a0', 6, 12, 1.6); lp.position.set(0, 3.6, -.5); g.add(lp);
+  const lp = new THREE.PointLight('#ffd9a0', 6, 12, 1.6); lp.position.set(0, 3.6, -.5); g.add(lp); LAMPS.push({ set intensity(v) { lp.intensity = v; }, userData: { on: 14, off: 6 } });
   const shade = box(.9, .25, .9, mat('#fff3d6', { emissive: '#ffd58a', emissiveIntensity: .8 }), 0, 3.9, -.5, g, { noCast: true });
 }

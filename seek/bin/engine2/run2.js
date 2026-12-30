@@ -3,7 +3,12 @@ const SPEC = /*SPEC*/;
 const TL = SPEC.timeline, END = SPEC.end || TL.total;
 let R, S, CAM, ui, HEMI, SUN, DUCK, COMP, BOKEH, BLOOM;
 const CH = {};
-const LIGHT = { day: { top: '#5fb3ff', bot: '#d9f0ff', hemi: ['#ffffff', '#7d8a6a', 1.25], sun: ['#fff1d6', 2.6], fog: '#cfe9ff', exp: 1.0 } };
+const LIGHT = { day: { top: '#5fb3ff', bot: '#d9f0ff', hemi: ['#ffffff', '#7d8a6a', 1.25], sun: ['#fff1d6', 2.6], fog: '#cfe9ff', exp: 1.0 },
+  eve: { top: '#ff9a5c', bot: '#ffd9a8', hemi: ['#ffd2a8', '#6b4a3a', 1.0], sun: ['#ffb070', 2.4], fog: '#f6c08f', exp: 1.0, sunlow: 1 },
+  night: { top: '#0d1433', bot: '#2a3566', hemi: ['#6f80c8', '#151826', .55], sun: ['#9fb2ff', .55], fog: '#1a2244', exp: 1.15, lamps: 1 },
+  room: { top: '#f3d9a6', bot: '#f3d9a6', hemi: ['#fff1d6', '#8a6a4a', 1.35], sun: ['#ffe6bf', 1.2], fog: '#f3d9a6', exp: 1.05 },
+  roomnight: { top: '#0d1433', bot: '#2a3566', hemi: ['#8a8fb8', '#2a2430', .5], sun: ['#7d8fd6', .2], fog: '#1a2244', exp: 1.1, lamps: 1 } };
+const BG = {}; const LAMPS = [];
 const BONES = ['root', 'torso', 'head', 'arm-left', 'arm-right', 'leg-left', 'leg-right'];
 async function makeActor(id, c) {
   const g = await parseGLB('ch/character-' + c.m); const root = litify(g.scene); root.scale.setScalar(c.s || SC.ch);
@@ -81,11 +86,13 @@ function evalDuck(sh, t) { const d = sh.duck; DUCK.root.visible = !!d; if (!d) r
   DUCK.root.position.set(ox + x, 0, z); DUCK.root.rotation.y = v > .1 ? mv : (d.face || 0) * Math.PI / 180; const w = Math.min(1, v * 2);
   DUCK.lL.rotation.x = Math.sin(t * 14) * .6 * w; DUCK.lR.rotation.x = -Math.sin(t * 14) * .6 * w; DUCK.root.rotation.z = Math.sin(t * 14) * .1 * w; DUCK.neck.rotation.x = Math.sin(t * 7) * .15 * w + (d.bow && t > d.bow ? Math.max(0, Math.sin((t - d.bow) * 5)) * .8 : 0); }
 function place(t) {
-  const [sh, si] = shotAt(t); const L = LIGHT[sh.light || 'day'];
+  const [sh, si] = shotAt(t); const ln = sh.light || (sh.set === 'phong' ? 'room' : 'day'); const L = LIGHT[ln];
+  if (!BG[ln]) BG[ln] = canvasTex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, L.top); g.addColorStop(1, L.bot); c.fillStyle = g; c.fillRect(0, 0, w, h); if (ln === 'night') { } });
+  S.background = BG[ln]; S.fog.color.set(L.fog); for (const lp of LAMPS) lp.intensity = L.lamps ? lp.userData.on : lp.userData.off;
   HEMI.color.set(L.hemi[0]); HEMI.groundColor.set(L.hemi[1]); HEMI.intensity = L.hemi[2]; SUN.color.set(L.sun[0]); SUN.intensity = L.sun[1]; R.toneMappingExposure = L.exp;
   for (const id in CH) evalActor(sh, id, t); evalDuck(sh, t);
   const [p, q] = camAt(sh, t); CAM.position.set(...p); CAM.lookAt(...q); CAM.fov = sh.fov || 50; CAM.updateProjectionMatrix();
-  SUN.position.set(q[0] + 14, 26, q[2] + 12); SUN.target.position.set(q[0], 0, q[2]); SUN.target.updateMatrixWorld();
+  SUN.position.set(q[0] + 14, L.sunlow ? 9 : 26, q[2] + 12); SUN.target.position.set(q[0], 0, q[2]); SUN.target.updateMatrixWorld();
   return { sh, si, lt: t - sh.t0 };
 }
 // ===== lớp chữ (cụm ý, chữ đang đọc sáng vàng)
