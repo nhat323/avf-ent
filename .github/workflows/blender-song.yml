@@ -60,7 +60,9 @@ jobs:
         env: {SAMPLES: "${{ github.event.inputs.samples }}"}
         run: |
           S="${{ github.event.inputs.spec }}"; mkdir -p fr out; T0=$(date +%s)
-          python seek/bin/bl/blrender.py "$S" seek/bin/assets faces fr ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }} "${{ github.event.inputs.stills }}" 2>&1 | grep -vE "^Fra:|Sample|Denois|Rendering|Synchroniz|Updating|Loading|Building|Scene|Waiting" | tail -40
+          set -o pipefail
+          python seek/bin/bl/blrender.py "$S" seek/bin/assets faces fr ${{ matrix.p.f0 }} ${{ matrix.p.f1 }} ${{ github.event.inputs.step }} "${{ github.event.inputs.stills }}" 2>&1 | grep -vE "^Fra:|Sample [0-9]|Denois|Synchroniz|Updating|Loading|Building|Waiting" > "out/log_${{ matrix.p.i }}.txt" || { tail -60 "out/log_${{ matrix.p.i }}.txt"; exit 1; }
+          tail -15 "out/log_${{ matrix.p.i }}.txt"
           if [ -n "${{ github.event.inputs.stills }}" ]; then
             python seek/bin/bl/ui.py "$S" fr fonts/BVP.ttf --stills && cp fr/luoi.jpg fr/u_*.jpg out/
           else
@@ -68,9 +70,11 @@ jobs:
           fi
           echo "doan ${{ matrix.p.i }} (${{ matrix.p.f0 }}-${{ matrix.p.f1 }}): $(( $(date +%s) - T0 ))s" > "out/t_${{ matrix.p.i }}.txt"; cat out/t_*.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with: {name: "p${{ matrix.p.i }}", path: "out/", retention-days: 1}
   ghep:
     needs: dung
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -80,8 +84,8 @@ jobs:
       - name: Ghep
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p out; cat parts/t_*.txt > out/do.txt
-          if [ -n "${{ github.event.inputs.stills }}" ]; then cp parts/*.jpg out/; ls out; exit 0; fi
+          mkdir -p out; cat parts/t_*.txt > out/do.txt 2>/dev/null || true; cat parts/log_*.txt > out/log.txt 2>/dev/null || true
+          if [ -n "${{ github.event.inputs.stills }}" ] || ! ls parts/p_*.mp4 >/dev/null 2>&1; then cp parts/*.jpg out/ 2>/dev/null || true; ls out; exit 0; fi
           for f in $(ls parts/p_*.mp4 | sort -V); do echo "file '$PWD/$f'"; done > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/raw.mp4
           A="${{ github.event.inputs.audio }}"
