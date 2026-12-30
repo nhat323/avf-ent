@@ -15,7 +15,7 @@ async function makeActor(id, c) {
   const grp = new THREE.Group(); grp.add(root); S.add(grp); grp.visible = false;
   const mixer = new THREE.AnimationMixer(root); const A = {}; for (const cl of g.animations) { const a = mixer.clipAction(cl); a.enabled = true; a.setEffectiveWeight(0); a.play(); A[cl.name] = { a, d: cl.duration }; }
   const B = {}; root.traverse(o => { if (BONES.includes(o.name)) B[o.name] = o; });
-  const C = { id, c, grp, root, mixer, A, B, off: (c.off || 0) }; addLook(C); return C;
+  const C = { id, c, grp, root, mixer, A, B, off: (c.off || 0) }; C.rest = {}; for (const n of BONES) if (B[n]) C.rest[n] = B[n].rotation.clone(); addLook(C); return C;
 }
 // ===== quỹ đạo: nội suy tuyến tính rồi làm mượt bằng trung bình cửa sổ (bo góc, tăng/giảm tốc tự nhiên)
 function linPos(p, t) { if (t <= p[0][0]) return [p[0][1], p[0][2]]; const n = p.length - 1; if (t >= p[n][0]) return [p[n][1], p[n][2]];
@@ -65,6 +65,7 @@ function evalActor(sh, id, t) {
   set('walk', baseW * ww * (1 - runw), ph);
   set('sprint', baseW * ww * runw, distAt(d.p, t) / 2.2 * C.A.sprint.d);
   if (act && !custom) { const one = ['die', 'pick-up', 'interact-right', 'interact-left', 'attack-kick-right', 'attack-melee-right', 'sit'].includes(act.name); set(act.name, aw, alt * (one ? .35 : 1), !one); }
+  for (const n of BONES) if (C.B[n] && C.rest[n]) C.B[n].rotation.copy(C.rest[n]); // xoá dư quay đầu từ khung trước (clip thiếu rãnh, vd sit)
   C.mixer.update(0);
   let dy = 0; if (custom) { const B = C.B; const sv = BONES.map(n => B[n] ? B[n].rotation.clone() : null);
     dy = addPose(act.name, alt, B, act.base); BONES.forEach((n, i) => { if (!B[n] || !sv[i]) return; const r = B[n].rotation; r.x = lerp(sv[i].x, r.x, aw); r.y = lerp(sv[i].y, r.y, aw); r.z = lerp(sv[i].z, r.z, aw); }); dy *= aw; }
