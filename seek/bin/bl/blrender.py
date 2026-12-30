@@ -351,7 +351,7 @@ def pose_act(name, lt, P, base):
     if name == 'sneeze':
         kk = lt % (base or 1.1); inh = smooth(kk / .5) * (1 if kk < .58 else 0); ach = (max(0, 1 - (kk - .58) / .45) * smooth((kk - .5) / .08)) if kk >= .5 else 0
         P['hp'] += -.5 * inh + .7 * ach; P['tp'] += -.15 * inh + .45 * ach; P['aRs'] += 1.6 * inh + .4 * ach; P['aRr'] += -.35 * inh; P['aLs'] += .3 * inh + .6 * ach; dy = .03 * inh
-    elif name == 'crossarms': P['aLs'] += 1.35; P['aRs'] += 1.35; P['aLr'] += -.75; P['aRr'] += -.75; P['hp'] += -.1
+    elif name == 'crossarms': P['aLs'] += .95; P['aRs'] += 1.05; P['aLr'] += -.62; P['aRr'] += -.55; P['hp'] += -.12; P['tp'] += -.05
     elif name == 'wave': P['aRr'] += 2.6 + math.sin(lt * 9) * .35; P['hr'] += math.sin(lt * 4.5) * .06
     elif name == 'talk': P['aRs'] += .55 + max(0, math.sin(lt * 5.2)) * .45; P['aRr'] += .2; P['aLs'] += .25 + max(0, math.sin(lt * 4.1 + 1)) * .3; P['hp'] += math.sin(lt * 7) * .07; P['hy'] += math.sin(lt * 2.3) * .12
     elif name == 'laugh': b = abs(math.sin(lt * 11)); P['tp'] += -.15 - b * .1; P['hp'] += -.35; P['aLs'] += .6; P['aRs'] += .6; P['aLr'] += -.35; P['aRr'] += -.35; dy = b * .04
