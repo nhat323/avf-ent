@@ -40,16 +40,25 @@ def main():
         a = m2.trim(m2.decode(p, sr), sr)
         d = len(a) / sr
         a16 = a[::3].astype(np.float32)
-        segs, _ = model.transcribe(a16, language='vi', word_timestamps=True, initial_prompt=text, beam_size=1, vad_filter=False)
-        rec = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words if w.word.strip()]
         true = text.split()
         tn = [norm(x) for x in true]
-        rn = [norm(x[0]) for x in rec]
-        times = [None] * len(true)
-        sm = difflib.SequenceMatcher(None, tn, rn, autojunk=False)
-        for blk in sm.get_matching_blocks():
-            for k in range(blk.size):
-                times[blk.a + k] = rec[blk.b + k][1]
+        best = None
+        # 30/12: whisper đôi khi chỉ khớp 1/N từ (beam 1 + initial_prompt) → thử lại kiểu khác, lấy lần khớp nhiều nhất
+        for kw in (dict(initial_prompt=text, beam_size=1), dict(beam_size=5), dict(initial_prompt=text, beam_size=5, temperature=0.2)):
+            segs, _ = model.transcribe(a16, language='vi', word_timestamps=True, vad_filter=False, **kw)
+            rec = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words if w.word.strip()]
+            rn = [norm(x[0]) for x in rec]
+            tms = [None] * len(true)
+            sm = difflib.SequenceMatcher(None, tn, rn, autojunk=False)
+            for blk in sm.get_matching_blocks():
+                for k in range(blk.size):
+                    tms[blk.a + k] = rec[blk.b + k][1]
+            n = sum(x is not None for x in tms)
+            if best is None or n > best[0]:
+                best = (n, tms)
+            if n >= 0.6 * len(true):
+                break
+        times = best[1]
         # nội suy từ chưa khớp theo số ký tự
         known = [(j, x) for j, x in enumerate(times) if x is not None]
         if not known:
