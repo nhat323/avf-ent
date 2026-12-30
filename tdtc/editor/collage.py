@@ -785,7 +785,7 @@ def draw_scene(S, t, fr):
             continue
         ty = e['type']
         settled = t > e['t'] + float(e.get('in', 0.42)) + 0.15
-        CURTAG = (ty, ei, (e.get('text') or e.get('title') or e.get('src') or '')[:28]) if settled else None
+        CURTAG = (ty, ei, (e.get('text') or e.get('title') or e.get('src') or '')[:28]) if settled and not e.get('over') else None  # 'over': chữ cố ý đặt lên hình (vd. giá trên thẻ) – overlap.py bỏ qua
         if ty == 'words':
             d = ImageDraw.Draw(fr)
             sz = e['wsize']
