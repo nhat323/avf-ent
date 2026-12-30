@@ -34,7 +34,7 @@ jobs:
   dung:
     needs: chia
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
