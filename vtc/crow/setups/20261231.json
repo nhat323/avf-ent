@@ -1,0 +1,61 @@
+{
+ "ngay": "20261231",
+ "keo": {
+  "crow4": [
+   {
+    "kenh": "CrowConcept 4.0",
+    "ho_so": "avf_mnmb",
+    "truong_phai": "Elliott+Fibo",
+    "huong": "buy",
+    "entry": [
+     3537,
+     3540
+    ],
+    "sl": 3508,
+    "tp": [
+     3606,
+     3648
+    ],
+    "gio_dang": "31/12 10:54",
+    "nen_cuoi": "31/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow4_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow4_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7725311662424689972",
+    "request_id": "4165874b7ba5452a880af35655159804",
+    "dem_song": "(0) 3509.26 08:00 31/12; song 1 tang: (i) 3536.62 08:30, (ii) 3529.70 09:00, (iii) 3571.94 10:00, dinh 3576.92 10:30; entry s2 Fibo 0.5-0.618 = 3543.1-3535.1; SL 3508 duoi diem dau s1; TP1 s3 = 1.0 s1 (3606), TP2 1.618 s1 (3648)"
+   }
+  ],
+  "crow5": [
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "buy",
+    "entry": [
+     3538,
+     3541
+    ],
+    "sl": 3528,
+    "tp": [
+     3575,
+     3598
+    ],
+    "gio_dang": "31/12 10:55",
+    "nen_cuoi": "31/12 10:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_1_1100.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_2_1100.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": "https://www.tiktok.com/@nhateliot94/video/7725311712123030791",
+    "request_id": "ce2e36958302457789065d97eab159dd",
+    "ly_do": "quet SSL 3513.83 (00:30) xuong LL 3509.26 (08:00); nen 09:30 pha LH 3546 (CHoCH) va 3558.59 (BOS tang); FVG 3540.2-3562.84; OB nen 09:00 3529.7-3540.2; discount duoi EQ 3543.09; SL duoi OB; TP1 duoi dinh 3576.92, TP2 duoi BSL 3599.32 (29/12)"
+   }
+  ]
+ }
+}
