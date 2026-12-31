@@ -163,7 +163,7 @@ P_ = [
        cast=[], kb=K('đặc tả ống khí chạy xuyên tường', 'ống sắt', mt='ngày')),
  ],
  [
-  dict(say='Sáng ngày hai trăm hai hai, cả xóm kéo đến xem. Lò đỏ lửa, khói bốc ngùn ngụt.', b3=dict(PH, hac_in=0), c3=goc.toan(PX + 2.5, .5, xa=10.5, cao=3.4, lech=1.2, day=1.5),
+  dict(say='Sáng ngày hai trăm hai mươi hai, cả xóm kéo đến xem. Lò đỏ lửa, khói bốc ngùn ngụt.', b3=dict(PH, hac_in=0), c3=goc.toan(PX + 2.5, .5, xa=10.5, cao=3.4, lech=1.2, day=1.5),
        cast=[C('d1', P(-2.6, .4), expr='surprised', tag=False), C('me', P(-.8, .7), expr='normal', tag=False), C('kt', P(1.0, .6), expr='normal', tag=False), C('toi', P(3.0, .4), expr='normal', tag=False), C('d2', P(4.8, .6), face=-1, expr='surprised', tag=False)],
        kb=K('toàn cảnh xóm kéo đến xem lò', 'dân làng đứng xem', 'dân làng, bà cụ Tứ, Khoát', 'sáng 222', 'tiếng xì xào')),
   dict(say='Lù với Khoát thay nhau quay tay. Máy ho lụ khụ mấy tiếng rồi tắt ngấm.', b3=dict(PH, hac_in=0), c3=goc.trung(PX + .2, 2.6, lech=.8, xa=4.8),
@@ -208,7 +208,7 @@ P_ = [
        cast=[C('tho', P(-1.0, 2.6), expr='happy', act=[[0, 'gat']])], kb=K('cận bác Thọ cười', 'bác cười khà', mt='ngày')),
  ],
  [
-  dict(say='Sáng ngày hai trăm hai sáu, lò lại đỏ lửa. Lù xoa tay, nắm lấy tay quay.', b3=dict(PLC, khoi_den=KL), c3=goc.trung(PX + .6, 2.6, lech=-.8, xa=4.6),
+  dict(say='Sáng ngày hai trăm hai mươi sáu, lò lại đỏ lửa. Lù xoa tay, nắm lấy tay quay.', b3=dict(PLC, khoi_den=KL), c3=goc.trung(PX + .6, 2.6, lech=-.8, xa=4.6),
        cast=[C('toi', P(-.6, 2.5), expr='normal'), C('lu', P(1.4, 2.6), face=-1, expr='happy', act=[[0, 'gat']])], kb=K('Lù chuẩn bị quay máy', 'Lù xoa tay', 'Tràng', 'sáng 226')),
   dict(say='Một vòng, hai vòng. Máy giật mạnh, rồi nổ phành phạch, khói phụt ra đằng ống xả.', b3=dict(PR), c3=goc.dac_ta(PX - .1, 3.6, 1.0, 2.0, .6, 36),
        cast=[], kb=K('đặc tả máy nổ, bánh đà quay', 'bánh đà quay tít', mt='sáng', am='máy nổ phành phạch')),
