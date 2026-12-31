@@ -49,11 +49,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261230/crow4_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261230/crow4_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7725063855667268885",
     "request_id": "bc3635d910634985880d9caa28e28ce2",
-    "dem_song": "nhip hoi ABC 3533.04->3571.94 (0.43 cua 3623.3->3533); song day giam moi: (0) 3571.94 13:00, s1 3557.45 14:30, s2 3568.12 15:00 (hoi 0.74), s3 ->3539.07 18:30 (29.05 > s1 14.49); entry s4 Fibo 0.382-0.5 s3 = 3550.2-3553.6; SL 3558 tren day s1; TP1 s5 = s1 (3536), TP2 1.618 s1 (3527)"
+    "dem_song": "nhip hoi ABC 3533.04->3571.94 (0.43 cua 3623.3->3533); song day giam moi: (0) 3571.94 13:00, s1 3557.45 14:30, s2 3568.12 15:00 (hoi 0.74), s3 ->3539.07 18:30 (29.05 > s1 14.49); entry s4 Fibo 0.382-0.5 s3 = 3550.2-3553.6; SL 3558 tren day s1; TP1 s5 = s1 (3536), TP2 1.618 s1 (3527)",
+    "ghi_chu_kiem": "khong khop: nen 19:00 30/12 xuong 3528.33 qua TP1 3536 truoc khi cham entry 3550 (cao nhat 19:00-21:00 la 3549.88) -> het hieu luc; nen 21:30 len 3557.12 sau do khong tinh"
    }
   ],
   "crow5": [
@@ -104,11 +105,12 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261230/crow5_1_1900.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261230/crow5_2_1900.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7725063783286361362",
     "request_id": "424f3a23adf641bf978a7db7fa11eb85",
-    "ly_do": "HH 3571.94 13:00, LH 3568.12 15:00; CHoCH duoi 3557.45 (15:30), BOS duoi 3545.22 (17:30) xuong 3539.07; OB nen 15:00 3557.98-3562.4, FVG 3556.69-3557.98; premium tren EQ 3555.5; SL tren OB; TP1 3540 cum day chieu, TP2 3532 duoi SSL 3537.44/3533.04"
+    "ly_do": "HH 3571.94 13:00, LH 3568.12 15:00; CHoCH duoi 3557.45 (15:30), BOS duoi 3545.22 (17:30) xuong 3539.07; OB nen 15:00 3557.98-3562.4, FVG 3556.69-3557.98; premium tren EQ 3555.5; SL tren OB; TP1 3540 cum day chieu, TP2 3532 duoi SSL 3537.44/3533.04",
+    "ghi_chu_kiem": "khong khop: nen 19:00 30/12 xuong 3528.33 qua TP1 3540 truoc khi cham entry 3555 -> het hieu luc"
    }
   ]
  }
