@@ -142,7 +142,7 @@ def bep(x, y):
 
 
 def build(name, B):
-    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear(); DET_W.clear(); VAN_HUB.clear()
+    GROUPS.clear(); SWAY.clear(); SMOKE.clear(); WHEELS.clear(); BULBS.clear(); KIM.clear(); MAG.clear(); SPIN.clear(); TUOI_W.clear(); FOAM.clear(); DET_W.clear(); VAN_HUB.clear(); PM_SPIN.clear()
     box((90, 90, .2), (0, 10, -.1), DAT)
     box((14, 6, .02), (0, 1.6, .005), (.74, .60, .40))                  # sân nện (sáng hơn đất)
     rnd = random.Random(7)
@@ -299,6 +299,7 @@ def build_extra(name, B):
         if B.get('dung'): dung_lai(B)
         if B.get('kho'): kho_chung(B)
         if B.get('nuoc'): lang_chai(B)
+        if B.get('may'): phong_may(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -529,6 +530,9 @@ def animate_tre(tt, b3):
         for g in DUNG_G: show[g] = bool(b3.get(g))
     if GROUPS.get('leu_om'):
         for g in NUOC_G: show[g] = bool(b3.get(g))
+    if GROUPS.get('pm_cot'):
+        for g in PM_G: show[g] = bool(b3.get(g))
+        animate_pm(tt, b3)
     if GROUPS.get('kho_cot') or GROUPS.get('kho_thap'):
         for g in KHO_G: show[g] = bool(b3.get(g))
         show['cua_dong'] = bool(b3.get('kho_vach')) and not b3.get('cua_mo')
@@ -1952,3 +1956,154 @@ def lang_chai(B):
     cyl(.28, .1, (gx_ - .52, gy_, .35), SAT2, rot=(0, 1.5708, 0), v=20, grp='may_no')                              # bánh đà
     line((gx_ + .45, gy_ - .2, .2), (gx_ + .75, gy_ - .35, .05), .03, (.36, .22, .12), grp='may_no')
     box((1.4, 1.0, .06), (gx_, gy_, .03), (.40, .32, .22), grp='may_no')                                            # tấm gỗ kê
+
+
+# ---------- 31/12 lượt 10:23 (tập 39 «Căn phòng chế tạo máy»): GIAN CHẾ TẠO + máy nổ + lò khí than + máy phát ----------
+PM_G = ('pm_cot', 'pm_tuong', 'pm_mai', 'pm_ban', 'pm_ke', 'pm_may', 'pm_thao', 'pm_gi', 'pm_chieu', 'lo_khi', 'loc_khi', 'ong_khi',
+        'hac_in', 'pm_phat', 'pm_den', 'pm_tu', 'than_bao', 'pm_xich')
+PM_SPIN = []
+GACH2 = (.60, .36, .26); TUONG2 = (.74, .62, .46); SAT_S = (.46, .48, .52); SAT_G = (.58, .34, .20); DAU_D = (.08, .07, .06)
+
+
+def _pm_dongco(x, y, z, grp, gi=False, thao=False):
+    """khối máy nổ 4 xi lanh trên giá gỗ (tâm x, y, đáy khối z). gi: gỉ nâu; thao: tháo nắp máy, lộ 4 lỗ xi lanh."""
+    c1 = SAT_G if gi else SAT_S; c2 = (.40, .24, .14) if gi else SAT2
+    box((1.0, .6, .55), (x, y, z + .27), c1, grp=grp, bevel=.03)
+    box((1.05, .34, .18), (x, y - .05, z - .02), c2, grp=grp)                                   # các-te dầu
+    if thao:
+        for k in range(4): cyl(.1, .03, (x - .33 + k * .22, y, z + .56), DAU_D, v=14, grp=grp)   # miệng xi lanh
+    else:
+        box((1.0, .4, .14), (x, y, z + .62), c2, grp=grp, bevel=.02)                            # nắp máy
+        for k in range(4): cyl(.025, .12, (x - .33 + k * .22, y - .12, z + .74), (.92, .90, .84), v=8, grp=grp)   # 4 bugi
+    hub = cyl(.32, .1, (x - .6, y, z + .3), (.24, .22, .22), rot=(0, 1.5708, 0), v=24, grp=grp)   # bánh đà
+    nan = box((.1, .02, .5), (x - .66, y, z + .3), (.70, .66, .58), grp=grp)                    # vạch trắng để thấy bánh đà quay
+    nan.parent = hub; nan.matrix_parent_inverse = hub.matrix_world.inverted()
+    PM_SPIN.append(hub)
+    line((x + .5, y - .18, z + .2), (x + .85, y - .55, z + .2), .025, c2, grp=grp)               # tay quay khởi động
+    line((x + .85, y - .55, z + .2), (x + .85, y - .55, z + .02), .025, c2, grp=grp)
+    return hub
+
+
+def phong_may(B):
+    """B.may=1 (set 'xuong'): GIAN CHẾ TẠO MÁY ở góc riêng X0 = B.may_x (mặc định 690) – máy quay cộng X0 vào x.
+    Toạ độ địa phương: sân đất (chỗ đứng) y -0.8..1.6, x -8..12. Gian chế tạo mở mặt trước (như sân khấu): nền đất nện y 2.0..6.0,
+    x -4.6..4.6; tường đất trát hai bên x ±4.8 và tường sau y 6.1, cửa sổ tường phải; cột trước (±4.8, 2.0); mái ngói ta z ≈ 3.1.
+    Bên trong: bàn thợ dài dọc tường sau (y 5.5, x -3.6..3.6, mặt z .85) + ê-tô (2.6, 5.5) + giá đồ trên tường sau; giá dụng cụ tường trái;
+    MÁY NỔ trên giá gỗ ở giữa (0, 3.6, đáy khối z .7) – bánh đà phía trái (x -.6); chiếu bày chi tiết tháo rời (-2.6, 2.8);
+    máy phát (2.0, 3.7) nối dây cu-roa từ bánh đà; bóng đèn treo xà (1.2, 3.2, 2.45).
+    NGOÀI phải: LÒ KHÍ THAN (6.4, 3.0) cao 1.9 trên bệ gạch; ống làm nguội uốn khúc → THÙNG LỌC gỗ (8.2, 3.0); ống khí chạy vào tường phải tới máy;
+    bao than (9.8, 2.2).
+    Khóa b3 (PM_G): pm_cot (cột + khung xà – gian đang dựng), pm_tuong (tường đất + cửa sổ), pm_mai (mái), pm_ban (bàn thợ + ê-tô + giá đồ + giá dụng cụ),
+      pm_ke (giá gỗ kê máy), pm_may (máy lắp đủ, sạch), pm_thao (máy tháo nắp, lộ xi lanh – THAY pm_may), pm_gi (máy gỉ nguyên khối – THAY pm_may),
+      pm_chieu (chiếu bày chi tiết: nắp máy, 4 pít-tông, bugi, thẻ tre đánh số), lo_khi (lò khí than + bệ gạch), loc_khi (ống làm nguội + thùng lọc),
+      ong_khi (ống khí từ thùng lọc vào máy), hac_in (vũng hắc ín đen + giẻ dính đen cạnh lò), pm_phat (máy phát + dây cu-roa), pm_den (bóng đèn treo),
+      pm_tu (bàn từ hoá: cuộn nam châm điện + pin chồng + máy đánh lửa trên bàn thợ x -1.2), than_bao (bao than + đống than), pm_xich (palăng tre + xích treo trên máy).
+      pm_chay 1: bánh đà + máy phát quay (khói xả dùng b3.khoi_den 2D ở ống xả (0.7, 3.4, 1.0))."""
+    X = B.get('may_x', 690)
+    box((60, 40, .2), (X + 2, 10, -.1), DAT)
+    box((24, 2.6, .02), (X + 2, .4, .006), (.74, .60, .40))                                     # sân nện
+    rnd = random.Random(390)
+    for i in range(70):
+        gx, gy = rnd.uniform(-20, 24), rnd.uniform(-8, 22)
+        if -6 < gx < 12 and -1.5 < gy < 7: continue
+        cone(.12, 0, rnd.uniform(.15, .35), (X + gx, gy, .1), LA3, v=5)
+    bui_tre(X - 10, 6, seed=391); bui_tre(X + 15, 8, seed=392); cay(X - 7, 12, seed=393); cay(X + 11, 14, seed=394)
+    # ---- gian chế tạo
+    box((9.6, 4.2, .06), (X, 4.05, .03), (.64, .52, .38))                                        # nền đất nện
+    for sx in (-4.8, 4.8):
+        for yy in (2.0, 6.1): cyl(.1, 2.9, (X + sx, yy, 1.45), GO, v=10, grp='pm_cot')
+        box((.12, 4.2, .14), (X + sx, 4.05, 2.9), GO2, grp='pm_cot')
+    for yy in (2.0, 6.1): box((9.8, .14, .16), (X, yy, 2.92), GO2, grp='pm_cot')
+    box((.14, .14, 1.0), (X, 6.1, 3.4), GO2, grp='pm_cot')
+    for sx in (-1, 1):                                                                           # tường hai bên (tường phải có cửa sổ)
+        if sx < 0: box((.25, 4.0, 2.8), (X - 4.8, 4.05, 1.4), TUONG2, grp='pm_tuong')
+        else:
+            box((.25, 4.0, 1.1), (X + 4.8, 4.05, .55), TUONG2, grp='pm_tuong')
+            box((.25, 4.0, .7), (X + 4.8, 4.05, 2.45), TUONG2, grp='pm_tuong')
+            box((.25, 1.6, 1.0), (X + 4.8, 2.8, 1.6), TUONG2, grp='pm_tuong'); box((.25, 1.3, 1.0), (X + 4.8, 5.4, 1.6), TUONG2, grp='pm_tuong')
+            for k in range(4): cyl(.03, 1.0, (X + 4.8, 3.75 + k * .3, 1.6), TRE, v=6, grp='pm_tuong')   # chấn song
+    box((9.8, .25, 2.8), (X, 6.2, 1.4), TUONG2, grp='pm_tuong')
+    box((9.8, .1, .3), (X, 6.06, .15), (.52, .40, .28), grp='pm_tuong')                          # chân tường
+    s = math.atan2(1.0, 2.4)
+    for sy in (-1, 1):
+        box((10.6, 2.6 / math.cos(s), .14), (X, 4.05 + sy * 1.2, 3.35), GACH2, rot=(-sy * s, 0, 0), grp='pm_mai')
+        for k in range(7):
+            box((10.6, .05, .04), (X, 4.05 + sy * (.3 + k * .33), 3.44 + .1 - (.3 + k * .33) * math.tan(s)), (.48, .26, .18), rot=(-sy * s, 0, 0), grp='pm_mai')
+    box((10.8, .3, .2), (X, 4.05, 3.9), (.50, .28, .20), grp='pm_mai')
+    # bàn thợ + ê-tô + giá
+    box((7.4, .8, .1), (X, 5.5, .85), GO, grp='pm_ban')
+    for sx in (-3.5, -1.2, 1.2, 3.5): box((.1, .7, .8), (X + sx, 5.5, .4), GO2, grp='pm_ban')
+    box((.35, .25, .18), (X + 2.6, 5.25, 1.0), SAT, grp='pm_ban'); box((.08, .3, .08), (X + 2.6, 5.05, 1.0), SAT2, grp='pm_ban')
+    for zz in (1.55, 2.05):
+        box((6.0, .35, .05), (X - .4, 5.9, zz), GO, grp='pm_ban')
+        for k in range(8):
+            c = [(.70, .56, .36), (.46, .30, .20), (.60, .62, .62), (.82, .74, .50)][k % 4]
+            if k % 3 == 0: cyl(.09, .22, (X - 3.0 + k * .72, 5.9, zz + .13), c, v=10, grp='pm_ban')
+            else: box((.32, .26, .2), (X - 3.0 + k * .72, 5.9, zz + .12), c, grp='pm_ban')
+    box((.06, 1.6, 1.0), (X - 4.6, 4.2, 1.5), (.56, .44, .28), grp='pm_ban')                     # bảng dụng cụ tường trái
+    for k in range(5):
+        line((X - 4.55, 3.6 + k * .3, 1.85), (X - 4.55, 3.6 + k * .3, 1.25), .02 + .01 * (k % 2), SAT, grp='pm_ban')
+    for k in range(3): box((.3, .2, .05), (X - .6 + k * .5, 5.5, .93), (.36, .34, .34), grp='pm_ban')   # dũa, cờ lê
+    # giá kê + máy
+    for sx in (-.45, .45):
+        for sy in (-.25, .25): box((.1, .1, .7), (X + sx, 3.6 + sy, .35), GO2, grp='pm_ke')
+    box((1.1, .7, .06), (X, 3.6, .7), GO, grp='pm_ke')
+    _pm_dongco(X, 3.6, .73, 'pm_may')
+    _pm_dongco(X, 3.6, .73, 'pm_thao', thao=True)
+    _pm_dongco(X, 3.6, .73, 'pm_gi', gi=True)
+    cyl(.05, .5, (X + .7, 3.45, .95), SAT2, rot=(0, 1.2, 0), v=8, grp='pm_may')                   # ống xả
+    # chiếu chi tiết
+    box((2.0, 1.2, .02), (X - 2.6, 2.8, .07), (.86, .76, .50), grp='pm_chieu')
+    box((.9, .36, .12), (X - 3.0, 3.05, .14), SAT_S, grp='pm_chieu')                              # nắp máy
+    for k in range(4):
+        cyl(.09, .16, (X - 3.2 + k * .3, 2.6, .16), (.70, .70, .72), v=12, grp='pm_chieu')        # pít-tông
+        box((.1, .02, .14), (X - 3.2 + k * .3, 2.45, .12), (.86, .76, .46), grp='pm_chieu')       # thẻ tre đánh số
+        cyl(.02, .1, (X - 2.1 + k * .12, 3.15, .09), (.92, .90, .84), rot=(1.5708, 0, 0), v=8, grp='pm_chieu')   # bugi
+    for k in range(6): cyl(.025, .03, (X - 1.9 + (k % 3) * .12, 2.5 + (k // 3) * .12, .09), SAT, v=8, grp='pm_chieu')   # bu-lông
+    # máy phát + cu-roa
+    cyl(.22, .45, (X + 2.0, 3.7, .95), (.30, .42, .36), rot=(0, 1.5708, 0), v=18, grp='pm_phat')
+    box((.6, .5, .1), (X + 2.0, 3.7, .7), GO, grp='pm_phat')
+    for sx in (-.2, .2): box((.08, .4, .7), (X + 2.0 + sx, 3.7, .35), GO2, grp='pm_phat')
+    hub2 = cyl(.12, .06, (X + 1.72, 3.7, .95), (.24, .22, .22), rot=(0, 1.5708, 0), v=14, grp='pm_phat')
+    n2 = box((.07, .02, .2), (X + 1.7, 3.7, .95), (.80, .76, .66), grp='pm_phat'); n2.parent = hub2; n2.matrix_parent_inverse = hub2.matrix_world.inverted()
+    PM_SPIN.append(hub2)
+    for dz in (-.3, .3): line((X - .66, 3.6, 1.03 + dz), (X + 1.68, 3.7, .95 + dz * .4), .022, (.20, .16, .12), grp='pm_phat')
+    line((X + 2.2, 3.85, 1.1), (X + 1.2, 3.3, 2.6), .012, (.30, .20, .12), grp='pm_den')
+    line((X + 1.2, 3.2, 2.9), (X + 1.2, 3.2, 2.55), .01, (.30, .20, .12), grp='pm_den')
+    ball(.08, (X + 1.2, 3.2, 2.47), (.98, .94, .70), grp='pm_den')
+    # bàn từ hoá
+    for k in range(2):
+        for j in range(8): cyl(.06, .02, (X - 1.6 + k * .16, 5.4, .91 + j * .022), (.80, .52, .24) if j % 2 else (.66, .66, .68), v=12, grp='pm_tu')
+    cyl(.07, .28, (X - 1.1, 5.4, .97), DONG, rot=(0, 1.5708, 0), v=14, grp='pm_tu')
+    box((.24, .18, .16), (X - .7, 5.35, .98), (.18, .18, .20), grp='pm_tu')                        # máy đánh lửa
+    box((.18, .04, .04), (X - .7, 5.24, 1.08), (.70, .20, .16), grp='pm_tu')                       # nam châm hình móng
+    line((X - 1.6, 5.3, 1.06), (X - 1.25, 5.3, .97), .01, DONG, grp='pm_tu')
+    # palăng tre
+    for sx in (-1.3, 1.3): line((X + sx, 3.2, 0), (X, 3.6, 2.8), .05, TRE, grp='pm_xich')
+    line((X, 3.6, 2.8), (X, 3.6, 1.6), .015, SAT, grp='pm_xich')
+    # ---- lò khí than ngoài phải
+    lx, ly = X + 6.4, 3.0
+    box((1.0, 1.0, .4), (lx, ly, .2), GACH, grp='lo_khi')
+    cyl(.38, 1.6, (lx, ly, 1.2), SAT2, v=20, grp='lo_khi')
+    cyl(.4, .06, (lx, ly, 2.02), SAT, v=20, grp='lo_khi'); cyl(.12, .1, (lx, ly, 2.1), SAT, v=12, grp='lo_khi')   # nắp nạp than
+    box((.26, .04, .22), (lx, ly - .38, .62), (.20, .12, .08), grp='lo_khi')                       # cửa gió
+    box((.18, .02, .1), (lx, ly - .405, .62), CAM, grp='lo_khi')                                   # than hồng
+    pts = [(lx + .38, ly, 1.7), (lx + .9, ly, 1.7), (lx + .9, ly, 1.0), (lx + 1.2, ly, 1.0), (lx + 1.2, ly, 1.6), (lx + 1.5, ly, 1.6)]
+    for a, b in zip(pts, pts[1:]): line(a, b, .06, SAT, grp='loc_khi')
+    cyl(.34, 1.0, (X + 8.2, ly, .5), GO, v=18, grp='loc_khi')
+    for zz in (.15, .5, .85): cyl(.355, .05, (X + 8.2, ly, zz), SAT2, v=18, grp='loc_khi')
+    cyl(.36, .04, (X + 8.2, ly, 1.02), GO2, v=18, grp='loc_khi')
+    line((X + 1.5 + 6.4 - .0, ly, 1.6), (X + 7.86, ly, 1.0), .06, SAT, grp='loc_khi')
+    for a, b in (((X + 8.2, ly, 1.04), (X + 8.2, ly, 1.5)), ((X + 8.2, ly, 1.5), (X + 4.9, 3.6, 1.5)), ((X + 4.7, 3.6, 1.5), (X + .5, 3.6, 1.5)), ((X + .5, 3.6, 1.5), (X + .3, 3.6, 1.1))):
+        line(a, b, .045, (.34, .32, .30), grp='ong_khi')
+    box((.9, .6, .01), (X + 7.4, 2.2, .012), DAU_D, grp='hac_in')
+    box((.3, .2, .05), (X + 7.6, 2.4, .04), (.22, .18, .14), grp='hac_in')
+    # bao than
+    for k in range(3): box((.5, .4, .55), (X + 9.6 + k * .55, 2.4 + (k % 2) * .2, .28), (.56, .50, .40), rot=(0, 0, .2 * k), bevel=.06, grp='than_bao')
+    for k in range(10): ball(.12, (X + 9.9 + rnd.uniform(-.5, .5), 1.7 + rnd.uniform(-.25, .25), .06), THAN, scale=(1, 1, .6), grp='than_bao')
+
+
+def animate_pm(tt, b3):
+    on = bool(b3.get('pm_chay'))
+    for i, h in enumerate(PM_SPIN):
+        h.rotation_mode = 'ZYX'; h.rotation_euler = (0, 1.5708, (tt * (11 if i % 3 == 1 else 6)) if on else 0.0)
