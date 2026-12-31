@@ -1559,6 +1559,82 @@ ve.INSERTS.update({'danh_ba': ins_danh_ba, 'phac_hoa': ins_phac_hoa, 'soi_toc': 
 
 
 
+# ------------------------------------------------------------------ 01/01/2027: vụ cống nước thải Ninh Bình
+def ins_so_no(ctx, t, o):
+    """Cuốn sổ ghi nợ bìa xanh mở trên bàn dưới đèn: hai trang kẻ dòng, mỗi dòng một vạch chữ viết tay mờ (không đọc được tên) + cột số mờ;
+    popts hl = dòng khoanh đỏ (−1 = không), n = số dòng (mặc định 7), mode 'dong' (sổ gập, chỉ thấy bìa xanh)."""
+    ve.ins_backdrop(ctx, 'desk')
+    ctx.save(); ctx.translate(540, 800); ctx.rotate(-0.03)
+    s = 1.0 + 0.05 * min(1.0, t / 6.0); ctx.scale(s, s)
+    ctx.save(); ctx.scale(1.0, 0.2); ctx.arc(0, 2300, 470, 0, 6.3); ctx.restore(); ctx.set_source_rgba(0, 0, 0, 0.45); ctx.fill()
+    if o.get('mode') == 'dong':
+        ve.rr(ctx, -260, -380, 520, 760, 18); ve.fs(ctx, (40, 90, 120), ve.OUT, 7)
+        ve.box(ctx, -260, -380, 60, 760, (30, 70, 96), None)
+        ve.box(ctx, -120, -120, 300, 80, (220, 220, 210), ve.OUT, 4, r=6)
+        ve.line(ctx, -90, -80, 140, -80, (150, 150, 140), 6)
+        ctx.restore(); return
+    ve.rr(ctx, -440, -420, 880, 840, 16); ve.fs(ctx, (40, 90, 120), ve.OUT, 7)
+    for sx in (-1, 1):
+        ve.box(ctx, -420 if sx < 0 else 6, -400, 414, 800, (236, 232, 214), None)
+    ve.line(ctx, 0, -400, 0, 400, (150, 140, 120), 6)
+    n = int(o.get('n', 7)); hl = int(o.get('hl', -1))
+    for side in (0, 1):
+        x0 = -400 if side == 0 else 26
+        for i in range(n):
+            y = -330 + i * 100
+            ve.line(ctx, x0, y + 34, x0 + 374, y + 34, (170, 190, 205), 2)
+            if side == 0:
+                L = 150 + (i * 47 % 120)
+                ve.line(ctx, x0 + 20, y, x0 + 20 + L, y - 6, (40, 50, 90), 6)
+                ve.line(ctx, x0 + 230, y, x0 + 340, y, (60, 60, 80), 6)
+            else:
+                for q in range(3):
+                    ve.line(ctx, x0 + 20 + q * 120, y, x0 + 90 + q * 120, y - 4, (60, 60, 80), 5)
+    if hl >= 0:
+        y = -330 + hl * 100
+        k = min(1.0, t / 1.2)
+        ctx.save(); ctx.translate(-200, y); ctx.scale(1.0, 0.25); ctx.arc(0, 0, 230, -1.57, -1.57 + 6.3 * k); ctx.restore()
+        ctx.set_source_rgba(0.85, 0.12, 0.1, 0.95); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+
+
+def ins_tin_nhan(ctx, t, o):
+    """Hai chiếc điện thoại cũ đặt cạnh nhau: máy bên trái (máy của nạn nhân) gửi đi một tin nhắn (bong bóng vạch mờ, không chữ) bay sang máy
+    bên phải; dưới mỗi máy một vạch sóng trạm phát. popts mode 'gui' (mặc định) | 'tram' (hiện cột trạm phát sóng giữa hai máy, vòng sóng)."""
+    ve.ins_backdrop(ctx, 'dark')
+    for sx in (-1, 1):
+        ctx.save(); ctx.translate(540 + sx * 230, 820)
+        ve.rr(ctx, -150, -300, 300, 600, 34); ve.fs(ctx, (26, 28, 32), ve.OUT, 6)
+        ve.rr(ctx, -128, -270, 256, 480, 12); ve.fs(ctx, (190, 214, 196) if sx < 0 else (200, 206, 214), None)
+        for q in range(12):
+            ve.circ(ctx, -70 + (q % 3) * 70, 250 + 0 * q, 0, None, None)
+        for q in range(4):
+            ve.box(ctx, -96 + (q % 3) * 70, 236 + (q // 3) * 0, 50, 26, (60, 64, 70), None, r=6)
+        ctx.restore()
+    k = min(1.0, (t % 3.0) / 1.6)
+    bx = 540 - 230 + 460 * k
+    by = 700 - 120 * math.sin(math.pi * k)
+    ve.rr(ctx, bx - 70, by - 36, 140, 72, 24); ve.fs(ctx, (90, 160, 230), ve.OUT, 4)
+    ve.line(ctx, bx - 44, by - 6, bx + 40, by - 6, (230, 240, 250), 6)
+    ve.line(ctx, bx - 44, by + 14, bx + 10, by + 14, (230, 240, 250), 5)
+    for sx in (-1, 1):
+        for q in range(2):
+            yy = 660 + q * 60
+            L = 120 + q * 50 if (sx < 0) == (q == 0) else 90
+            ve.line(ctx, 540 + sx * 230 - 90, yy, 540 + sx * 230 - 90 + L, yy, (70, 80, 90), 7)
+    if o.get('mode') == 'tram':
+        ve.line(ctx, 540, 1150, 540, 560, (150, 150, 155), 8)
+        for a in (-1, 1):
+            ve.line(ctx, 540, 600, 540 + a * 60, 1150, (120, 120, 125), 5)
+        for q in range(3):
+            r = 30 + ((t * 90 + q * 50) % 150)
+            ctx.arc(540, 580, r, 0, 6.3); ctx.set_source_rgba(0.95, 0.75, 0.2, max(0.0, 0.85 - r / 180)); ctx.set_line_width(5); ctx.stroke()
+
+
+ve.INSERTS.update({'so_no': ins_so_no, 'tin_nhan': ins_tin_nhan})
+
+
+
 def main():
     dry = os.environ.get('DRY') == '1'
     OUT = cck.OUT; WORK = cck.WORK
