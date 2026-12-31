@@ -300,6 +300,7 @@ def build_extra(name, B):
         if B.get('kho'): kho_chung(B)
         if B.get('nuoc'): lang_chai(B)
         if B.get('may'): phong_may(B)
+        if B.get('may') or B.get('cho') or B.get('kho'): the_luc(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -533,6 +534,8 @@ def animate_tre(tt, b3):
     if GROUPS.get('pm_cot'):
         for g in PM_G: show[g] = bool(b3.get(g))
         animate_pm(tt, b3)
+    if any(GROUPS.get(g) for g in TL_G):
+        for g in TL_G: show[g] = bool(b3.get(g))
     if GROUPS.get('kho_cot') or GROUPS.get('kho_thap'):
         for g in KHO_G: show[g] = bool(b3.get(g))
         show['cua_dong'] = bool(b3.get('kho_vach')) and not b3.get('cua_mo')
@@ -2107,3 +2110,66 @@ def animate_pm(tt, b3):
     on = bool(b3.get('pm_chay'))
     for i, h in enumerate(PM_SPIN):
         h.rotation_mode = 'ZYX'; h.rotation_euler = (0, 1.5708, (tt * (11 if i % 3 == 1 else 6)) if on else 0.0)
+
+
+# ---------- 1/1/2027 lượt 00:23 (tập 40 «Một thế lực không muốn anh tồn tại»): ô tô đen, cáo thị, cân thóc ----------
+TL_G = ('oto', 'cao_thi', 'cao_kho', 'can_thoc', 'bo_may')
+OTO = (.07, .07, .08); OTO2 = (.16, .16, .18); GIAY_T = (.95, .93, .86); DO_DAU = (.78, .12, .10)
+
+
+def _cao_thi(x, y, z, grp, w=.55, h=.75):
+    """tờ cáo thị dán phẳng, mặt về −y: giấy trắng, dòng chữ đen, dấu son đỏ góc dưới phải."""
+    box((w, .012, h), (x, y, z), GIAY_T, grp=grp)
+    box((w * .6, .014, .05), (x, y - .004, z + h / 2 - .1), (.10, .08, .08), grp=grp)                # dòng tiêu đề đậm
+    for k in range(6):
+        box((w * (.78 if k % 3 else .62), .014, .018), (x - (.02 if k % 3 else .07), y - .004, z + h / 2 - .2 - k * .075), (.22, .20, .20), grp=grp)
+    box((.13, .016, .13), (x + w / 2 - .12, y - .006, z - h / 2 + .11), DO_DAU, grp=grp)              # dấu son
+
+
+def the_luc(B):
+    """B.may / B.cho / B.kho (set 'xuong'). Khóa b3 (TL_G):
+    bo_may 1 – bồ thóc giống buộc vải đỏ cất trong gian máy (X_may−3.3, 4.7). Đặc tả dac_ta(PX−3.3, 4.7, .7, 2.2, .7, 36).
+    oto 1 – Ô TÔ ĐEN kiểu 1940 ở sân gian chế tạo, tâm (X_may−9.6, 0.9), thân theo trục x, đầu xe hướng +x (về phía gian); dài ~4.2 m.
+       Đặc tả dac_ta(PX−9.6, .9, .8, 4.2, .9, 32). Người đứng cạnh xe: (PX−7.0, .4), (PX−8.6, −.4) – không đứng sau xe so với máy (y > 1.6).
+    cao_thi 1 – tấm bảng gỗ trên 2 cọc dán CÁO THỊ ở chợ bãi bồi, tâm (X_cho+1.3, 2.0), giấy z 1.15..1.85. Đặc tả dac_ta(CX+1.3, 2.0, 1.5, 1.6, .1, 40).
+    cao_kho 1 – cáo thị dán vách kho cao, cạnh cửa (X_kho−1.25, 2.33, z 1.75) – cần kho_vach. Đặc tả dac_ta(KX−1.25, 2.33, 1.75, 1.4, .1, 42).
+    can_thoc 1 – cân bàn sắt (cân thóc) ở sân kho (X_kho+2.6, .9) + 2 đòn khiêng."""
+    if B.get('may'):
+        X = B.get('may_x', 690) - 9.6; Y = .9
+        box((4.0, 1.45, .55), (X, Y, .62), OTO, grp='oto', bevel=.12)                                  # thân dưới
+        box((1.5, 1.2, .4), (X + 1.35, Y, .98), OTO, grp='oto', bevel=.1)                              # nắp máy dài
+        box((1.9, 1.38, .62), (X - .55, Y, 1.18), OTO, grp='oto', bevel=.14)                           # buồng lái
+        for sy in (-1, 1):
+            box((.7, .02, .38), (X - .1, Y + sy * .70, 1.22), (.36, .44, .50), grp='oto')              # kính cửa
+            box((.7, .02, .38), (X - 1.0, Y + sy * .70, 1.22), (.36, .44, .50), grp='oto')
+            box((3.9, .06, .05), (X, Y + sy * .74, .6), (.62, .62, .60), grp='oto')                    # nẹp crôm
+            for sx in (1.3, -1.25):
+                cyl(.36, .26, (X + sx, Y + sy * .66, .36), (.06, .06, .06), rot=(1.5708, 0, 0), v=20, grp='oto')   # bánh
+                cyl(.17, .28, (X + sx, Y + sy * .66, .36), (.80, .80, .78), rot=(1.5708, 0, 0), v=14, grp='oto')   # mâm crôm
+                box((.95, .24, .12), (X + sx, Y + sy * .64, .74), OTO2, grp='oto', bevel=.05)         # chắn bùn
+            ball(.12, (X + 2.05, Y + sy * .45, .95), (.96, .94, .80), grp='oto')                       # đèn pha
+        box((.62, .02, 1.0), (X + .42, Y, 1.22), (.36, .44, .50), rot=(0, -.35, 0), grp='oto')        # kính chắn gió
+        box((.08, 1.0, .4), (X + 2.12, Y, .8), (.70, .70, .68), grp='oto')                             # ca-lăng crôm
+        box((.08, 1.5, .1), (X + 2.18, Y, .42), (.62, .62, .60), grp='oto')                            # cản trước
+        box((.6, .02, .2), (X + .2, Y - .74, .75), (.62, .62, .60), grp='oto')                         # tay nắm/bậc
+        box((1.8, .3, .06), (X - .3, Y - .82, .3), OTO2, grp='oto')                                    # bậc lên xuống
+        bx, by = B.get('may_x', 690) - 3.3, 4.7                                                        # bo_may: bồ thóc giống buộc vải đỏ cất trong gian máy
+        cyl(.42, .95, (bx, by, .5), (.74, .62, .38), v=16, grp='bo_may')
+        cone(.44, .1, .32, (bx, by, 1.12), (.86, .74, .40), v=16, grp='bo_may')
+        torus_(.43, .035, (bx, by, .75), (.80, .10, .10), grp='bo_may')
+        box((.18, .03, .34), (bx + .1, by - .43, .62), (.80, .10, .10), grp='bo_may')
+        for k in range(3): torus_(.425, .012, (bx, by, .2 + k * .28), (.50, .38, .20), grp='bo_may')
+    if B.get('cho'):
+        X = B.get('cho_x', -60) + 1.3; Y = 2.0
+        for sx in (-.42, .42): cyl(.045, 2.0, (X + sx, Y + .03, 1.0), GO, v=8, grp='cao_thi')
+        box((.95, .05, .9), (X, Y + .03, 1.5), GO, grp='cao_thi')
+        _cao_thi(X, Y - .01, 1.5, 'cao_thi', w=.7, h=.72)
+    if B.get('kho'):
+        X = B.get('kho_x', 470)
+        _cao_thi(X - 1.25, 2.33, 1.75, 'cao_kho', w=.5, h=.62)
+        cx, cy = X + 2.6, .9
+        box((.9, .7, .14), (cx, cy, .07), (.30, .30, .32), grp='can_thoc')
+        box((.08, .08, 1.3), (cx - .38, cy + .3, .72), (.30, .30, .32), grp='can_thoc')
+        box((.9, .05, .05), (cx + .05, cy + .3, 1.36), (.40, .40, .42), grp='can_thoc')
+        cyl(.05, .1, (cx + .45, cy + .3, 1.3), (.62, .62, .60), v=10, grp='can_thoc')                 # quả cân
+        for sy in (-.5, .5): cyl(.04, 2.0, (cx - .2, cy + sy, .5), TRE, rot=(0, 1.5708, 0), v=6, grp='can_thoc')
