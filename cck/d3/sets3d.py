@@ -2365,3 +2365,293 @@ def tiem_toc_qn3(o, coll):
 
 
 BUILDERS.update(nha_tb3=nha_tb3, dien_tb3=dien_tb3, bando_qn3=bando_qn3, tiem_toc_qn3=tiem_toc_qn3)
+
+
+# ================================================================== 01/01/2027: vụ cống nước thải TP Ninh Bình (kiểu An Phá Án)
+KARST = (0.4, 0.43, 0.46)
+
+
+def karst(p, x, y, seed=0, n=3, h=18.0):
+    """cụm núi đá vôi Ninh Bình: vài khối cao dốc đứng, đỉnh tròn."""
+    r = random.Random(seed)
+    for k in range(n):
+        hh = h * (0.45 + r.uniform(0, 0.4))
+        sphere(1.0, (p[0] + x + r.uniform(-6, 6), p[1] + y + r.uniform(-3, 3), 0), tuple(c + r.uniform(-0.04, 0.03) for c in KARST),
+               scale=(5.5 + r.uniform(0, 4), 4.5 + r.uniform(0, 3), hh))
+
+
+def cong_nb3(o, coll):
+    """kênh nước thải bê tông chạy ngang giữa phố TP Ninh Bình: lan can bê tông thấp phía trước (người đứng trước lan can), lòng kênh nước đen,
+    vách đối diện có MIỆNG CỐNG hộp tối (cống xả của phố), bên kia là đường + dãy nhà ống, xa xa núi đá vôi.
+    opts: tod sang|chieu|dusk|dem, bag 'noi' (một bao tải sẫm dập dềnh ở miệng cống – không chi tiết), tape, marks, lamps (đèn khám nghiệm)."""
+    box((90, 4.6, 0.2), (o[0], o[1] + 0.2, -0.1), CONC, bevel=0)                       # vỉa hè trước
+    box((90, 5.0, 0.05), (o[0], o[1] + 5.1, -0.38), (0.07, 0.09, 0.085), bevel=0)      # mặt nước đen
+    for k in range(22):
+        rr_ = random.Random(k)
+        box((rr_.uniform(1, 3), 0.06, 0.01), (o[0] - 20 + k * 1.9, o[1] + 3.2 + (k % 5) * 0.8, -0.35), (0.15, 0.18, 0.17), bevel=0)
+    box((90, 0.3, 0.8), (o[0], o[1] + 2.45, -0.2), (0.46, 0.47, 0.46), bevel=0)        # vách gần
+    for k in range(-30, 31):
+        cyl(0.03, 0.55, (o[0] + k * 1.2, o[1] + 2.4, 0.47), (0.35, 0.36, 0.36), verts=5)  # lan can sắt thấp
+    box((90, 0.05, 0.05), (o[0], o[1] + 2.4, 0.75), (0.35, 0.36, 0.36), bevel=0)
+    box((90, 4.6, 2.0), (o[0], o[1] + 9.9, 0.6), (0.44, 0.45, 0.44), bevel=0)          # bờ kè xa (vách cao)
+    for k in range(-20, 21):
+        box((0.04, 0.05, 1.9), (o[0] + k * 2.2, o[1] + 7.58, 0.6), (0.36, 0.37, 0.36), bevel=0)  # vạch ghép kè
+    cx = o[0] + 0.4
+    box((3.0, 0.4, 1.9), (cx, o[1] + 7.5, 0.55), (0.52, 0.52, 0.5), bevel=0.03)       # khung miệng cống
+    box((2.4, 0.2, 1.35), (cx, o[1] + 7.36, 0.3), (0.012, 0.012, 0.016), bevel=0)     # lòng cống tối
+    for q in range(5):
+        box((0.04, 0.06, 1.25), (cx - 0.9 + q * 0.45, o[1] + 7.28, 0.32), (0.2, 0.17, 0.14), bevel=0)  # song chắn rác hoen gỉ
+    for q in range(4):
+        box((0.6, 0.02, 0.5), (cx - 0.6 + q * 0.4, o[1] + 7.3, -0.15), (0.14, 0.16, 0.12), bevel=0, rot=(0, 0.3 * (q - 1.5), 0))  # vệt rêu
+    box((90, 6, 0.06), (o[0], o[1] + 14.0, 1.62), ASPH, bevel=0)                       # đường bên kia kênh
+    r = random.Random(91)
+    cols = ((0.66, 0.6, 0.46), (0.58, 0.62, 0.6), (0.7, 0.56, 0.5), (0.55, 0.55, 0.6), (0.68, 0.64, 0.52))
+    for k in range(-7, 8):
+        shophouse(o, k * 4.3, 17.0, h=10 + r.uniform(0, 5), wall=cols[(k + 7) % 5], seed=900 + k)
+    for xx in (-24, -4, 18, 36):
+        karst(o, xx, 70, seed=int(abs(xx) + 7), n=2, h=26)
+    sl = streetlight(o, -6.5, 1.0, 7.0, face=1)
+    cay_tron(o, 9.0, 1.2, h=5.5, seed=93)
+    col = cur_coll()
+    var = {nm: Group('cn_' + nm, col) for nm in ('bag', 'tape', 'marks', 'lamps', 'lit')}
+    with var['bag']:
+        sphere(1.0, (cx + 0.3, o[1] + 6.6, -0.3), (0.06, 0.06, 0.055), scale=(0.95, 0.6, 0.3))
+        sphere(1.0, (cx - 0.45, o[1] + 6.4, -0.33), (0.09, 0.09, 0.08), scale=(0.5, 0.38, 0.18))
+    with var['tape']:
+        tape(o, -5.5, 6.0, 1.6, 1.05)
+        for xx in (-5.5, 6.0):
+            cyl(0.05, 1.1, (o[0] + xx, o[1] + 1.6, 0.55), (0.9, 0.9, 0.88), verts=6)
+    with var['marks']:
+        for xx in (-0.8, 1.9):
+            marker(o, xx, 1.9)
+    with var['lamps']:
+        for xx in (-3.6, 4.4):
+            cyl(0.04, 2.4, (o[0] + xx, o[1] + 1.9, 1.2), IRON, verts=6)
+            box((0.7, 0.3, 0.45), (o[0] + xx, o[1] + 1.9, 2.5), (0.95, 0.95, 0.88), bevel=0.04, rot=(0.6, 0, 0))
+    with var['lit']:
+        for k in range(-7, 8, 2):
+            sphere(0.13, (o[0] + k * 4.3, o[1] + 16.6, 4.2), LAMP)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'chieu')
+        night = tod == 'dem'
+        var['bag'].show(opts.get('bag') == 'noi'); var['tape'].show(bool(opts.get('tape'))); var['marks'].show(bool(opts.get('marks')))
+        var['lamps'].show(bool(opts.get('lamps'))); var['lit'].show(night or tod == 'dusk')
+        bg = {'dem': (0.02, 0.03, 0.05), 'sang': (0.48, 0.52, 0.58), 'dusk': (0.26, 0.24, 0.3), 'chieu': (0.48, 0.45, 0.42)}.get(tod, (0.48, 0.5, 0.52))
+        if night:
+            return dict(kind='lamp', bg=bg, light=(o[0] + 4.4, o[1] + 1.9, 2.5) if opts.get('lamps') else sl, dark=True, hot=[])
+        if tod == 'dusk':
+            return dict(kind='sun', bg=bg, light=(o[0] - 40, o[1] + 30, 6), dark=True, hot=[])
+        return dict(kind='sun', bg=bg, light=(o[0] + 35, o[1] - 15, 18), dark=False, hot=[])
+    return dict(stage_y=0.6, floor_z=0.0, cam=(o[0], o[1] - 8.0, 3.9), look=(o[0], o[1] + 5.0, 1.4), dyn=dyn)
+
+
+def song_nb3(o, coll):
+    """bờ sông Đáy (Ninh Bình): bờ đất cỏ phía trước (người đứng), mặt sông rộng phẳng, bờ bên kia có lũy tre + nhà, núi đá vôi xa.
+    opts: tod sang|chieu|dusk, boat (thuyền gỗ neo giữa sông, dây thả xuống nước + phao – cảnh thợ lặn tìm kiếm, bọt nước), bubbles."""
+    box((90, 6, 0.3), (o[0], o[1] - 1.0, -0.15), (0.3, 0.27, 0.2), bevel=0)         # bờ đất gần
+    box((90, 1.2, 0.3), (o[0], o[1] + 2.0, -0.32), (0.26, 0.3, 0.2), bevel=0, rot=(0.35, 0, 0))  # mép bờ dốc
+    box((120, 60, 0.05), (o[0], o[1] + 32, -0.4), WATER, bevel=0)                    # mặt sông
+    r = random.Random(17)
+    for k in range(30):
+        box((r.uniform(1.5, 5), 0.06, 0.01), (o[0] + r.uniform(-30, 30), o[1] + r.uniform(3, 40), -0.37), WATER_L, bevel=0)
+    for k in range(14):
+        sphere(0.25, (o[0] + r.uniform(-12, 12), o[1] + r.uniform(-2.8, 1.5), 0.05), GRASS_D, scale=(1.4, 1, 0.5))
+    box((120, 8, 0.6), (o[0], o[1] + 50, 0), (0.26, 0.3, 0.2), bevel=0)               # bờ bên kia
+    for xx in range(-40, 44, 9):
+        tre(o, xx + r.uniform(-2, 2), 50 + r.uniform(0, 3), seed=1700 + xx + 40, n=7)
+    for k in range(5):
+        house(o, -28 + k * 13 + r.uniform(-2, 2), 56 + r.uniform(0, 3), w=6, d=4, h=4, lit=False, seed=1720 + k)
+    for xx in (-30, -8, 12, 34):
+        karst(o, xx, 85, seed=int(abs(xx) + 3), n=3, h=34)
+    col = cur_coll()
+    var = {nm: Group('sn_' + nm, col) for nm in ('boat', 'bub')}
+    bx, by = o[0] + 1.5, o[1] + 9.0
+    with var['boat']:
+        box((5.2, 1.3, 0.5), (bx, by, -0.2), WOOD_D, bevel=0.15)
+        box((4.6, 1.0, 0.1), (bx, by, 0.06), WOOD, bevel=0.02)
+        box((1.6, 1.2, 0.9), (bx - 1.2, by, 0.5), (0.3, 0.32, 0.3), bevel=0.1)       # mui thuyền
+        cyl(0.03, 2.2, (bx + 1.9, by - 0.4, 0.4), (0.8, 0.75, 0.6), rot=(0.5, 0.3, 0), verts=5)  # dây thả xuống nước
+        sphere(0.22, (bx + 2.6, by - 1.3, -0.3), (0.95, 0.45, 0.1))                  # phao cam
+    with var['bub']:
+        for k in range(9):
+            a = k * 0.7
+            sphere(0.08 + 0.04 * (k % 3), (bx + 2.4 + 0.6 * math.cos(a), by - 2.0 + 0.45 * math.sin(a), -0.36), (0.8, 0.84, 0.86), scale=(1, 1, 0.4))
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'sang')
+        var['boat'].show(bool(opts.get('boat'))); var['bub'].show(bool(opts.get('bubbles')))
+        bg = {'sang': (0.52, 0.56, 0.62), 'dusk': (0.28, 0.25, 0.3), 'chieu': (0.5, 0.46, 0.42)}.get(tod, (0.5, 0.53, 0.58))
+        if tod == 'dusk':
+            return dict(kind='sun', bg=bg, light=(o[0] - 40, o[1] + 40, 6), dark=True, hot=[])
+        return dict(kind='sun', bg=bg, light=(o[0] + 30, o[1] - 10, 20), dark=False, hot=[])
+    return dict(stage_y=0.0, floor_z=0.0, cam=(o[0], o[1] - 8.0, 2.5), look=(o[0], o[1] + 5.0, 1.5), dyn=dyn)
+
+
+def tro_nb3(o, coll):
+    """phòng trọ tầng trệt ở TP Ninh Bình, một bóng đèn: nền gạch hoa, tường vôi bong, bàn nước thấp + ấm chén + 2 ghế gỗ, quạt cây,
+    khung cửa buồng tối bên phải, cửa sổ chấn song, cửa ra vào bên trái. opts: tod den|sang, empty (phòng đã trả: chỉ còn bàn trống, không ấm chén,
+    không quạt), tape, marks."""
+    box((22, 14, 0.2), (o[0], o[1] + 2, -0.1), (0.5, 0.46, 0.4), bevel=0)
+    for i in range(-11, 12):
+        for j in range(-4, 9):
+            if (i + j) % 2 == 0:
+                box((0.98, 0.98, 0.01), (o[0] + i, o[1] + j, 0.005), (0.56, 0.44, 0.36), bevel=0)
+    box((22, 0.3, 6.0), (o[0], o[1] + 6.2, 3.0), (0.64, 0.66, 0.6), bevel=0)
+    for k in range(6):
+        box((random.Random(k).uniform(0.6, 1.6), 0.05, random.Random(k + 9).uniform(0.3, 0.9)),
+            (o[0] - 7 + k * 2.6, o[1] + 6.02, 1.0 + (k % 3) * 1.4), (0.5, 0.5, 0.45), bevel=0)  # vôi bong
+    box((0.3, 14, 6.0), (o[0] - 8.5, o[1] + 2, 3.0), (0.58, 0.6, 0.55), bevel=0)
+    box((22, 14, 0.3), (o[0], o[1] + 2, 6.1), (0.42, 0.4, 0.36), bevel=0)
+    box((0.35, 2.2, 4.4), (o[0] - 8.4, o[1] + 0.6, 2.2), (0.1, 0.1, 0.11), bevel=0)   # cửa ra vào
+    box((2.0, 0.35, 4.2), (o[0] + 4.6, o[1] + 6.1, 2.1), (0.03, 0.03, 0.035), bevel=0)  # khung cửa buồng tối
+    box((0.15, 0.4, 4.3), (o[0] + 3.55, o[1] + 6.0, 2.15), WOOD_D, bevel=0)
+    box((0.15, 0.4, 4.3), (o[0] + 5.65, o[1] + 6.0, 2.15), WOOD_D, bevel=0)
+    wx = o[0] - 2.6
+    box((2.4, 0.12, 1.8), (wx, o[1] + 6.02, 3.3), (0.1, 0.12, 0.16), bevel=0)
+    for q in range(6):
+        box((0.06, 0.14, 1.8), (wx - 1.0 + q * 0.4, o[1] + 5.95, 3.3), IRON, bevel=0)
+    col = cur_coll()
+    var = {nm: Group('tr_' + nm, col) for nm in ('full', 'tape', 'marks', 'day')}
+    tx, ty = o[0] - 0.4, o[1] + 3.6
+    box((2.6, 1.4, 0.12), (tx, ty, 0.85), WOOD, bevel=0.03)                          # bàn nước
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((0.1, 0.1, 0.8), (tx + sx * 1.15, ty + sy * 0.55, 0.42), WOOD_D, bevel=0)
+    with var['full']:
+        cyl(0.22, 0.32, (tx - 0.4, ty, 1.08), (0.85, 0.84, 0.8), verts=14)             # ấm
+        for q in range(4):
+            cyl(0.08, 0.12, (tx + 0.2 + (q % 2) * 0.3, ty - 0.2 + (q // 2) * 0.35, 0.97), (0.85, 0.84, 0.8), verts=10)
+        for sx in (-1, 1):
+            chair(o, -0.4 + sx * 2.0, 3.6, face=-sx)
+        cyl(0.05, 2.4, (o[0] - 5.6, o[1] + 4.6, 1.2), (0.2, 0.2, 0.22), verts=6)      # quạt cây
+        cyl(0.55, 0.15, (o[0] - 5.6, o[1] + 4.5, 2.5), (0.25, 0.3, 0.4), rot=(math.pi / 2, 0, 0), verts=16)
+        cyl(0.4, 0.06, (o[0] - 5.6, o[1] + 4.6, 0.03), (0.2, 0.2, 0.22), verts=12)
+        box((1.6, 0.6, 1.8), (o[0] + 7.4, o[1] + 5.6, 0.9), (0.42, 0.3, 0.2), bevel=0.04)  # tủ thấp
+    with var['tape']:
+        tape(o, -8.2, -6.2, 0.4, 1.1)
+    with var['marks']:
+        for xx, yy in ((0.8, 2.6), (4.6, 4.8), (-2.0, 2.2)):
+            marker(o, xx, yy)
+    lamp = (o[0] - 0.4, o[1] + 3.4, 4.7)
+    cyl(0.012, 1.3, (lamp[0], lamp[1], 5.35), IRON)
+    cyl(0.2, 0.3, (lamp[0], lamp[1], 4.85), (0.3, 0.3, 0.28))
+    sphere(0.14, lamp, LAMP)
+    with var['day']:
+        box((2.2, 0.08, 1.6), (wx, o[1] + 6.06, 3.3), (0.85, 0.86, 0.8), bevel=0)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'den')
+        var['full'].show(not opts.get('empty')); var['tape'].show(bool(opts.get('tape'))); var['marks'].show(bool(opts.get('marks')))
+        var['day'].show(tod == 'sang')
+        if tod == 'sang':
+            return dict(kind='window', bg=(0.3, 0.32, 0.34), light=(wx, o[1] + 5.9, 3.3), dark=False, hot=[])
+        return dict(kind='lamp', bg=(0.03, 0.03, 0.04), light=lamp, dark=True, hot=[])
+    return dict(stage_y=1.2, floor_z=0.0, cam=(o[0], o[1] - 7.4, 2.4), look=(o[0], o[1] + 3.6, 1.8), dyn=dyn)
+
+
+def chua3(o, coll):
+    """sân chùa làng: cổng tam quan ba gian mái ngói cong, sân gạch, cây đa lớn bên trái, đỉnh hương đá giữa sân, chính điện mái chồng phía sau,
+    núi đá vôi xa. opts: tod sang|chieu|dusk."""
+    box((90, 60, 0.2), (o[0], o[1] + 20, -0.1), (0.32, 0.29, 0.22), bevel=0)
+    box((16, 10, 0.1), (o[0], o[1] + 6, 0.05), (0.56, 0.38, 0.3), bevel=0)
+    # chính điện
+    hx, hy = o[0] + 0.5, o[1] + 13.0
+    box((12, 5, 3.8), (hx, hy, 1.9), (0.8, 0.7, 0.5), bevel=0.04)
+    for xx in (-4.5, -1.5, 1.5, 4.5):
+        cyl(0.18, 3.6, (hx + xx, hy - 2.9, 1.8), (0.5, 0.16, 0.1), verts=10)
+        box((1.6, 0.1, 2.6), (hx + xx * 0.66, hy - 2.52, 1.4), (0.45, 0.14, 0.08), bevel=0)
+    roof2(o, 0.5, 13.0, 12, 5, 3.8)
+    roof2(o, 0.5, 13.0, 7, 3, 5.6)
+    box((7, 3, 1.8), (hx, hy, 4.7), (0.7, 0.62, 0.45), bevel=0.02)
+    for sx in (-1, 1):
+        cone(0.35, 0.05, 1.0, (hx + sx * 6.6, hy - 2.6, 4.6), TILE_D, rot=(0, -sx * 0.9, 0))  # đầu đao
+    # đỉnh hương giữa sân
+    cyl(0.5, 0.9, (o[0] + 0.5, o[1] + 7.0, 0.45), STONE, verts=12)
+    cyl(0.75, 0.5, (o[0] + 0.5, o[1] + 7.0, 1.15), (0.3, 0.3, 0.28), verts=12)
+    for q in range(3):
+        cyl(0.02, 0.5, (o[0] + 0.3 + q * 0.2, o[1] + 7.0, 1.6), (0.75, 0.3, 0.2), verts=4)
+    # cây đa
+    cyl(0.9, 6.0, (o[0] - 7.5, o[1] + 8.0, 3.0), WOOD_D, verts=10)
+    for k in range(5):
+        sphere(2.6, (o[0] - 7.5 + random.Random(k).uniform(-2.5, 2.5), o[1] + 8.0 + random.Random(k + 5).uniform(-1.5, 1.5), 6.5 + (k % 2) * 1.4),
+               (0.12, 0.2, 0.13), scale=(1.3, 1.0, 0.8))
+    tre(o, 11.0, 12.0, seed=1801)
+    for xx in (-26, -4, 20):
+        karst(o, xx, 75, seed=int(abs(xx) + 11), n=2, h=30)
+
+    def dyn(opts, lt, dur):
+        tod = opts.get('tod', 'sang')
+        bg = {'sang': (0.52, 0.55, 0.6), 'dusk': (0.27, 0.24, 0.3), 'chieu': (0.5, 0.46, 0.42)}.get(tod, (0.5, 0.52, 0.56))
+        if tod == 'dusk':
+            return dict(kind='sun', bg=bg, light=(o[0] - 40, o[1] + 30, 6), dark=True, hot=[])
+        return dict(kind='sun', bg=bg, light=(o[0] + 30, o[1] - 10, 20), dark=False, hot=[])
+    return dict(stage_y=0.6, floor_z=0.0, cam=(o[0], o[1] - 8.0, 2.4), look=(o[0], o[1] + 5.0, 2.0), dyn=dyn)
+
+
+NB_SEA = [(106.04, 19.96), (106.25, 20.12), (106.7, 20.25), (106.7, 19.4), (105.7, 19.4), (105.85, 19.85)]
+NB_DAY = [(105.82, 20.62), (105.88, 20.45), (105.94, 20.33), (105.975, 20.262), (106.0, 20.18), (106.04, 20.07), (106.1, 19.98)]
+NB_P = {'nb': (105.975, 20.252), 'hl': (105.905, 20.283)}
+
+
+def bando_nb3(o, coll):
+    """SA BÀN TỐI vùng Ninh Bình: đất xám nổi, biển xanh đen góc dưới phải, lưới mờ, sông Đáy (dải xanh), cụm núi đá vôi Tràng An – Hoa Lư,
+    ghim TP Ninh Bình / Hoa Lư. Đường đỏ nét đứt hiện dần. opts: route ve (TP Ninh Bình -> Hoa Lư) | song (dọc sông Đáy – tìm kiếm) | none."""
+    import bmesh
+    box((40, 30, 0.2), (o[0], o[1] + 8, -0.1), (0.05, 0.055, 0.065), bevel=0)
+    box((13.0, 12.6, 0.46), (o[0], o[1] + 7.0, 0.23), MAPG, bevel=0.04)
+    sx = sy = 9.0
+    lon0, lat0 = 105.95, 20.22
+
+    def W(lon, lat):
+        return (o[0] + (lon - lon0) * sx, o[1] + 7.0 + (lat - lat0) * sy)
+
+    def clamp(x, y):
+        return (max(o[0] - 6.45, min(o[0] + 6.45, x)), max(o[1] + 0.75, min(o[1] + 13.25, y)))
+    me = bpy.data.meshes.new('nb_sea')
+    bm = bmesh.new()
+    vs = [bm.verts.new((*clamp(*W(lon, lat)), 0.47)) for lon, lat in NB_SEA]
+    bm.faces.new(vs)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new('nb_sea', me)
+    cur_coll().objects.link(ob)
+    ob.data.materials.append(mat(SEA))
+    ztop = 0.48
+    for k in range(-6, 7):
+        box((0.02, 12.6, 0.01), (o[0] + k * 1.0, o[1] + 7.0, ztop), (0.26, 0.28, 0.3), bevel=0)
+        box((13.0, 0.02, 0.01), (o[0], o[1] + 7.0 + k * 1.0, ztop), (0.26, 0.28, 0.3), bevel=0)
+    pts = [clamp(*W(*p)) for p in NB_DAY]
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        L = math.hypot(x1 - x0, y1 - y0)
+        box((L + 0.12, 0.34, 0.03), ((x0 + x1) / 2, (y0 + y1) / 2, ztop + 0.01), (0.16, 0.36, 0.55), bevel=0, rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+    rr = random.Random(23)
+    for k in range(22):
+        x, y = W(rr.uniform(105.8, 105.94), rr.uniform(20.17, 20.33))
+        sphere(0.2, (x, y, ztop), (0.4, 0.42, 0.44), scale=(1.0, 0.9, 1.2 + rr.uniform(0, 0.8)))
+    for key in ('nb', 'hl'):
+        x, y = W(*NB_P[key])
+        cyl(0.05, 0.9, (x, y, ztop + 0.45), (0.8, 0.8, 0.78), verts=8)
+        sphere(0.2, (x, y, ztop + 0.95), RED)
+        cyl(0.32, 0.03, (x, y, ztop + 0.01), RED, verts=20)
+    col = cur_coll()
+    gr = {nm: Group('bn_' + nm, col) for nm in ('ve', 'song')}
+    routes = {}
+    for nm, P in (('ve', [NB_P['nb'], (105.94, 20.27), NB_P['hl']]), ('song', NB_DAY[1:6])):
+        with gr[nm]:
+            routes[nm] = dashes([clamp(*W(*p)) for p in P], z=ztop + 0.05, step=0.36, L=0.2, Wd=0.12)
+            routes[nm + '_h'] = cyl(0.2, 0.05, (0, 0, ztop + 0.06), RED, verts=3)
+    cyl(0.012, 3.0, (o[0], o[1] + 6.0, 9.5), IRON)
+    cyl(0.9, 0.5, (o[0], o[1] + 6.0, 8.0), (0.12, 0.12, 0.13))
+    cyl(0.4, 0.08, (o[0], o[1] + 6.0, 7.74), LAMP)
+
+    def dyn(opts, lt, dur):
+        rt = opts.get('route', 've')
+        for nm in gr:
+            gr[nm].show(nm == rt)
+        if rt in routes:
+            reveal(routes[rt], lt / max(0.8, 0.75 * dur), routes[rt + '_h'])
+        return dict(kind='lamp', bg=(0.02, 0.022, 0.03), light=(o[0], o[1] + 6.0, 7.7), dark=True, hot=[])
+    return dict(stage_y=2.3, floor_z=0.0, cam=(o[0], o[1] - 1.6, 12.6), look=(o[0], o[1] + 6.9, 1.6), dyn=dyn)
+
+
+BUILDERS.update(cong_nb3=cong_nb3, song_nb3=song_nb3, tro_nb3=tro_nb3, chua3=chua3, bando_nb3=bando_nb3)
