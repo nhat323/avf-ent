@@ -26,7 +26,8 @@
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@crowconccept4.0/video/7725311662424689972",
     "request_id": "4165874b7ba5452a880af35655159804",
-    "dem_song": "(0) 3509.26 08:00 31/12; song 1 tang: (i) 3536.62 08:30, (ii) 3529.70 09:00, (iii) 3571.94 10:00, dinh 3576.92 10:30; entry s2 Fibo 0.5-0.618 = 3543.1-3535.1; SL 3508 duoi diem dau s1; TP1 s3 = 1.0 s1 (3606), TP2 1.618 s1 (3648)"
+    "dem_song": "(0) 3509.26 08:00 31/12; song 1 tang: (i) 3536.62 08:30, (ii) 3529.70 09:00, (iii) 3571.94 10:00, dinh 3576.92 10:30; entry s2 Fibo 0.5-0.618 = 3543.1-3535.1; SL 3508 duoi diem dau s1; TP1 s3 = 1.0 s1 (3606), TP2 1.618 s1 (3648)",
+    "kiem_tra_1830": "chua khop (thap nhat sau dang 3548.71 luc 17:30), chua cham SL/TP1 (cao nhat 3578.33) -> giu keo, khong dang"
    }
   ],
   "crow5": [
@@ -50,11 +51,38 @@
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_1_1100.jpg",
      "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_2_1100.jpg"
     ],
-    "trang_thai": "mo",
+    "trang_thai": "het_hieu_luc",
     "da_dang_after": null,
     "post_url": "https://www.tiktok.com/@nhateliot94/video/7725311712123030791",
     "request_id": "ce2e36958302457789065d97eab159dd",
-    "ly_do": "quet SSL 3513.83 (00:30) xuong LL 3509.26 (08:00); nen 09:30 pha LH 3546 (CHoCH) va 3558.59 (BOS tang); FVG 3540.2-3562.84; OB nen 09:00 3529.7-3540.2; discount duoi EQ 3543.09; SL duoi OB; TP1 duoi dinh 3576.92, TP2 duoi BSL 3599.32 (29/12)"
+    "ly_do": "quet SSL 3513.83 (00:30) xuong LL 3509.26 (08:00); nen 09:30 pha LH 3546 (CHoCH) va 3558.59 (BOS tang); FVG 3540.2-3562.84; OB nen 09:00 3529.7-3540.2; discount duoi EQ 3543.09; SL duoi OB; TP1 duoi dinh 3576.92, TP2 duoi BSL 3599.32 (29/12)",
+    "ly_do_dong": "khong khop (thap nhat sau dang 3548.71); nen 11:00 len 3578.2 qua TP1 3575 -> het hieu luc"
+   },
+   {
+    "kenh": "CrowConcept 5.0",
+    "ho_so": "forex1",
+    "truong_phai": "SMC+Liquidity",
+    "huong": "buy",
+    "entry": [
+     3540,
+     3543
+    ],
+    "sl": 3528,
+    "tp": [
+     3576,
+     3598
+    ],
+    "gio_dang": "31/12 18:52",
+    "nen_cuoi": "31/12 18:30",
+    "anh_before": [
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_1_1900.jpg",
+     "https://raw.githubusercontent.com/nhat323/avf-ent/tdtc-assets/tdtc/cp/crow/20261231/crow5_2_1900.jpg"
+    ],
+    "trang_thai": "mo",
+    "da_dang_after": null,
+    "post_url": null,
+    "request_id": "27412375155641b3aa66d3bfbaccd79f",
+    "ly_do": "cau truc lon tang: LL 3509.26 (08:00) giu, BOS 3558.59, 3 dinh 3576.92/3578.2/3578.33 = BSL; nen 17:00 thung HL 3555.72 (CHoCH noi bo) xuong SSL 3548.71; buy limit 3540-3543 duoi EQ 3543.8, day FVG 3540.2-3548.7 + OB nen 09:00 3529.7-3540.2; SL 3528 duoi OB; TP1 3576 duoi BSL 3578.3, TP2 3598 duoi BSL 3599.32"
    }
   ]
  }
