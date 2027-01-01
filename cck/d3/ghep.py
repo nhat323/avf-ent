@@ -1635,6 +1635,68 @@ ve.INSERTS.update({'so_no': ins_so_no, 'tin_nhan': ins_tin_nhan})
 
 
 
+def _phone(ctx, x, y, s=1.0, body=(30, 30, 34), slide=False, dash=False, t=0.0):
+    """điện thoại phổ thông thân dài có bàn phím (không hãng, không chữ)."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    if dash:
+        ctx.set_dash([18, 14]); ve.rr(ctx, -110, -230, 220, 460, 30)
+        ctx.set_source_rgba(0.95, 0.78, 0.2, 0.9); ctx.set_line_width(8); ctx.stroke(); ctx.set_dash([])
+        ctx.set_source_rgba(0.95, 0.78, 0.2, 0.55 + 0.35 * math.sin(t * 3)); ctx.select_font_face('sans', 0, 1); ctx.set_font_size(170)
+        ctx.move_to(-48, 60); ctx.show_text('?')
+    else:
+        ve.box(ctx, -110, -230, 220, 460, body, ve.OUT, 7, r=30)
+        ve.box(ctx, -88, -200, 176, 190, (14, 20, 28), None, 0, r=8)
+        for r_ in range(4):
+            for c in range(3):
+                ve.box(ctx, -70 + c * 50, 20 + r_ * 44, 40, 30, (70, 72, 78), None, 0, r=6)
+    ctx.restore()
+
+
+def ins_hai_dt(ctx, t, o):
+    """Hai chiếc điện thoại (không hãng, không chữ). popts mode 'mat' (hai khung nét đứt + dấu hỏi: đã bị lấy đi) | 'mot' (một chiếc máy
+    trong túi vật chứng, vòng khoanh vàng nhấp nháy) | 'so' (thân máy có tem mã vạch + chiếc sim tách riêng bị gạch chéo)."""
+    ve.ins_backdrop(ctx, 'desk' if o.get('mode') != 'mat' else 'dark')
+    mode = o.get('mode', 'mat')
+    if mode == 'mat':
+        _phone(ctx, 330, 780, 1.0, dash=True, t=t)
+        _phone(ctx, 750, 800, 1.0, dash=True, t=t + 1)
+    elif mode == 'mot':
+        ctx.save(); ctx.translate(540, 790); ctx.rotate(-0.06)
+        ve.box(ctx, -250, -380, 500, 760, (205, 214, 222), ve.OUT, 5, r=18)
+        ctx.set_source_rgba(1, 1, 1, 0.25); ve.rr(ctx, -240, -370, 480, 740, 16); ctx.fill()
+        ve.box(ctx, -250, -380, 500, 70, (170, 40, 36), ve.OUT, 4, r=0)
+        ctx.restore()
+        _phone(ctx, 540, 810, 1.05, body=(40, 44, 52))
+        g = 0.5 + 0.5 * math.sin(t * 3)
+        ctx.arc(540, 800, 300, 0, 6.3); ctx.set_source_rgba(0.98, 0.8, 0.2, 0.45 + 0.4 * g); ctx.set_line_width(8); ctx.stroke()
+    else:
+        ctx.save(); ctx.translate(430, 790); ctx.rotate(0.05)
+        ve.box(ctx, -150, -300, 300, 600, (36, 38, 44), ve.OUT, 7, r=34)
+        ve.box(ctx, -115, -200, 230, 250, (230, 228, 220), ve.OUT, 4, r=6)
+        for q in range(22):
+            w = 4 if q % 3 else 8
+            ve.box(ctx, -95 + q * 8.5, -170, w, 120, (20, 20, 22), None, 0)
+        for q in range(3):
+            ve.line(ctx, -95, -20 + q * 22, 60 + (q * 30 % 40), -20 + q * 22, (120, 120, 118), 6)
+        k = min(1.0, t / 1.0)
+        ctx.rectangle(-125, -210, 250, 270); ctx.set_source_rgba(0.98, 0.8, 0.2, 0.9 * k); ctx.set_line_width(7); ctx.stroke()
+        ctx.restore()
+        ctx.save(); ctx.translate(790, 900); ctx.rotate(-0.2)
+        ve.poly(ctx, [(-80, -110), (50, -110), (80, -80), (80, 110), (-80, 110)], (210, 170, 60), ve.OUT, 6)
+        ve.box(ctx, -45, -40, 90, 80, (190, 150, 50), ve.OUT, 4, r=8)
+        k2 = min(1.0, max(0.0, t - 0.6) / 0.6)
+        ctx.set_source_rgba(0.85, 0.12, 0.1, 0.95); ctx.set_line_width(12)
+        ctx.move_to(-110, -140); ctx.line_to(-110 + 220 * k2, -140 + 280 * k2); ctx.stroke()
+        if k2 >= 1:
+            ctx.move_to(110, -140); ctx.line_to(-110, 140); ctx.stroke()
+        ctx.restore()
+
+
+ve.INSERTS.update({'hai_dt': ins_hai_dt})
+
+
+
+
 def main():
     dry = os.environ.get('DRY') == '1'
     OUT = cck.OUT; WORK = cck.WORK
