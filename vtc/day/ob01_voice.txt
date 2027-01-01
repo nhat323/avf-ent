@@ -1,0 +1,8 @@
+Cây nến đỏ cuối cùng trước khi giá tăng mạnh, dân SMC gọi nó là order block.
+Nhìn bề ngoài, nó chỉ là một cây nến giảm bình thường.
+Nhưng theo SMC, đây là nơi dòng tiền lớn âm thầm gom lệnh mua.
+Lệnh quá lớn nên không khớp hết một lần, phần còn lại vẫn nằm chờ ở vùng giá đó.
+Vì vậy khi giá quay lại, lực mua thường xuất hiện thêm lần nữa.
+Cách vẽ rất đơn giản: lấy thân cây nến đỏ cuối cùng trước cú tăng, rồi kéo vùng sang phải.
+Nhưng nhớ, order block chỉ có giá trị khi cú tăng phía sau đủ mạnh và phá được đỉnh cũ.
+Order block không phải phép màu. Nó là dấu chân dòng tiền lớn để lại trên biểu đồ.
