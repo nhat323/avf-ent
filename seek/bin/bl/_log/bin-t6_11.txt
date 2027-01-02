@@ -1,0 +1,432 @@
+fr:
+total 128824
+drwxr-xr-x 2 runner runner    4096 Jan  2 11:11 .
+drwxr-xr-x 8 runner runner    4096 Jan  2 11:11 ..
+-rw-r--r-- 1 runner runner 1330413 Jan  2 09:56 f_02258.png
+-rw-r--r-- 1 runner runner 1329370 Jan  2 09:57 f_02260.png
+-rw-r--r-- 1 runner runner 1328985 Jan  2 09:57 f_02262.png
+-rw-r--r-- 1 runner runner 1329619 Jan  2 09:58 f_02264.png
+-rw-r--r-- 1 runner runner 1329175 Jan  2 09:59 f_02266.png
+-rw-r--r-- 1 runner runner 1327963 Jan  2 09:59 f_02268.png
+-rw-r--r-- 1 runner runner 1328096 Jan  2 10:00 f_02270.png
+-rw-r--r-- 1 runner runner 1326860 Jan  2 10:00 f_02272.png
+-rw-r--r-- 1 runner runner 1328263 Jan  2 10:01 f_02274.png
+-rw-r--r-- 1 runner runner 1327394 Jan  2 10:02 f_02276.png
+-rw-r--r-- 1 runner runner 1326282 Jan  2 10:02 f_02278.png
+-rw-r--r-- 1 runner runner 1326702 Jan  2 10:03 f_02280.png
+-rw-r--r-- 1 runner runner 1324802 Jan  2 10:04 f_02282.png
+-rw-r--r-- 1 runner runner 1322065 Jan  2 10:04 f_02284.png
+-rw-r--r-- 1 runner runner 1320427 Jan  2 10:05 f_02286.png
+-rw-r--r-- 1 runner runner 1319201 Jan  2 10:05 f_02288.png
+-rw-r--r-- 1 runner runner 1317567 Jan  2 10:06 f_02290.png
+-rw-r--r-- 1 runner runner 1317101 Jan  2 10:07 f_02292.png
+-rw-r--r-- 1 runner runner 1315508 Jan  2 10:07 f_02294.png
+-rw-r--r-- 1 runner runner 1315942 Jan  2 10:08 f_02296.png
+-rw-r--r-- 1 runner runner 1315492 Jan  2 10:09 f_02298.png
+-rw-r--r-- 1 runner runner 1314856 Jan  2 10:09 f_02300.png
+-rw-r--r-- 1 runner runner 1312776 Jan  2 10:10 f_02302.png
+-rw-r--r-- 1 runner runner 1312041 Jan  2 10:11 f_02304.png
+-rw-r--r-- 1 runner runner 1311087 Jan  2 10:11 f_02306.png
+-rw-r--r-- 1 runner runner 1310452 Jan  2 10:12 f_02308.png
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-a
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node path-long
+09:55:52 | INFO: glTF import finished in 0.00s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node fence-1x3
+09:55:52 | INFO: glTF import finished in 0.00s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node planter
+09:55:52 | INFO: glTF import finished in 0.00s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh tree_oak
+09:55:52 | INFO: glTF import finished in 0.00s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-h
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh plant_bushLarge
+09:55:52 | INFO: glTF import finished in 0.00s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-o
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh tree_default
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-k
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-r
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-d
+09:55:52 | INFO: glTF import finished in 0.01s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh tree_pineTallA
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-s
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-g
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-j
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-m
+09:55:52 | INFO: glTF import finished in 0.02s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node building-type-p
+09:55:52 | INFO: glTF import finished in 0.03s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node crate
+09:55:52 | INFO: glTF import finished in 0.03s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node barrel
+09:55:52 | INFO: glTF import finished in 0.03s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh pottedPlant
+09:55:52 | INFO: Blender create Mesh node Mesh plant
+09:55:52 | INFO: glTF import finished in 0.04s
+09:55:52 | INFO: Data are loaded, start creating Blender stuff
+09:55:52 | INFO: Blender create Mesh node Mesh rugRectangle
+09:55:52 | INFO: glTF import finished in 0.04s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh loungeSofa
+09:55:53 | INFO: glTF import finished in 0.04s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh tableCoffee
+09:55:53 | INFO: glTF import finished in 0.05s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh cabinetTelevision
+09:55:53 | INFO: glTF import finished in 0.04s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh televisionModern
+09:55:53 | INFO: glTF import finished in 0.05s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh bookcaseOpen
+09:55:53 | INFO: glTF import finished in 0.04s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh books
+09:55:53 | INFO: glTF import finished in 0.05s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh lampSquareFloor
+09:55:53 | INFO: glTF import finished in 0.05s
+09:55:53 | INFO: Data are loaded, start creating Blender stuff
+09:55:53 | INFO: Blender create Mesh node Mesh loungeChair
+09:55:53 | INFO: glTF import finished in 0.05s
+Saved: 'fr/f_02258.png'
+Time: 00:37.71 (Saving: 00:00.31)
+
+Saved: 'fr/f_02260.png'
+Time: 00:37.23 (Saving: 00:00.20)
+
+Saved: 'fr/f_02262.png'
+Time: 00:37.61 (Saving: 00:00.21)
+
+Saved: 'fr/f_02264.png'
+Time: 00:37.38 (Saving: 00:00.21)
+
+Saved: 'fr/f_02266.png'
+Time: 00:37.56 (Saving: 00:00.20)
+
+Saved: 'fr/f_02268.png'
+Time: 00:37.43 (Saving: 00:00.20)
+
+Saved: 'fr/f_02270.png'
+Time: 00:37.56 (Saving: 00:00.20)
+
+Saved: 'fr/f_02272.png'
+Time: 00:38.06 (Saving: 00:00.21)
+
+Saved: 'fr/f_02274.png'
+Time: 00:37.62 (Saving: 00:00.21)
+
+Saved: 'fr/f_02276.png'
+Time: 00:37.53 (Saving: 00:00.21)
+
+Saved: 'fr/f_02278.png'
+Time: 00:37.93 (Saving: 00:00.21)
+
+Saved: 'fr/f_02280.png'
+Time: 00:37.70 (Saving: 00:00.21)
+
+Saved: 'fr/f_02282.png'
+Time: 00:37.94 (Saving: 00:00.20)
+
+Saved: 'fr/f_02284.png'
+Time: 00:37.83 (Saving: 00:00.20)
+
+Saved: 'fr/f_02286.png'
+Time: 00:37.72 (Saving: 00:00.20)
+
+Saved: 'fr/f_02288.png'
+Time: 00:38.05 (Saving: 00:00.19)
+
+Saved: 'fr/f_02290.png'
+Time: 00:37.82 (Saving: 00:00.20)
+
+Saved: 'fr/f_02292.png'
+Time: 00:37.75 (Saving: 00:00.20)
+
+Saved: 'fr/f_02294.png'
+Time: 00:38.18 (Saving: 00:00.20)
+
+Saved: 'fr/f_02296.png'
+Time: 00:37.83 (Saving: 00:00.22)
+
+Saved: 'fr/f_02298.png'
+Time: 00:38.00 (Saving: 00:00.20)
+
+Saved: 'fr/f_02300.png'
+Time: 00:38.23 (Saving: 00:00.20)
+
+Saved: 'fr/f_02302.png'
+Time: 00:37.98 (Saving: 00:00.21)
+
+Saved: 'fr/f_02304.png'
+Time: 00:38.50 (Saving: 00:00.20)
+
+Saved: 'fr/f_02306.png'
+Time: 00:38.33 (Saving: 00:00.20)
+
+Saved: 'fr/f_02308.png'
+Time: 00:37.99 (Saving: 00:00.20)
+
+Saved: 'fr/f_02310.png'
+Time: 00:38.22 (Saving: 00:00.20)
+
+Saved: 'fr/f_02312.png'
+Time: 00:38.10 (Saving: 00:00.20)
+
+Saved: 'fr/f_02314.png'
+Time: 00:38.01 (Saving: 00:00.19)
+
+Saved: 'fr/f_02316.png'
+Time: 00:38.35 (Saving: 00:00.20)
+
+Saved: 'fr/f_02318.png'
+Time: 00:38.10 (Saving: 00:00.20)
+
+Saved: 'fr/f_02320.png'
+Time: 00:37.95 (Saving: 00:00.21)
+
+Saved: 'fr/f_02322.png'
+Time: 00:46.40 (Saving: 00:00.19)
+
+Saved: 'fr/f_02324.png'
+Time: 00:46.25 (Saving: 00:00.19)
+
+Saved: 'fr/f_02326.png'
+Time: 00:45.97 (Saving: 00:00.20)
+
+Saved: 'fr/f_02328.png'
+Time: 00:46.18 (Saving: 00:00.19)
+
+Saved: 'fr/f_02330.png'
+Time: 00:46.40 (Saving: 00:00.19)
+
+Saved: 'fr/f_02332.png'
+Time: 00:46.35 (Saving: 00:00.19)
+
+Saved: 'fr/f_02334.png'
+Time: 00:46.21 (Saving: 00:00.19)
+
+Saved: 'fr/f_02336.png'
+Time: 00:46.18 (Saving: 00:00.19)
+
+Saved: 'fr/f_02338.png'
+Time: 00:46.39 (Saving: 00:00.19)
+
+Saved: 'fr/f_02340.png'
+Time: 00:46.27 (Saving: 00:00.19)
+
+Saved: 'fr/f_02342.png'
+Time: 00:46.08 (Saving: 00:00.19)
+
+Saved: 'fr/f_02344.png'
+Time: 00:45.80 (Saving: 00:00.19)
+
+Saved: 'fr/f_02346.png'
+Time: 00:46.13 (Saving: 00:00.19)
+
+Saved: 'fr/f_02348.png'
+Time: 00:46.19 (Saving: 00:00.19)
+
+Saved: 'fr/f_02350.png'
+Time: 00:46.07 (Saving: 00:00.19)
+
+Saved: 'fr/f_02352.png'
+Time: 00:45.94 (Saving: 00:00.19)
+
+Saved: 'fr/f_02354.png'
+Time: 00:45.92 (Saving: 00:00.20)
+
+Saved: 'fr/f_02356.png'
+Time: 00:46.08 (Saving: 00:00.19)
+
+Saved: 'fr/f_02358.png'
+Time: 00:46.19 (Saving: 00:00.19)
+
+Saved: 'fr/f_02360.png'
+Time: 00:46.03 (Saving: 00:00.19)
+
+Saved: 'fr/f_02362.png'
+Time: 00:45.77 (Saving: 00:00.19)
+
+Saved: 'fr/f_02364.png'
+Time: 00:46.21 (Saving: 00:00.19)
+
+Saved: 'fr/f_02366.png'
+Time: 00:46.32 (Saving: 00:00.19)
+
+Saved: 'fr/f_02368.png'
+Time: 00:46.11 (Saving: 00:00.19)
+
+Saved: 'fr/f_02370.png'
+Time: 00:45.84 (Saving: 00:00.19)
+
+Saved: 'fr/f_02372.png'
+Time: 00:46.13 (Saving: 00:00.19)
+
+Saved: 'fr/f_02374.png'
+Time: 00:46.19 (Saving: 00:00.19)
+
+Saved: 'fr/f_02376.png'
+Time: 00:46.31 (Saving: 00:00.19)
+
+Saved: 'fr/f_02378.png'
+Time: 00:46.03 (Saving: 00:00.19)
+
+Saved: 'fr/f_02380.png'
+Time: 00:45.92 (Saving: 00:00.19)
+
+Saved: 'fr/f_02382.png'
+Time: 00:46.12 (Saving: 00:00.19)
+
+Saved: 'fr/f_02384.png'
+Time: 00:46.14 (Saving: 00:00.19)
+
+Saved: 'fr/f_02386.png'
+Time: 00:45.89 (Saving: 00:00.19)
+
+Saved: 'fr/f_02388.png'
+Time: 00:45.81 (Saving: 00:00.19)
+
+Saved: 'fr/f_02390.png'
+Time: 00:46.13 (Saving: 00:00.19)
+
+Saved: 'fr/f_02392.png'
+Time: 00:46.14 (Saving: 00:00.19)
+
+Saved: 'fr/f_02394.png'
+Time: 00:46.07 (Saving: 00:00.19)
+
+Saved: 'fr/f_02396.png'
+Time: 00:45.92 (Saving: 00:00.19)
+
+Saved: 'fr/f_02398.png'
+Time: 00:46.25 (Saving: 00:00.19)
+
+Saved: 'fr/f_02400.png'
+Time: 00:46.20 (Saving: 00:00.20)
+
+Saved: 'fr/f_02402.png'
+Time: 00:46.25 (Saving: 00:00.19)
+
+Saved: 'fr/f_02404.png'
+Time: 00:46.10 (Saving: 00:00.20)
+
+Saved: 'fr/f_02406.png'
+Time: 00:46.06 (Saving: 00:00.19)
+
+Saved: 'fr/f_02408.png'
+Time: 00:46.32 (Saving: 00:00.20)
+
+Saved: 'fr/f_02410.png'
+Time: 00:46.35 (Saving: 00:00.20)
+
+Saved: 'fr/f_02412.png'
+Time: 00:46.15 (Saving: 00:00.20)
+
+Saved: 'fr/f_02414.png'
+Time: 00:46.16 (Saving: 00:00.19)
+
+Saved: 'fr/f_02416.png'
+Time: 00:46.42 (Saving: 00:00.19)
+
+Saved: 'fr/f_02418.png'
+Time: 00:46.38 (Saving: 00:00.20)
+
+Saved: 'fr/f_02420.png'
+Time: 00:46.42 (Saving: 00:00.19)
+
+Saved: 'fr/f_02422.png'
+Time: 00:46.22 (Saving: 00:00.19)
+
+Saved: 'fr/f_02424.png'
+Time: 00:46.10 (Saving: 00:00.19)
+
+Saved: 'fr/f_02426.png'
+Time: 00:46.34 (Saving: 00:00.19)
+
+Saved: 'fr/f_02428.png'
+Time: 00:46.25 (Saving: 00:00.19)
+
+Saved: 'fr/f_02430.png'
+Time: 00:46.06 (Saving: 00:00.19)
+
+Saved: 'fr/f_02432.png'
+Time: 00:45.92 (Saving: 00:00.19)
+
+Saved: 'fr/f_02434.png'
+Time: 00:46.34 (Saving: 00:00.19)
+
+Saved: 'fr/f_02436.png'
+Time: 00:46.55 (Saving: 00:00.19)
+
+Saved: 'fr/f_02438.png'
+Time: 00:46.33 (Saving: 00:00.19)
+
+Saved: 'fr/f_02440.png'
+Time: 00:45.89 (Saving: 00:00.19)
+
+Saved: 'fr/f_02442.png'
+Time: 00:46.32 (Saving: 00:00.19)
+
+Saved: 'fr/f_02444.png'
+Time: 00:46.36 (Saving: 00:00.19)
+
+Saved: 'fr/f_02446.png'
+Time: 00:46.31 (Saving: 00:00.19)
+
+Saved: 'fr/f_02448.png'
+Time: 00:46.09 (Saving: 00:00.19)
+
+Saved: 'fr/f_02450.png'
+Time: 00:46.12 (Saving: 00:00.19)
+
+Saved: 'fr/f_02452.png'
+Time: 00:46.38 (Saving: 00:00.19)
+
+Saved: 'fr/f_02454.png'
+Time: 00:46.31 (Saving: 00:00.19)
+
+Saved: 'fr/f_02456.png'
+Time: 00:46.14 (Saving: 00:00.19)
+
+Saved: 'fr/f_02458.png'
+Time: 00:46.08 (Saving: 00:00.19)
+
+Saved: 'fr/f_02460.png'
+Time: 00:46.38 (Saving: 00:00.19)
+
+Saved: 'fr/f_02462.png'
+Time: 00:46.53 (Saving: 00:00.19)
+
+xong 103
+---
