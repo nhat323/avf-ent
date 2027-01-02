@@ -826,12 +826,12 @@ def build_audio(chunks, spans, total, end_at, music_path, cliff, path):
             if len(m):
                 reps = int(N / len(m)) + 1
                 m = np.tile(m, reps)[:N]
-                music = m * 0.16
+                music = m * float(os.environ.get("MUSIC_GAIN", 0.08))  # 02/01/2027: 0,16 -> 0,08 (chủ: nhạc quá to)
         except Exception as e:
             print('nhac loi', e)
     kl = int(0.3 * SR)
     sm = np.convolve(act, np.ones(kl, np.float32) / kl, mode='same')
-    duck = 1.0 - 0.55 * np.clip(sm, 0, 1)
+    duck = 1.0 - 0.55 * np.clip(sm, 0, 1)  # ~ -7 dB khi có giọng
     tt = np.arange(N) / SR
     fade_in = np.clip(tt / 1.0, 0, 1)
     music = music * duck * fade_in
