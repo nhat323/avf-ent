@@ -1317,11 +1317,15 @@ def apa_timeline(spec, scenes, dry):
     return chunks, spans, voice_end, t_at
 
 
-APA_MUSIC = float(os.environ.get("APA_MUSIC", 0.45))  # 29/12: nhạc nằm dưới giọng ~10 dB (máy 2D để 0,16 ≈ -20 dB)
+APA_MUSIC = float(os.environ.get("APA_MUSIC", 0.12))  # 02/01/2027: hạ từ 0,45 (nhạc quá to) – nhạc dưới giọng >= 20 dB
 APA_TURNS = []      # mốc (giây) bắt đầu câu sau một [nghỉ] dài của W87 = cú lật -> hit/riser nhẹ
 SPEC_G = {}         # spec đang dựng (main gán) – để đọc music_segs
-MUSIC_DB = float(os.environ.get('MUSIC_DB', -10.0))   # 29/12 (2): nhạc dưới giọng ~10 dB khi có giọng
-MUSIC_LIFT_DB = float(os.environ.get('MUSIC_LIFT_DB', 4.0))  # nhích lên trong khoảng nghỉ dài (≥ 0,6 s)
+# 02/01/2027 (chủ: "nhạc nền quá to"): nền nhạc -16 dB dưới giọng, duck thêm 6 dB khi có giọng -> -22 dB (>= 20 dB dưới giọng);
+# nghỉ dài (>= 0,6 s) chỉ nhích lên tối đa +4 dB so với mức đang duck. Bản cũ 29/12: -10 dB (quá to).
+MUSIC_DB = float(os.environ.get('MUSIC_DB', -16.0))   # mức nền (không giọng) so với RMS giọng
+MUSIC_DUCK_DB = float(os.environ.get('MUSIC_DUCK_DB', 6.0))  # sidechain: hạ thêm khi có giọng
+MUSIC_LIFT_DB = float(os.environ.get('MUSIC_LIFT_DB', 4.0))  # nhích lên trong khoảng nghỉ dài (≥ 0,6 s), tính từ mức đang duck
+FX_GAIN = float(os.environ.get('FX_GAIN', 0.35))  # 02/01/2027: hit/riser cú lật + cliff nhỏ lại (~ -9 dB) – mục tiêu <= -24 LUFS ngắn hạn
 XFADE = float(os.environ.get('MUSIC_XFADE', 2.5))
 
 
@@ -1410,10 +1414,11 @@ def apa_build_audio(chunks, spans, total, end_at, music_path, cliff, path):
     used = []
     if SPEC_G.get('music_segs'):
         music, used = music_bed(N, vr, end_at)
-        # ducking: có giọng -> mức gốc (-10 dB); nghỉ ≥ 0,6 s -> nhích +4 dB (lên/xuống mượt)
+        # ducking (02/01/2027): có giọng (giữ qua nghỉ ngắn) -> nền - MUSIC_DUCK_DB; nghỉ ≥ 0,6 s -> nhích tối đa +MUSIC_LIFT_DB
         quiet = (_smooth(act, 0.6) < 0.02).astype(np.float32)
         lift = _smooth(quiet, 0.35)
-        gain = 10 ** ((MUSIC_LIFT_DB * lift) / 20)
+        lift_db = min(MUSIC_LIFT_DB, MUSIC_DUCK_DB)
+        gain = 10 ** ((-MUSIC_DUCK_DB + lift_db * lift) / 20)
         music = music * gain
     else:
         music = np.zeros(N, np.float32)
@@ -1427,14 +1432,14 @@ def apa_build_audio(chunks, spans, total, end_at, music_path, cliff, path):
         sm = np.convolve(act, np.ones(int(0.3 * cck.SR), np.float32) / int(0.3 * cck.SR), mode='same')
         music = music * (1.0 - 0.55 * np.clip(sm, 0, 1)) * np.clip(np.arange(N) / cck.SR / 1.0, 0, 1)
     music[int(end_at * cck.SR):] *= np.exp(-np.arange(N - int(end_at * cck.SR)) / (0.25 * cck.SR)).astype(np.float32)
-    fx = fx_turns(N) * max(vr, 1e-3) / 0.1
+    fx = fx_turns(N) * max(vr, 1e-3) / 0.1 * FX_GAIN
     if cliff:
-        fx += cck.synth_cliff(N, end_at) * max(vr, 1e-3) / 0.1 * 0.6
+        fx += cck.synth_cliff(N, end_at) * max(vr, 1e-3) / 0.1 * 0.6 * FX_GAIN
     i0 = int(end_at * cck.SR)
     L = min(int(1.6 * cck.SR), N - i0)
     if L > 0:
         t2 = np.arange(L) / cck.SR
-        fx[i0:i0 + L] += (0.8 * np.sin(2 * np.pi * (40 + 40 * np.exp(-t2 * 8)) * t2) * np.exp(-t2 * 2.5)).astype(np.float32) * max(vr, 1e-3) / 0.1 * 0.6
+        fx[i0:i0 + L] += (0.8 * np.sin(2 * np.pi * (40 + 40 * np.exp(-t2 * 8)) * t2) * np.exp(-t2 * 2.5)).astype(np.float32) * max(vr, 1e-3) / 0.1 * 0.6 * FX_GAIN
     mix = voice + music + fx
     mix = mix[: int(total * cck.SR)]
     pk = float(np.max(np.abs(mix))) or 1.0
