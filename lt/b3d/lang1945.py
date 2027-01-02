@@ -301,6 +301,7 @@ def build_extra(name, B):
         if B.get('nuoc'): lang_chai(B)
         if B.get('may'): phong_may(B)
         if B.get('may') or B.get('cho') or B.get('kho'): the_luc(B)
+        if B.get('van') or B.get('cho') or B.get('kho'): cach_mang(B)
         return True
     if name == 'duong_lang':
         box((3.4, 70, .03), (0, 15, .02), (.74, .60, .40))                     # đường đất giữa làng
@@ -536,6 +537,8 @@ def animate_tre(tt, b3):
         animate_pm(tt, b3)
     if any(GROUPS.get(g) for g in TL_G):
         for g in TL_G: show[g] = bool(b3.get(g))
+    if any(GROUPS.get(g) for g in CM_G):
+        for g in CM_G: show[g] = bool(b3.get(g))
     if GROUPS.get('kho_cot') or GROUPS.get('kho_thap'):
         for g in KHO_G: show[g] = bool(b3.get(g))
         show['cua_dong'] = bool(b3.get('kho_vach')) and not b3.get('cua_mo')
@@ -2173,3 +2176,58 @@ def the_luc(B):
         box((.9, .05, .05), (cx + .05, cy + .3, 1.36), (.40, .40, .42), grp='can_thoc')
         cyl(.05, .1, (cx + .45, cy + .3, 1.3), (.62, .62, .60), v=10, grp='can_thoc')                 # quả cân
         for sy in (-.5, .5): cyl(.04, 2.0, (cx - .2, cy + sy, .5), TRE, rot=(0, 1.5708, 0), v=6, grp='can_thoc')
+
+
+# ---------- 2/1/2027 lượt 10:23 (tập 43 «Cuộc cách mạng ngoài sức tưởng tượng»): cờ đỏ sao vàng, kho Tham Kỳ mở ----------
+CM_G = ('co_pho', 'co_nha', 'co_cho', 'co_kho', 'kho_tk', 'bao_tk', 'thoc_vai')
+CO_DO = (.80, .08, .06); CO_VANG = (1.0, .86, .0); BAO = (.78, .70, .52)
+
+
+def _sao(cx, y, cz, R, grp):
+    """ngôi sao 5 cánh phẳng (mặt đứng, song song mặt x–z) tâm (cx, y, cz), bán kính ngoài R"""
+    vs = [(0, 0, 0)]                     # đỉnh theo toạ độ địa phương, đặt object tại tâm (r3d ẩn vật xa theo location.x)
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5; rr = R if k % 2 == 0 else R * .382
+        vs.append((rr * math.cos(a), 0, rr * math.sin(a)))
+    fs = [(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)]
+    me = bpy.data.meshes.new('sao'); me.from_pydata(vs, [], fs); me.update()
+    o = bpy.data.objects.new('sao', me); o.location = (cx, y, cz); bpy.context.collection.objects.link(o)
+    return _fin(o, CO_VANG, grp)
+
+
+def _co(x, y, top, w, h, grp, r=.04):
+    """cột tre + lá cờ đỏ sao vàng mặt về −y, mép trái lá cờ sát cột, đỉnh lá cờ ở z top"""
+    cyl(r, top + .15, (x, y, (top + .15) / 2), TRE, v=8, grp=grp)
+    ball(r * 1.6, (x, y, top + .18), (.86, .74, .40), grp=grp)
+    box((w, .02, h), (x + r + w / 2, y, top - h / 2), CO_DO, grp=grp)
+    _sao(x + r + w / 2, y - .02, top - h / 2, h * .3, grp)
+
+
+def cach_mang(B):
+    """B.van / B.cho / B.kho (set 'xuong'). Khóa b3 (CM_G):
+    co_pho 1 – PHỐ TỈNH (VX = B.van_x 360): cột cờ tre cao 6 m trước hiệu buôn tại (VX+38.2, 2.2), lá cờ 1.8×1.2 (z 4.8..6.0); đặc tả dac_ta(VX+39.1, 2.2, 5.0, 4.4, .2, 30) nhìn hất lên thì thấp hơn.
+    co_nha 1 – cờ nhỏ (.7×.46, đỉnh z 3.0) cắm trước cửa các nhà phố x VX+30, 35.5, 46.5 (y 2.45) + ban công hiệu buôn (VX+41, 2.3, đỉnh 4.2).
+    kho_tk 1 – KHO THAM KỲ = nhà phố VX+46.5: 3 cửa bức bàn mở toang (ô tối) – dùng cùng bao_tk. Người đứng trước kho: y −.6..1.2, x VX+44..49.
+    bao_tk 1 – đống bao tải thóc + thúng trước cửa kho (VX+44.9..48.1, y 1.85..2.35, 2 tầng); thoc_vai 1 – vệt thóc vãi trên đường lát đá (VX+46.2, 1.2).
+    co_cho 1 – CHỢ BÃI BỒI (CX = B.cho_x −60): cột cờ giữa lều 3 và lều 4 tại (CX+3.0, 1.95), đỉnh z 4.2, lá cờ 1.2×.8.
+    co_kho 1 – KHO CHUNG (KX = B.kho_x 470): cột cờ giữa bồ giống và kho thấp tại (KX−4.5, 2.4), đỉnh z 4.2."""
+    if B.get('van'):
+        X = B.get('van_x', 360)
+        _co(X + 38.2, 2.2, 6.0, 1.8, 1.2, 'co_pho', r=.06)
+        for x in (30.0, 35.5, 46.5): _co(X + x + 1.9, 2.45, 3.0, .7, .46, 'co_nha', r=.025)
+        _co(X + 41.0 + 2.0, 2.3, 4.2, .7, .46, 'co_nha', r=.025)
+        for k in range(3): box((.86, .03, 1.86), (X + 46.5 - 1.4 + k * 1.4, 2.56, .95), (.10, .08, .06), grp='kho_tk')
+        rnd = random.Random(43)
+        for i in range(7):
+            box((.62, .42, .3), (X + 45.0 + i * .5, 2.05 + (i % 2) * .22, .16), BAO, rot=(0, 0, rnd.uniform(-.2, .2)), grp='bao_tk', bevel=.08)
+        for i in range(5):
+            box((.62, .42, .3), (X + 45.3 + i * .55, 2.15, .45), BAO, rot=(0, 0, rnd.uniform(-.2, .2)), grp='bao_tk', bevel=.08)
+        for dx in (-1.9, 2.0):
+            cyl(.26, .3, (X + 46.5 + dx, 1.75, .15), (.62, .48, .26), v=14, grp='bao_tk'); cyl(.24, .04, (X + 46.5 + dx, 1.75, .3), (.86, .74, .40), v=14, grp='bao_tk')
+        box((1.7, .9, .02), (X + 46.2, 1.2, .035), (.86, .74, .40), rot=(0, 0, .15), grp='thoc_vai')
+        for i in range(14):
+            box((.12, .06, .02), (X + 45.2 + rnd.uniform(0, 2.2), rnd.uniform(.5, 1.9), .04), (.86, .74, .40), grp='thoc_vai')
+    if B.get('cho'):
+        _co(B.get('cho_x', -60) + 3.0, 1.95, 4.2, 1.2, .8, 'co_cho')
+    if B.get('kho'):
+        _co(B.get('kho_x', 470) - 4.5, 2.4, 4.2, 1.2, .8, 'co_kho')

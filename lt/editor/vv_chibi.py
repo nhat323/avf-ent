@@ -120,6 +120,7 @@ DO = {
     'quat': f'<g transform="translate(74 -168)"><path d="M0 0 l-30 -60 l60 0 Z" fill="#e8c46a" stroke="{K}" stroke-width="5"/></g>',
     'ro': f'<g transform="translate(70 -160)"><ellipse cx="0" cy="0" rx="34" ry="14" fill="#c8a060" stroke="{K}" stroke-width="5"/><path d="M-34 0 q34 30 68 0" fill="#b08848" stroke="{K}" stroke-width="5"/></g>',
     'sach': f'<g transform="translate(66 -190) rotate(-10)"><rect x="-26" y="-36" width="52" height="66" rx="5" fill="#b8442e" stroke="{K}" stroke-width="5"/></g>',
+    'co': '<path d="M70 -168 L80 -340" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/><path d="M80 -338 L176 -334 L172 -270 L82 -272 Z" fill="#da251d" stroke="#7a1410" stroke-width="4" stroke-linejoin="round"/><path d="M126.0 -319.0 L130.4 -306.1 L144.1 -305.9 L133.1 -297.7 L137.2 -284.6 L126.0 -292.5 L114.8 -284.6 L118.9 -297.7 L107.9 -305.9 L121.6 -306.1 Z" fill="#ffde00"/>',   # 2/1/2027 (tập 43): lá cờ đỏ sao vàng cầm tay
     'gay': '<path d="M72 -170 L84 -2" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/>',
     'duoc': '<path d="M70 -168 L80 -300" stroke="#8a5a2a" stroke-width="11" stroke-linecap="round"/><path d="M80 -300 C58 -330 70 -360 84 -392 C92 -362 108 -340 96 -302 Z" fill="#ff9a1a" stroke="#c2410c" stroke-width="4"/><path d="M84 -306 C76 -322 82 -340 86 -356 C92 -338 96 -322 90 -306 Z" fill="#ffe680"/>',   # 24/12: bó đuốc
     # 08/12: chổi tre – cán tre + bó nan xòe ở đầu dưới
