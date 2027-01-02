@@ -255,14 +255,16 @@ CLOTH = {  # áo, quần, giày, da
 HAIR = {}
 class Char: pass
 def make_char(cid, c):
-    sh, pa, shoe, skin = CLOTH.get(cid, ('#5b8ad6', '#333', '#222', '#f1c48e'))
+    DK = cid.startswith('bong')  # cái bóng (tập 6): toàn thân đen, chỉ còn mắt
+    sh, pa, shoe, skin = ('#121217', '#121217', '#0c0c10', '#18181f') if DK else CLOTH.get(cid, ('#5b8ad6', '#333', '#222', '#f1c48e'))
     H = 1.75 * (c.get('s', .65) / .65); k = H / 5.2; hs = c.get('head', 1.15)
     root = empty('ch_' + cid); hips = empty('hips', (0, 0, 2 * k), root)
     mS, mP, mSh, mK = mat(sh, .7), mat(pa, .8), mat(shoe, .6), mat(skin, .55)
     torso = empty('torso', (0, 0, 0), hips)
     box(2 * k, 2 * k, 1 * k, mS, 0, 1 * k, 0, torso, bev=.12 * k)  # three coords relative: x,y(up),z
-    box(2.04 * k, .22 * k, 1.04 * k, mat('#3a2a1e', .6), 0, .05 * k, 0, torso, bev=.05 * k)  # thắt lưng
-    box(.6 * k, .14 * k, .06 * k, mat('#d9c27a', .3, .8), 0, .05 * k, .53 * k, torso, bev=.02 * k)
+    if not DK:
+        box(2.04 * k, .22 * k, 1.04 * k, mat('#3a2a1e', .6), 0, .05 * k, 0, torso, bev=.05 * k)  # thắt lưng
+        box(.6 * k, .14 * k, .06 * k, mat('#d9c27a', .3, .8), 0, .05 * k, .53 * k, torso, bev=.02 * k)
     if cid in ('huong', 'mom'): box(2.1 * k, .9 * k, 1.1 * k, mS, 0, -.35 * k, 0, torso, bev=.15 * k)  # váy
     neck = empty('neck', (0, 0, 2 * k), torso); head = empty('head', (0, 0, 0), neck)
     hw = 1.3 * k * hs; hh = 1.2 * k * hs; hd = 1.2 * k * hs
